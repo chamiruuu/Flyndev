@@ -27,7 +27,21 @@ These are the owner's standing rules for this project. They apply every session.
 A cursor plane once passed every numeric check and was still invisible. Take a screenshot and look. Check
 phone, tablet and desktop sizes, reduced motion, and JavaScript off.
 
-# The project
+# This branch: `preview/home-redesign`
+
+This branch holds the **full home page** built from the owner's Figma draft, not the coming-soon page.
+It replaces the coming-soon code on this branch only. The sections below about the coming-soon page
+(one screen, no scrolling, intro, status board, runway, CSS Modules, `lib/site.ts`) do **not** apply here.
+
+- Stack: Next.js 16 (App Router, static export to `out/`) + TypeScript + Tailwind CSS 3. No Three.js.
+- Code: sections in `src/components/`, one per home-page section; page in `src/app/page.tsx`.
+  Service copy in `src/data/services.ts`; globe dots (taken from the Figma) in `src/data/globe-dots.json`.
+- Design tokens: `tailwind.config.ts` (ink #141414, orange #F4511E, line #EBE6E1, muted #5F5853) and
+  fonts in `src/app/layout.tsx` (Baloo Bhaijaan 2 headings, Labrada italic accent word, Geist, Geist Mono).
+- Placeholders still to replace: contact email in `Footer.tsx`, the two "Sample" boarding passes in
+  `Projects.tsx`, and the testimonial voice notes in `Testimonials.tsx`.
+
+# The coming-soon project (production branch)
 
 Coming-soon page for **flyndev.com** (solo web, systems and automation studio in Colombo, Sri Lanka).
 Next.js (App Router, static export) + TypeScript + CSS Modules. Three.js for the hero scene.

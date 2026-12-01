@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: #141414;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-site px-4 sm:px-8 lg:px-[72px];
+  }
+  .h-display {
+    @apply font-display font-medium leading-[0.96] tracking-[-0.055em] text-ink;
+  }
+  .accent {
+    @apply font-serif italic font-normal tracking-[-0.01em] text-orange;
+  }
+  .label {
+    @apply font-mono text-[11px] uppercase tracking-[0.12em] text-muted sm:text-[12px];
+  }
+  .lede {
+    @apply text-[16px] leading-[1.45] text-muted sm:text-[18px];
+  }
+  .dotted-grid {
+    background-image: radial-gradient(rgba(20, 20, 20, 0.08) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

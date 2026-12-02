@@ -69,7 +69,7 @@
 }
 
 .card {
-  --panelH: 270px;
+  --panelH: 296px;
   width: min(100%, calc((100svh - 116px - 16px - 52px - var(--panelH)) * 2.5714));
   min-width: min(100%, 560px);
   border: 1px solid var(--line);

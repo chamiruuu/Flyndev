@@ -43,6 +43,11 @@ It replaces the coming-soon code on this branch only. The sections below about t
 - Hero globe: `components/ui/route-globe.tsx` (owner-supplied component) with our `route-globe-utils/globe.ts`
   maths and a 1° land bitmask (`land-mask.ts`, Natural Earth 1:50m). Body font: Instrument Sans, bundled from
   `@fontsource-variable/instrument-sans` via `next/font/local`.
+- Pages: `/` (home), `/flights` (every project as a boarding-pass card; each home pass links to its card),
+  `/contact` (flight plan form; with no form backend yet it opens the visitor's email app with the plan
+  written out). Nav is Home, Services (`/#services`), Flights (`/flights`), About (`/#about`), Radio us (`/contact`).
+- Headings: Bricolage Grotesque (bundled via `next/font/local`). Section headers for Flights, Process and Flight
+  experiences use `SectionHead` in `components/ui`.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route
   steps, checklist, Hangar and footer lives in `src/lib/site.ts`. Service copy in `src/data/services.ts`;

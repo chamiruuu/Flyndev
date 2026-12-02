@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import s from "./Nav.module.css";
 
+// Absolute paths so the same nav works on the home page and on /flights and /contact.
 const links = [
-  { href: "#services", label: "Services" },
-  { href: "#flights", label: "Flights" },
-  { href: "#route", label: "Process" },
-  { href: "#hangar", label: "Hangar" },
-  { href: "#why", label: "Why Flyndev" },
+  { href: "/", label: "Home" },
+  { href: "/#services", label: "Services" },
+  { href: "/flights", label: "Flights" },
+  { href: "/#about", label: "About" },
 ];
 
 /**
@@ -71,7 +71,7 @@ export default function Nav() {
     <header className={cls}>
       <div className={`wrap ${s.bar}`}>
         <div className={s.logoPad}>
-          <Link href="#top" aria-label="Flyndev home" className={s.logo} onClick={() => setSheet(false)}>
+          <Link href="/" aria-label="Flyndev home" className={s.logo} onClick={() => setSheet(false)}>
             {/* The logo file is a 1080 square with the wordmark in the middle band; crop to the wordmark. */}
             <Image
               src="/flyndev-logo.svg"
@@ -170,7 +170,7 @@ export default function Nav() {
 
 function RadioButton({ onClick }: { onClick?: () => void }) {
   return (
-    <Link href="#contact" onClick={onClick} className={s.radio} aria-label="Radio us: contact Flyndev">
+    <Link href="/contact" onClick={onClick} className={s.radio} aria-label="Radio us: contact Flyndev">
       <span className={s.radioLabel}>Radio us</span>
       {/* A live radar: rings, a turning sweep, and two contacts that light up as it passes. */}
       <span className={s.radar} aria-hidden>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { hangar, type HangarCard } from "@/lib/site";
 import { Eyebrow } from "../ui";
 import s from "./Hangar.module.css";
@@ -215,7 +215,6 @@ export default function Hangar() {
   const layerRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const lastScrollAt = useRef(0);
   const programmaticSwipe = useRef(false);
 
   const [env, setEnv] = useState({ armed: false, phone: false, reduce: false });
@@ -307,26 +306,8 @@ export default function Hangar() {
   const depth = useTransform(scrollYProgress, [0, 1], [24, -24]);
   const still = env.phone || env.reduce;
 
-  /* Pointer tilt ±3° (desktop mouse only, off while scrolling). */
-  const tx = useMotionValue(0);
-  const ty = useMotionValue(0);
-  const rx = useSpring(tx, { stiffness: 140, damping: 18 });
-  const ry = useSpring(ty, { stiffness: 140, damping: 18 });
-  useEffect(() => {
-    const onScroll = () => (lastScrollAt.current = performance.now());
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  const onStageMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (still || e.pointerType !== "mouse" || performance.now() - lastScrollAt.current < 200) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    ty.set(((e.clientX - r.left) / r.width - 0.5) * 6);
-    tx.set(-((e.clientY - r.top) / r.height - 0.5) * 6);
-  };
-  const onStageLeave = () => {
-    tx.set(0);
-    ty.set(0);
-  };
+  /* The pointer tilt from the prompt's Part B is removed: tilting the 3D layer moved every card's hit
+     area under the pointer, which made hover flicker between overlapping cards. */
 
   /* Phones: swiping the card row changes the active feature; tapping a feature swipes to its card. */
   const swipeTo = (i: number) => {
@@ -390,6 +371,20 @@ export default function Hangar() {
       play(i);
     }, 70);
   };
+  /* Cards overlap, so leaving one usually means entering the next. The clear waits a beat and is
+     cancelled by that next enter, so the stack never drops back to "nothing hovered" in between. */
+  const hoverCard = (i: number) => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => {
+      interact();
+      setHover(i);
+      play(i);
+    }, 40);
+  };
+  const leaveCard = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setHover(null), 140);
+  };
   useEffect(
     () => () => {
       if (hoverTimer.current) clearTimeout(hoverTimer.current);
@@ -415,11 +410,11 @@ export default function Hangar() {
           <p className="sr-only">
             A preview of Hangar showing project progress, an approval, a file upload, a weekly update and a paid invoice.
           </p>
-          <div className={s.stage} onPointerMove={onStageMove} onPointerLeave={onStageLeave}>
+          <div className={s.stage}>
             <motion.div className={s.arch} aria-hidden="true" style={{ y: useTransform(depth, (v) => (still ? 0 : v * 0.25)) }}>
               <span className={s.archLabel}>HANGAR 01 · CMB</span>
             </motion.div>
-            <motion.div ref={layerRef} className={s.layer} style={still ? undefined : { rotateX: rx, rotateY: ry }}>
+            <motion.div ref={layerRef} className={s.layer}>
               {hangar.features.map((f, i) => {
                 const c = CARD[f.card];
                 const on = active === i;
@@ -438,6 +433,8 @@ export default function Hangar() {
                     refCb={(el) => {
                       slotRefs.current[i] = el;
                     }}
+                    onEnter={() => hoverCard(i)}
+                    onLeave={leaveCard}
                   >
                     <motion.div
                       className="h-full"
@@ -446,8 +443,8 @@ export default function Hangar() {
                         still
                           ? { rotate: env.phone ? 0 : c.rot, y: 0, scale: 1, opacity: 1, filter: "blur(0px)" }
                           : on
-                            ? { rotate: 0, y: -6, scale: 1.03, opacity: 1, filter: "blur(0px)" }
-                            : { rotate: c.rot, y: 0, scale: 1, opacity: someone ? 0.55 : 1, filter: someone ? "blur(1px)" : "blur(0px)" }
+                            ? { rotate: 0, y: -6, scale: 1.03, opacity: 1 }
+                            : { rotate: c.rot, y: 0, scale: 1, opacity: someone ? 0.6 : 1 }
                       }
                       transition={env.reduce ? { duration: 0 } : SPRING}
                     >
@@ -455,12 +452,6 @@ export default function Hangar() {
                         className={`${s.card} ${f.card === "invoice" ? s.dark : ""} ${f.card === "update" ? s.pill : ""} ${f.card === "progress" ? "gap-[18px] px-6 py-[22px]" : ""} ${on ? s.cardOn : ""} cursor-target`}
                         aria-hidden={isApproval ? undefined : true}
                         onClick={() => pick(i, "card")}
-                        onMouseEnter={() => {
-                          interact();
-                          setHover(i);
-                          play(i);
-                        }}
-                        onMouseLeave={() => setHover(null)}
                       >
                         <span
                           className={`${s.badge} ${c.side === "L" ? s.badgeL : s.badgeR} ${on ? s.badgeOn : someone ? s.badgeOff : ""}`}
@@ -584,6 +575,8 @@ function ParallaxSlot({
   still,
   z,
   refCb,
+  onEnter,
+  onLeave,
   children,
 }: {
   id: string;
@@ -593,11 +586,22 @@ function ParallaxSlot({
   still: boolean;
   z: number;
   refCb: (el: HTMLDivElement | null) => void;
+  onEnter: () => void;
+  onLeave: () => void;
   children: React.ReactNode;
 }) {
   const y = useTransform(depth, (v) => (still ? 0 : v * rate));
+  // Hover is read here, on the slot, which never springs or scales, so a card lifting under the
+  // pointer can't slide out from under it and flicker the hover on and off.
   return (
-    <motion.div id={id} ref={refCb} className={`${s.slot} ${className}`} style={{ y, zIndex: z }}>
+    <motion.div
+      id={id}
+      ref={refCb}
+      className={`${s.slot} ${className}`}
+      style={{ y, zIndex: z }}
+      onPointerEnter={(e) => e.pointerType === "mouse" && onEnter()}
+      onPointerLeave={(e) => e.pointerType === "mouse" && onLeave()}
+    >
       {children}
     </motion.div>
   );

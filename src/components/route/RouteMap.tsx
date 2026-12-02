@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  AnimatePresence,
   animate,
   motion,
   useMotionValue,
@@ -12,7 +11,7 @@ import {
   type AnimationPlaybackControls,
 } from "motion/react";
 import { routeSteps, type RouteStep } from "@/lib/site";
-import { Eyebrow } from "../ui";
+import { SectionHead } from "../ui";
 import ChartSvg from "./ChartSvg";
 import { P, PLANE_D, VB_H, VB_W, clamp, measureFracs, seg } from "./geometry";
 import s from "./RouteMap.module.css";
@@ -315,8 +314,6 @@ function DeskRoute() {
     goTo(i);
   };
 
-  const cur = routeSteps[step];
-
   return (
     <div ref={trackRef} className={s.track}>
       <div className={s.sticky}>
@@ -393,25 +390,34 @@ function DeskRoute() {
           </ol>
 
           <div className={s.detail} aria-live="polite">
-            <div className="min-w-0">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={step}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.35, ease: EASE }}
-                  className="flex gap-6"
-                >
-                  <span className={s.num}>{pad(step + 1)}</span>
-                  <div className="min-w-0">
-                    <span className={s.small}>Waypoint · {cur.code}</span>
-                    <h3 className="mt-1 text-[24px] font-medium tracking-[-0.02em] sm:text-[28px]">{cur.name}</h3>
-                    <p className={`${s.desc} mt-2`}>{cur.text}</p>
-                    <Extra step={cur} />
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+            {/* Every waypoint's text sits in the same grid cell, so the panel is always as tall as the
+                longest one and never changes height as the plane moves. Only the current one shows. */}
+            <div className="grid min-w-0">
+              {routeSteps.map((w, i) => {
+                const on = i === step;
+                return (
+                  <motion.div
+                    key={w.code}
+                    initial={false}
+                    animate={
+                      on
+                        ? { opacity: 1, y: 0, visibility: "visible" }
+                        : { opacity: 0, y: i < step ? -8 : 12, transitionEnd: { visibility: "hidden" } }
+                    }
+                    transition={{ duration: 0.35, ease: EASE, delay: on ? 0.1 : 0 }}
+                    className="flex gap-6 [grid-area:1/1]"
+                    aria-hidden={!on}
+                  >
+                    <span className={s.num}>{pad(i + 1)}</span>
+                    <div className="min-w-0">
+                      <span className={s.small}>Waypoint · {w.code}</span>
+                      <h3 className="mt-1 text-[24px] font-medium tracking-[-0.02em] sm:text-[28px]">{w.name}</h3>
+                      <p className={`${s.desc} mt-2`}>{w.text}</p>
+                      <Extra step={w} />
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
             <div>
               <div className={s.bars} aria-hidden="true">
@@ -710,31 +716,28 @@ export default function RouteMap() {
   return (
     <section id="route" className={`${s.root} bg-[#FBFAF7] pt-20 sm:pt-28 lg:pt-[120px]`}>
       <div className="wrap">
-        <div ref={head} className="rv grid gap-8 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-end lg:gap-16 lg:pb-14">
-          <div>
-            <Eyebrow label="Process · The flight plan" />
-            <h2 className="h-display mt-4 text-[clamp(44px,5.6vw,76px)]">
-              How your project <br className="hidden sm:block" />
-              takes <span className="accent">flight.</span>
-            </h2>
-          </div>
-          <div>
-            <p className="lede">
-              {routeSteps.length} waypoints from the first call to launch day, flown in the open. At every stop you know
-              what we&apos;re doing, what you get and where to see it in Hangar. Scroll to fly the route, or pick any
-              waypoint to jump ahead.
-            </p>
-            <ol className="mt-6 flex flex-wrap gap-1.5 border-t border-line pt-5" aria-label="Waypoints">
-              {routeSteps.map((st, i) => (
-                <li key={st.code} className="flex items-center gap-1.5 rounded-full border border-line bg-paper py-1 pl-1 pr-3 text-[13px] text-ink-2">
-                  <span className="grid size-[22px] place-items-center rounded-full bg-cream font-mono text-[10px] text-muted">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {st.name}
-                </li>
-              ))}
-            </ol>
-          </div>
+        <div ref={head} className="rv pb-12 lg:pb-14">
+          <SectionHead
+            index="03"
+            label="Process"
+            meta={`The flight plan · ${String(routeSteps.length).padStart(2, "0")} waypoints`}
+            title={
+              <>
+                How your project takes <span className="accent">flight.</span>
+              </>
+            }
+            hint={
+              <>
+                <svg viewBox="0 0 24 24" className="size-[14px]" fill="none" aria-hidden="true">
+                  <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Scroll to fly the route
+              </>
+            }
+          >
+            Seven waypoints from the first call to launch day, flown in the open. At every stop you know what we&apos;re
+            doing, what you get and where to see it in Hangar.
+          </SectionHead>
         </div>
 
         <div className={s.interactive}>

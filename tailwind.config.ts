@@ -18,7 +18,7 @@ export default {
       fontFamily: {
         sans: ["var(--font-body)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
-        display: ["var(--font-baloo)", "var(--font-body)", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-body)", "sans-serif"],
         serif: ["var(--font-labrada)", "Georgia", "serif"],
       },
       maxWidth: { site: "1584px" },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Eyebrow, Heading, Plane } from "./ui";
+import { Plane, SectionHead } from "./ui";
 
 /*
  * Flight experiences as an arrivals hall: the arrivals board lists each passenger (client) who has
@@ -74,18 +74,28 @@ export default function Testimonials() {
 
   return (
     <section id="stories" className="flex min-h-[100svh] flex-col justify-center py-20 sm:py-24 lg:pb-12 lg:pt-[100px]">
-      <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-end lg:gap-16">
-        <div>
-          <Eyebrow label="Flight experiences · Arrivals hall" />
-          <Heading pre={<>Good journeys <br />are </>} accent="remembered." className="mt-4 text-[clamp(44px,5.6vw,76px)]" />
-        </div>
-        <p className="lede">
-          Every project is a collaboration, and every good journey is built on trust. Step into the arrivals hall: pick a
-          passenger from the board and hear their flight with Flyndev in their own words.
-        </p>
-      </div>
+      <SectionHead
+        className="wrap"
+        index="06"
+        label="Flight experiences"
+        meta={`Arrivals hall · ${String(notes.length).padStart(2, "0")} passengers landed`}
+        title={
+          <>
+            Good journeys are <span className="accent">remembered.</span>
+          </>
+        }
+        hint={
+          <>
+            <Plane className="size-[13px] rotate-[135deg] text-orange" />
+            Pick a passenger, then press play
+          </>
+        }
+      >
+        Every good journey is built on trust. These are the people who flew with us, telling you how the flight went in
+        their own words.
+      </SectionHead>
 
-      <div className="wrap mt-10 lg:mt-12">
+      <div className="wrap mt-8">
         <div className="overflow-hidden rounded-[24px] border border-line bg-[#fbfaf7]">
           {/* overhead wayfinding signs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-3 sm:px-6">

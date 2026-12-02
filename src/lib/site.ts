@@ -48,7 +48,7 @@ export const projects: Project[] = [
     brief:
       "Flyndev's own client portal. Every client sees their project's flight path, approvals, invoices and documents in one place.",
     cargo: ["Live timeline", "One-click approvals", "Invoices & files"],
-    href: "#flights", // [project page route]
+    href: "/flights#fly-001",
   },
   {
     no: "FLY-002",
@@ -64,7 +64,7 @@ export const projects: Project[] = [
     route: "COMING SOON → FULL SITE",
     brief: "The site you are on, designed and built by Flyndev as a live example of how we work.",
     cargo: ["Aviation-themed design", "Interactive tower scope", "Built to be found"],
-    href: "#flights",
+    href: "/flights#fly-002",
   },
   {
     no: "FLY-003",
@@ -81,7 +81,7 @@ export const projects: Project[] = [
     brief:
       "A neighbourhood roaster needed a fast, warm site where customers can browse the menu and order ahead.",
     cargo: ["Mobile-first menu", "Order-ahead flow", "Local search setup"],
-    href: "#flights",
+    href: "/flights#fly-003",
   },
   {
     no: "FLY-004",
@@ -98,7 +98,7 @@ export const projects: Project[] = [
     brief:
       "A small freight team was re-keying shipment data by hand. We connected their tools and automated the reporting.",
     cargo: ["Connected tools", "Automatic daily reports", "Live dashboard"],
-    href: "#flights",
+    href: "/flights#fly-004",
   },
 ];
 
@@ -205,14 +205,14 @@ export const footer = {
   sections: [
     { label: "About", href: "#about" },
     { label: "Flight path", href: "#route" },
-    { label: "Flights", href: "#flights" },
+    { label: "Selected flights", href: "#flights" },
     { label: "Hangar", href: "#hangar" },
     { label: "Why Flyndev", href: "#why" },
     { label: "Passenger stories", href: "#stories" },
   ],
   pages: [
     { label: "All flights", href: "/flights" },
-    { label: "File a flight plan", href: "/radio" },
+    { label: "Radio us (contact)", href: "/contact" },
     { label: "Privacy", href: "/privacy" },
     { label: "Terms", href: "/terms" },
   ],

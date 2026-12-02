@@ -24,7 +24,8 @@ body {
     @apply mx-auto w-full max-w-site px-4 sm:px-8 lg:px-[72px];
   }
   .h-display {
-    @apply font-display font-medium leading-[0.96] tracking-[-0.055em] text-ink;
+    @apply font-display font-medium leading-[0.98] tracking-[-0.04em] text-ink;
+    font-optical-sizing: auto;
   }
   .accent {
     @apply font-serif italic font-normal tracking-[-0.01em] text-orange;

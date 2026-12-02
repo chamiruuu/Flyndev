@@ -316,7 +316,7 @@ export default function Footer({ base = "" }: { base?: string }) {
             <i className={s.blink} />
             <span className={s.blink}>Boarding</span>
           </span>
-          <a href="/radio" className={`${s.cta} cursor-target`} data-cursor-label="Flight plan">
+          <a href="/contact" className={`${s.cta} cursor-target`} data-cursor-label="Flight plan">
             File a flight plan
             <span aria-hidden="true">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none">

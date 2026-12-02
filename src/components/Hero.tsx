@@ -82,7 +82,7 @@ export default function Hero() {
             difference.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="#contact" label="Start your flight" />
+            <Button href="/contact" label="Start your flight" />
             <Button href="#route" label="See the flight path" variant="ghost" />
           </div>
 

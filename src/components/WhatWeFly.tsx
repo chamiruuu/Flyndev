@@ -350,7 +350,7 @@ function Readout({ service, locked }: { service: Service | null; locked: boolean
                   {s.callsign} · {s.altitude} · CLEARED
                 </span>
                 <Link
-                  href="#contact"
+                  href="/contact"
                   tabIndex={on ? undefined : -1}
                   className="group inline-flex items-center gap-2 text-[14px] font-medium text-ink"
                 >

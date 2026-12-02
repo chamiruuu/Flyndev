@@ -55,6 +55,52 @@ export function Eyebrow({ label, className = "" }: { label: string; className?: 
   );
 }
 
+/**
+ * Section header, read top to bottom like a chart's title block:
+ * a numbered index line across the page, the heading, then the description with a small
+ * "how to use this" hint set against the right edge.
+ */
+export function SectionHead({
+  index,
+  label,
+  meta,
+  title,
+  children,
+  hint,
+  className = "",
+  as: Tag = "h2",
+}: {
+  index: string;
+  label: string;
+  meta?: string;
+  title: React.ReactNode;
+  children: React.ReactNode;
+  hint?: React.ReactNode;
+  className?: string;
+  /** h1 on pages where this is the page title */
+  as?: "h1" | "h2";
+}) {
+  return (
+    <header className={className}>
+      <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em]">
+        <span className="grid h-[22px] place-items-center rounded-full bg-ink px-2.5 text-[10.5px] text-paper">{index}</span>
+        <span className="text-ink">{label}</span>
+        <span className="h-px flex-1 bg-line" aria-hidden />
+        {meta && <span className="hidden text-muted sm:inline">{meta}</span>}
+      </div>
+      <Tag className="h-display mt-6 text-[clamp(44px,5.4vw,78px)]">{title}</Tag>
+      <div className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+        <p className="lede max-w-[680px]">{children}</p>
+        {hint && (
+          <p className="flex shrink-0 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+            {hint}
+          </p>
+        )}
+      </div>
+    </header>
+  );
+}
+
 /** Section heading: display text with one italic serif accent word. */
 export function Heading({
   pre,

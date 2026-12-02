@@ -4,9 +4,9 @@ import type { MockKey } from "@/lib/site";
  * The four project preview screens, copied from the reference (MOCK). Static, trusted markup.
  * Font families point at the next/font variables instead of the Google Fonts names.
  */
-const F = "style='font-family:var(--font-plex),IBM Plex Mono,monospace'";
+const F = "style='font-family:var(--font-geist-mono),ui-monospace,monospace'";
 const H = "style='font-family:var(--font-michroma),Michroma,sans-serif'";
-const I = "style='font-family:var(--font-inter),Inter,sans-serif'";
+const I = "style='font-family:var(--font-body),system-ui,sans-serif'";
 
 export const MOCK: Record<MockKey, string> = {
   hangar:

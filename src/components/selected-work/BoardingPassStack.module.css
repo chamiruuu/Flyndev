@@ -2,22 +2,23 @@
 .stage {
   --ink: #141414;
   --cream: #fff5ed;
-  --orange: #ff5e00;
+  --orange: var(--c-orange);
   --green: #2f9e5f;
   --line: rgba(20, 20, 20, 0.14);
   --mute: rgba(20, 20, 20, 0.62);
-  --orange-text: #c24300;
+  --orange-text: var(--c-orange-ink);
   --paper: #ffffff;
-  --mono: var(--font-plex), "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --head: var(--font-michroma), "Michroma", var(--font-inter), sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  --head: var(--font-michroma), "Michroma", var(--font-body), sans-serif;
   --peek: 46px;
+  /* the passes peeking behind the front one; tighter on short laptop screens */
   --ph: 330px;
   --stub: 268px;
   position: relative;
   max-width: 1040px;
   margin: 0 auto;
   color: var(--ink);
-  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -435,5 +436,11 @@
   }
   .dotAir {
     animation: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 960px) {
+  .stage {
+    --peek: 36px;
   }
 }

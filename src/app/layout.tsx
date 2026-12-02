@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Labrada, Michroma, IBM_Plex_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Labrada, Michroma } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -20,10 +20,8 @@ const display = localFont({
 });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const labrada = Labrada({ variable: "--font-labrada", subsets: ["latin"], style: ["italic"], weight: ["400"] });
-// Boarding passes and the pre-flight checklist use their own type, as approved in their reference files.
+// Michroma: the airport codes on the boarding passes only.
 const michroma = Michroma({ variable: "--font-michroma", subsets: ["latin"], weight: ["400"] });
-const plexMono = IBM_Plex_Mono({ variable: "--font-plex", subsets: ["latin"], weight: ["400", "500"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
   title: "Flyndev — Software Development Studio",
@@ -42,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body
-        className={`${body.variable} ${geistMono.variable} ${display.variable} ${labrada.variable} ${michroma.variable} ${plexMono.variable} ${inter.variable}`}
+        className={`${body.variable} ${geistMono.variable} ${display.variable} ${labrada.variable} ${michroma.variable}`}
       >
         {children}
       </body>

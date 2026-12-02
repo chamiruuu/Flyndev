@@ -1,13 +1,13 @@
 /* Site footer. Tokens from the footer prompt. */
 .root {
-  --bg: #fbfaf7;
+  --bg: var(--c-canvas);
   --ink: #141414;
   --cream: #f6efe7;
-  --muted: #57534e;
-  --faint: #78716c;
-  --line: #e4e0d9;
+  --muted: var(--c-muted);
+  --faint: var(--c-faint);
+  --line: var(--c-line);
   --accent: #f4511e;
-  --accent-text: #b93a12;
+  --accent-text: var(--c-orange-ink);
   --ok-dot: #16a34a;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -185,7 +185,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #d93c0b;
+  background: var(--c-orange);
   color: #fff;
   transition: transform 0.3s var(--ease);
 }

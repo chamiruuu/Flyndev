@@ -2,40 +2,113 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens. Tailwind's theme (tailwind.config.ts) holds the same values for utility classes;
+   these variables are for the CSS modules, so every component draws from one palette. */
 :root {
   color-scheme: light;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --c-ink: #141414;
+  --c-ink-2: #2b2623;
+  --c-paper: #ffffff;
+  --c-canvas: #fbfaf7;
+  --c-cream: #f4f1ec;
+  --c-line: #e9e4de;
+  --c-line-strong: #d6d0c8;
+  --c-muted: #5f5853;
+  --c-faint: #78716c;
+  --c-orange: #f4511e;
+  --c-orange-ink: #c2410c;
+  --c-orange-soft: #fff1eb;
+  --c-ok: #15803d;
+  --c-ok-dot: #22a55b;
+
+  --radius-card: 24px;
+  --radius-panel: 16px;
+  --radius-control: 12px;
+  --shadow-float: 0 24px 48px -32px rgb(20 20 20 / 0.35);
+  --shadow-lift: 0 28px 56px -30px rgb(20 20 20 / 0.45);
+
+  /* how far below the fixed nav a section's content starts on desktop */
+  --nav-clear: 104px;
 }
 
 html {
   scroll-behavior: smooth;
+  /* anchor jumps land below the fixed nav */
+  scroll-padding-top: 88px;
 }
 
 body {
-  background: #ffffff;
-  color: #141414;
+  background: var(--c-paper);
+  color: var(--c-ink);
   font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
+::selection {
+  background: rgb(244 81 30 / 0.18);
+}
+
+/* One visible keyboard focus ring everywhere; mouse clicks don't show it. */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--c-orange);
+  outline-offset: 3px;
+}
+
 @layer components {
+  /* Page gutters: 20 / 32 / 48 / 72px. */
   .wrap {
-    @apply mx-auto w-full max-w-site px-4 sm:px-8 lg:px-[72px];
+    @apply mx-auto w-full max-w-site px-5 sm:px-8 lg:px-12 xl:px-[72px];
   }
+
+  /* A full-screen section: one screen tall on desktop with content centred and clear of the nav;
+     on phones and tablets sections flow with even 80-96px spacing. */
+  .section {
+    @apply relative flex flex-col justify-center py-20 md:py-24;
+  }
+  @media (min-width: 1024px) {
+    .section {
+      min-height: 100svh;
+      padding-top: var(--nav-clear);
+      padding-bottom: 48px;
+    }
+  }
+  /* Short laptop screens (e.g. 1280x800): the nav compacts to 80px, so sections can start higher. */
+  @media (min-width: 1024px) and (max-height: 860px) {
+    :root {
+      --nav-clear: 92px;
+    }
+    .section {
+      padding-bottom: 28px;
+    }
+  }
+
+  /* Type */
   .h-display {
-    @apply font-display font-medium leading-[0.98] tracking-[-0.04em] text-ink;
+    @apply font-display font-medium leading-[0.98] tracking-[-0.035em] text-ink;
     font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+  /* every section heading on the site uses this one size */
+  .h-section {
+    @apply h-display text-[clamp(40px,3.4vw+18px,72px)];
   }
   .accent {
-    @apply font-serif italic font-normal tracking-[-0.01em] text-orange;
+    @apply font-serif font-normal italic tracking-[-0.01em] text-orange;
   }
   .label {
-    @apply font-mono text-[11px] uppercase tracking-[0.12em] text-muted sm:text-[12px];
+    @apply font-mono text-label uppercase text-muted;
   }
   .lede {
-    @apply text-[16px] leading-[1.45] text-muted sm:text-[18px];
+    @apply max-w-prose text-[17px] leading-[1.6] text-muted sm:text-[18px];
+    text-wrap: pretty;
   }
+
   .dotted-grid {
     background-image: radial-gradient(rgba(20, 20, 20, 0.08) 1px, transparent 1px);
     background-size: 14px 14px;
@@ -56,8 +129,8 @@ body {
 /* Scroll reveal: hidden only when JS is on (html.js is set before paint), shown once .in is added. */
 .rv {
   transition:
-    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
 }
 html.js .rv:not(.in) {
   opacity: 0;

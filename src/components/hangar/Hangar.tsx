@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { hangar, type HangarCard } from "@/lib/site";
-import { Eyebrow } from "../ui";
+import { SectionLabel } from "../ui";
 import s from "./Hangar.module.css";
 
 type Stage = "pre" | "play" | "final";
@@ -179,12 +179,12 @@ function UpdateCard({ stage }: { stage: Stage }) {
   const text = stage === "final" ? hangar.update : stage === "play" ? hangar.update.slice(0, typed) : "";
   return (
     <>
-      <span className="grid size-[28px] shrink-0 place-items-center rounded-full bg-[#141414] text-[11px] font-medium text-white">F</span>
+      <span className="grid size-[28px] shrink-0 place-items-center rounded-full bg-[#141414] text-label font-medium text-white">F</span>
       <span className="min-w-0 flex-1 truncate text-[12.5px]">
         {text}
         {stage === "play" && typed < hangar.update.length && <span className="ml-px inline-block h-[12px] w-px translate-y-[2px] bg-[#141414]" />}
       </span>
-      {stage === "final" && <span className="shrink-0 font-mono text-[10px] tracking-[0.12em] text-[#15803D]">READ ✓</span>}
+      {stage === "final" && <span className="shrink-0 font-mono text-micro text-[#15803D]">READ ✓</span>}
     </>
   );
 }
@@ -403,7 +403,7 @@ export default function Hangar() {
   const stageOf = (i: number): Stage => (env.armed ? stages[i] : "final");
 
   return (
-    <section id="hangar" ref={sectionRef} className={`${s.root} flex min-h-[100svh] items-center py-20 sm:py-24 lg:pb-12 lg:pt-[100px]`}>
+    <section id="hangar" ref={sectionRef} className={`${s.root} section`}>
       <div className={`wrap ${s.grid}`}>
         {/* illustration */}
         <div>
@@ -482,8 +482,8 @@ export default function Hangar() {
 
         {/* text */}
         <div>
-          <Eyebrow label="Hangar · Your flight portal" />
-          <h2 className="h-display mt-4 text-[clamp(44px,5.4vw,68px)]">
+          <SectionLabel index="04" label="Hangar" meta="Your flight portal" />
+          <h2 className="h-section mt-6">
             Your whole <span className="accent">flight,</span>
             <br />
             in one place.

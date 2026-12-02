@@ -14,11 +14,11 @@ const flights = [
 ];
 
 const TONE: Record<string, string> = {
-  "On time": "bg-[#e8f5ec] text-[#15803d]",
-  Cleared: "bg-[#e8f5ec] text-[#15803d]",
-  Landed: "bg-[#e8f5ec] text-[#15803d]",
-  Boarding: "bg-[#fff1eb] text-[#b93a12]",
-  Climbing: "bg-[#fff1eb] text-[#b93a12]",
+  "On time": "bg-ok-soft text-ok",
+  Cleared: "bg-ok-soft text-ok",
+  Landed: "bg-ok-soft text-ok",
+  Boarding: "bg-orange-soft text-orange-ink",
+  Climbing: "bg-orange-soft text-orange-ink",
   Departed: "bg-cream text-muted",
 };
 
@@ -28,8 +28,8 @@ export default function Ticker() {
       <p className="sr-only">{flights.map((f) => `${f.no}: ${f.text}, ${f.st}.`).join(" ")}</p>
 
       {/* fixed board label; the strip slides under it */}
-      <div className="absolute inset-y-0 left-0 z-10 flex items-center bg-gradient-to-r from-paper from-70% to-transparent pl-4 pr-10 sm:pl-8 lg:pl-[72px]" aria-hidden>
-        <span className="flex items-center gap-2 rounded-md bg-ink px-2.5 py-1.5 font-mono text-[10.5px] tracking-[0.16em] text-paper">
+      <div className="absolute inset-y-0 left-0 z-10 flex items-center bg-gradient-to-r from-paper from-70% to-transparent pl-5 pr-10 sm:pl-8 lg:pl-12 xl:pl-[72px]" aria-hidden>
+        <span className="flex items-center gap-2 rounded-md bg-ink px-2.5 py-1.5 font-mono text-micro text-paper">
           <Plane className="size-[12px] rotate-45 text-orange" />
           DEPARTURES
         </span>
@@ -43,7 +43,7 @@ export default function Ticker() {
               <li key={f.no} className="flex items-center gap-3 pr-10 font-mono text-[12px] uppercase tracking-[0.14em] text-ink sm:text-[12.5px]">
                 <span className="text-muted">{f.no}</span>
                 <span className="whitespace-nowrap">{f.text}</span>
-                <span className={`rounded-full px-2 py-[3px] text-[10px] tracking-[0.12em] ${TONE[f.st]}`}>{f.st}</span>
+                <span className={`rounded-full px-2 py-[3px] text-micro ${TONE[f.st]}`}>{f.st}</span>
                 <Plane className="ml-4 size-[12px] rotate-90 text-orange/70" />
               </li>
             ))}

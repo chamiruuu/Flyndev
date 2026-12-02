@@ -1,17 +1,17 @@
 /* Hangar · Your flight portal. Tokens from the Hangar prompt. */
 .root {
-  --bg: #fbfaf7;
+  --bg: var(--c-canvas);
   --paper: #ffffff;
-  --panel: #f4f2ed;
+  --panel: var(--c-cream);
   --ink: #141414;
   --cream: #f6efe7;
-  --muted: #57534e;
-  --faint: #78716c;
-  --line: #e4e0d9;
-  --line-strong: #dad5cd;
+  --muted: var(--c-muted);
+  --faint: var(--c-faint);
+  --line: var(--c-line);
+  --line-strong: var(--c-line-strong);
   --accent: #f4511e;
-  --accent-fill: #d93c0b;
-  --accent-text: #b93a12;
+  --accent-fill: var(--c-orange);
+  --accent-text: var(--c-orange-ink);
   --ok: #15803d;
   --ok-dot: #16a34a;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -145,7 +145,7 @@
   display: grid;
   place-items: center;
   background: var(--accent-fill);
-  color: #fff;
+  color: var(--ink);
   font: 10.5px var(--font-geist-mono), ui-monospace, monospace;
   transition:
     transform 0.3s var(--ease),
@@ -346,7 +346,7 @@
   display: flex;
   gap: 18px;
   width: 100%;
-  padding: 15px 14px;
+  padding: 13px 14px;
   border: 0;
   border-radius: 16px;
   background: none;
@@ -422,7 +422,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-top: 28px;
+  margin-top: 24px;
   padding: 10px 16px;
   border: 1px solid var(--line);
   border-radius: 999px;

@@ -25,7 +25,7 @@ function Flap({ text, dark = false }: { text: string; dark?: boolean }) {
         <span
           key={i}
           className={`relative grid h-[22px] w-[15px] place-items-center rounded-[3px] font-mono text-[12px] leading-none sm:h-[24px] sm:w-[16px] ${
-            dark ? "bg-white/10 text-paper" : "bg-[#f1ede7] text-ink"
+            dark ? "bg-white/10 text-paper" : "bg-cream text-ink"
           }`}
         >
           {c === " " ? " " : c}
@@ -73,7 +73,7 @@ export default function Testimonials() {
   const lit = Math.floor(progress * words.length * 1.15);
 
   return (
-    <section id="stories" className="flex min-h-[100svh] flex-col justify-center py-20 sm:py-24 lg:pb-12 lg:pt-[100px]">
+    <section id="stories" className="section">
       <SectionHead
         className="wrap"
         index="06"
@@ -96,18 +96,18 @@ export default function Testimonials() {
       </SectionHead>
 
       <div className="wrap mt-8">
-        <div className="overflow-hidden rounded-[24px] border border-line bg-[#fbfaf7]">
+        <div className="overflow-hidden rounded-card border border-line bg-canvas">
           {/* overhead wayfinding signs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-3 sm:px-6">
-            <span className="flex items-center gap-2 rounded-md bg-ink px-3 py-1.5 font-mono text-[11px] tracking-[0.16em] text-paper">
+            <span className="flex items-center gap-2 rounded-md bg-ink px-3 py-1.5 font-mono text-label text-paper">
               <Plane className="size-[13px] rotate-[135deg] text-orange" />
               ARRIVALS
             </span>
-            <span className="rounded-md border border-line px-3 py-1.5 font-mono text-[11px] tracking-[0.16em] text-ink">
+            <span className="rounded-md border border-line px-3 py-1.5 font-mono text-label text-ink">
               GATES B1–B3 · PASSENGER NOTES
             </span>
-            <span className="ml-auto hidden items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-muted sm:flex">
-              <span className={`size-[7px] rounded-full ${playing ? "bg-orange motion-safe:animate-pulse" : "bg-[#22a55b]"}`} />
+            <span className="ml-auto hidden items-center gap-2 font-mono text-label text-muted sm:flex">
+              <span className={`size-[7px] rounded-full ${playing ? "bg-orange motion-safe:animate-pulse" : "bg-ok-dot"}`} />
               {playing ? `NOW ANNOUNCING · GATE ${note.gate}` : "TERMINAL OPEN"}
             </span>
           </div>
@@ -115,7 +115,7 @@ export default function Testimonials() {
           <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             {/* arrivals board */}
             <div className="border-b border-line p-4 sm:p-6 lg:border-b-0 lg:border-r">
-              <div className="grid grid-cols-[4.6rem_minmax(0,1fr)_auto] sm:grid-cols-[3.2rem_4.4rem_minmax(0,1fr)_auto] gap-3 px-3 pb-3 font-mono text-[10px] tracking-[0.16em] text-muted">
+              <div className="grid grid-cols-[4.6rem_minmax(0,1fr)_auto] sm:grid-cols-[3.2rem_4.4rem_minmax(0,1fr)_auto] gap-3 px-3 pb-3 font-mono text-micro text-muted">
                 <span className="hidden sm:block">TIME</span>
                 <span>FLIGHT</span>
                 <span>PASSENGER</span>
@@ -132,20 +132,20 @@ export default function Testimonials() {
                         aria-selected={on}
                         onClick={() => switchTo(i)}
                         className={`grid w-full grid-cols-[4.6rem_minmax(0,1fr)_auto] sm:grid-cols-[3.2rem_4.4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-300 ${
-                          on ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-[#f4f1ec]"
+                          on ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-cream"
                         }`}
                       >
                         <span className="hidden font-mono text-[12.5px] tabular-nums sm:block">{n.time}</span>
                         <Flap text={n.flight.replace(" ", "")} dark={on} />
                         <span className="min-w-0">
                           <span className="block truncate text-[14.5px] font-medium">{n.name}</span>
-                          <span className={`block truncate font-mono text-[10px] tracking-[0.12em] ${on ? "text-paper/60" : "text-muted"}`}>
+                          <span className={`block truncate font-mono text-micro ${on ? "text-paper/60" : "text-muted"}`}>
                             FROM {n.from} · GATE {n.gate}
                           </span>
                         </span>
                         <span
-                          className={`rounded-full px-2 py-[3px] font-mono text-[10px] tracking-[0.12em] ${
-                            on && playing ? "bg-orange text-paper" : on ? "bg-white/15 text-paper" : "bg-[#e8f5ec] text-[#15803d]"
+                          className={`rounded-full px-2 py-[3px] font-mono text-micro ${
+                            on && playing ? "bg-orange text-paper" : on ? "bg-white/15 text-paper" : "bg-ok-soft text-ok"
                           }`}
                         >
                           {on && playing ? "ON PA" : "LANDED"}
@@ -155,7 +155,7 @@ export default function Testimonials() {
                   );
                 })}
               </ul>
-              <p className="mt-4 px-3 font-mono text-[10.5px] leading-[1.6] tracking-[0.12em] text-muted">
+              <p className="mt-4 px-3 font-mono text-micro text-muted">
                 SELECT A PASSENGER · THEN PLAY THE ANNOUNCEMENT
               </p>
             </div>
@@ -167,10 +167,10 @@ export default function Testimonials() {
                   <span className="grid size-[46px] place-items-center rounded-full border border-line bg-paper font-mono text-[12px] text-muted">CN</span>
                   <div>
                     <p className="text-[16px] font-medium leading-tight">{note.name}</p>
-                    <p className="font-mono text-[10.5px] tracking-[0.14em] text-muted">{note.role.toUpperCase()}</p>
+                    <p className="font-mono text-micro text-muted">{note.role.toUpperCase()}</p>
                   </div>
                 </div>
-                <span className="hidden rounded-lg border border-line bg-paper px-3 py-2 text-right font-mono text-[10px] leading-[1.4] tracking-[0.14em] text-muted sm:block">
+                <span className="hidden rounded-lg border border-line bg-paper px-3 py-2 text-right font-mono text-micro text-muted sm:block">
                   GATE <b className="block font-display text-[22px] font-medium tracking-normal text-ink">{note.gate}</b>
                 </span>
               </div>
@@ -211,12 +211,12 @@ export default function Testimonials() {
                       {BARS.map((h, i) => (
                         <span
                           key={i}
-                          className={`flex-1 rounded-full transition-colors duration-200 ${i / BARS.length < progress ? "bg-orange" : "bg-[#e7e2db]"}`}
+                          className={`flex-1 rounded-full transition-colors duration-200 ${i / BARS.length < progress ? "bg-orange" : "bg-line"}`}
                           style={{ height: `${h * 100}%` }}
                         />
                       ))}
                     </div>
-                    <div className="mt-1.5 flex justify-between font-mono text-[10.5px] tracking-[0.1em] text-muted">
+                    <div className="mt-1.5 flex justify-between font-mono text-micro text-muted">
                       <span>
                         PA · {note.flight} · {fmt(t)}
                       </span>
@@ -225,7 +225,7 @@ export default function Testimonials() {
                   </div>
                 </div>
               </div>
-              <p className="mt-4 font-mono text-[10px] leading-[1.6] tracking-[0.14em] text-muted">
+              <p className="mt-4 font-mono text-micro text-muted">
                 LIVE TRANSCRIPT · PLACEHOLDER UNTIL REAL VOICE NOTES ARE ADDED
               </p>
             </div>
@@ -239,11 +239,11 @@ export default function Testimonials() {
                   {[...TAGS, ...TAGS].map((tag, i) => (
                     <span
                       key={i}
-                      className="relative flex items-center gap-2 rounded-[6px] border border-line bg-[#fbfaf7] py-1.5 pl-5 pr-3 font-mono text-[10.5px] tracking-[0.14em] text-ink"
+                      className="relative flex items-center gap-2 rounded-[6px] border border-line bg-canvas py-1.5 pl-5 pr-3 font-mono text-micro text-ink"
                     >
                       <span className="absolute left-2 top-1/2 size-[5px] -translate-y-1/2 rounded-full border border-[#c9c2b8]" />
                       {tag}
-                      <span className="text-orange">FD</span>
+                      <span className="text-orange-ink">FD</span>
                     </span>
                   ))}
                 </div>

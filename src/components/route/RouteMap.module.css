@@ -3,13 +3,13 @@
   --paper: #fbfaf7;
   --chart: #f5f3ee;
   --ink: #141414;
-  --muted: #57534e;
-  --faint: #78716c;
-  --line: #e4e0d9;
-  --line-strong: #dad5cd;
+  --muted: var(--c-muted);
+  --faint: var(--c-faint);
+  --line: var(--c-line);
+  --line-strong: var(--c-line-strong);
   --accent: #f4511e;
-  --accent-fill: #d93c0b;
-  --accent-text: #b93a12;
+  --accent-fill: var(--c-orange);
+  --accent-text: var(--c-orange-ink);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -156,7 +156,7 @@
 .cur .disc {
   background: var(--accent-fill);
   border-color: var(--accent-fill);
-  color: #fff;
+  color: var(--ink);
   box-shadow: 0 0 0 8px rgb(244 81 30 / 0.16);
 }
 .ping {

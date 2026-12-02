@@ -48,6 +48,18 @@ It replaces the coming-soon code on this branch only. The sections below about t
   written out). Nav is Home, Services (`/#services`), Flights (`/flights`), About (`/#about`), Radio us (`/contact`).
 - Headings: Bricolage Grotesque (bundled via `next/font/local`). Section headers for Flights, Process and Flight
   experiences use `SectionHead` in `components/ui`.
+- Design system (use it, don't add one-off values):
+  - Colours: Tailwind theme + matching `--c-*` variables in `globals.css` (ink, paper, canvas, cream, line,
+    line-strong, muted, faint, orange #F4511E, orange-ink for small orange text, ok). Text on an orange fill is
+    ink, never white; white is allowed only for icons on orange.
+  - Type: `.h-section` is the one section-heading size; `.lede` for intros; `.label` / `text-label` (11.5px)
+    and `text-micro` (10.5px) for every mono label. Fonts: Bricolage (headings), Instrument Sans (body), Geist
+    Mono (labels), Labrada italic (accent word), Michroma (boarding-pass codes only).
+  - Spacing: `.wrap` gutters 20/32/48/72px; `.section` gives one-screen sections with `--nav-clear` top padding.
+  - Radii: `rounded-card` (24px) for cards and panels, `rounded-2xl` (16px) inner panels, `rounded-xl` controls,
+    pills `rounded-full`. Shadows: `shadow-float`, `shadow-lift`.
+  - Every section starts with `SectionLabel` (numbered 01-06) or `SectionHead`; buttons use `btnPrimary` /
+    `btnGhost` from `components/ui`.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route
   steps, checklist, Hangar and footer lives in `src/lib/site.ts`. Service copy in `src/data/services.ts`;

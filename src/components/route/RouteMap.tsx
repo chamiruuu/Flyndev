@@ -432,7 +432,7 @@ function DeskRoute() {
                 <button
                   type="button"
                   aria-label="Previous waypoint"
-                  className="cursor-target grid size-[52px] shrink-0 place-items-center rounded-full border border-[#E4E0D9] bg-[#FBFAF7] hover:border-ink"
+                  className="cursor-target grid size-[52px] shrink-0 place-items-center rounded-full border border-[#E4E0D9] bg-canvas hover:border-ink"
                   onClick={() => goTo((step - 1 + N) % N)}
                 >
                   <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
@@ -445,7 +445,7 @@ function DeskRoute() {
                   onClick={() => goTo((step + 1) % N)}
                 >
                   Next waypoint
-                  <span className="grid size-[36px] place-items-center rounded-full bg-[#D93C0B] transition-transform group-hover:translate-x-0.5">
+                  <span className="grid size-[36px] place-items-center rounded-full bg-orange transition-transform group-hover:translate-x-0.5">
                     <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
                       <path d="M5 12h14M13 6l6 6-6 6" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -593,7 +593,7 @@ function PhoneRoute() {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-[#E4E0D9] bg-[#F5F3EE] px-4 py-2">
+    <div className="relative overflow-hidden rounded-card border border-[#E4E0D9] bg-[#F5F3EE] px-4 py-2">
       <div className="absolute inset-x-0 top-0 h-full opacity-60" aria-hidden="true" style={{ backgroundImage: "radial-gradient(rgba(20,20,20,.06) 1px, transparent 1px)", backgroundSize: "14px 14px" }} />
       <div className="relative">
         <svg className="pointer-events-none absolute left-0 top-0" width={size.w} height={size.h} aria-hidden="true">
@@ -659,7 +659,7 @@ function PhoneRoute() {
 function StaticRoute() {
   return (
     <div>
-      <div className={`${s.desk} overflow-hidden rounded-[28px] border border-[#E4E0D9] bg-[#F5F3EE]`}>
+      <div className={`${s.desk} overflow-hidden rounded-card border border-[#E4E0D9] bg-[#F5F3EE]`}>
         <div className={s.bar}>
           <span>Route FD-001 · Idea → Launch</span>
           <span className={s.barMid}>7 waypoints · Clear skies</span>
@@ -714,9 +714,9 @@ export default function RouteMap() {
   }, []);
 
   return (
-    <section id="route" className={`${s.root} bg-[#FBFAF7] pt-20 sm:pt-28 lg:pt-[120px]`}>
+    <section id="route" className={`${s.root} bg-canvas pt-20 md:pt-24 lg:pt-[var(--nav-clear)]`}>
       <div className="wrap">
-        <div ref={head} className="rv pb-12 lg:pb-14">
+        <div ref={head} className="rv pb-10 lg:pb-12">
           <SectionHead
             index="03"
             label="Process"

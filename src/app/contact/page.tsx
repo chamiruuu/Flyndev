@@ -37,7 +37,7 @@ export default function ContactPage() {
           <FlightPlanForm email={site.email} />
 
           <aside className="flex flex-col gap-4">
-            <div className="rounded-[20px] border border-line bg-paper p-6">
+            <div className="rounded-card border border-line bg-paper p-6">
               <p className="label">Direct frequency</p>
               <a href={`mailto:${site.email}`} className="mt-3 block break-all text-[19px] font-medium tracking-[-0.01em] text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-orange">
                 {site.email}
@@ -51,7 +51,7 @@ export default function ContactPage() {
                 Instagram · @{site.instagram} ↗
               </a>
             </div>
-            <div className="rounded-[20px] border border-line bg-[#fbfaf7] p-6 font-mono text-[11px] tracking-[0.14em] text-muted">
+            <div className="rounded-card border border-line bg-canvas p-6 font-mono text-label text-muted">
               <p className="label">Tower hours</p>
               <p className="mt-3 text-[13px] text-ink">
                 MON–FRI · {h.open}–{h.close}
@@ -59,7 +59,7 @@ export default function ContactPage() {
               <p className="mt-1">COLOMBO TIME (UTC+5:30)</p>
               <p className="mt-4 border-t border-line pt-4">{site.hq}</p>
             </div>
-            <ol className="rounded-[20px] border border-line bg-paper p-6 text-[14.5px] leading-[1.55] text-muted">
+            <ol className="rounded-card border border-line bg-paper p-6 text-[14.5px] leading-[1.55] text-muted">
               <li className="label mb-3">After you radio in</li>
               {[
                 "We read your plan and reply with questions.",
@@ -67,7 +67,7 @@ export default function ContactPage() {
                 "A written flight plan with price and timeline.",
               ].map((t, i) => (
                 <li key={t} className="flex gap-3 py-1.5">
-                  <span className="font-mono text-[11px] text-orange">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-mono text-label text-orange-ink">{String(i + 1).padStart(2, "0")}</span>
                   {t}
                 </li>
               ))}

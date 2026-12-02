@@ -154,12 +154,12 @@ export default function Nav() {
                   className="flex items-baseline justify-between py-[18px]"
                 >
                   <span className="h-display text-[38px]">{l.label}</span>
-                  <span className="font-mono text-[11px] tracking-[0.1em] text-muted">GATE 0{i + 1}</span>
+                  <span className="font-mono text-label text-muted">GATE 0{i + 1}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <p className={`mt-auto font-mono text-[11px] tracking-[0.12em] text-muted ${s.sheetRow}`} style={{ "--i": 7 } as React.CSSProperties}>
+          <p className={`mt-auto font-mono text-label text-muted ${s.sheetRow}`} style={{ "--i": 7 } as React.CSSProperties}>
             Tap Radio us to start a project.
           </p>
         </div>

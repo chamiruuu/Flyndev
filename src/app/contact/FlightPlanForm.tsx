@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { services } from "@/data/services";
+import { ArrowDisc, btnPrimary } from "@/components/ui";
 
 const TIMELINES = ["As soon as possible", "Within 1–3 months", "3 months or more", "Just exploring"];
 
@@ -33,8 +34,8 @@ export default function FlightPlanForm({ email }: { email: string }) {
     "mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-[16px] text-ink outline-none transition placeholder:text-[#a8a29e] focus:border-ink focus:ring-4 focus:ring-orange/15";
 
   return (
-    <form onSubmit={onSubmit} className="rounded-[22px] border border-line bg-[#fbfaf7] p-5 sm:p-8">
-      <div className="flex items-center justify-between border-b border-line pb-4 font-mono text-[11px] tracking-[0.16em] text-muted">
+    <form onSubmit={onSubmit} className="rounded-card border border-line bg-canvas p-5 sm:p-8">
+      <div className="flex items-center justify-between border-b border-line pb-4 font-mono text-label text-muted">
         <span>FLIGHT PLAN · FORM FD-01</span>
         <span className="hidden sm:inline">ALL FIELDS MARKED * REQUIRED</span>
       </div>
@@ -69,7 +70,7 @@ export default function FlightPlanForm({ email }: { email: string }) {
                   on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:border-ink"
                 }`}
               >
-                <span className={`font-mono text-[10.5px] ${on ? "text-orange" : "text-muted"}`}>{s.no}</span>
+                <span className={`font-mono text-micro ${on ? "text-orange" : "text-muted"}`}>{s.no}</span>
                 {s.title}
               </button>
             );
@@ -108,14 +109,10 @@ export default function FlightPlanForm({ email }: { email: string }) {
         </p>
         <button
           type="submit"
-          className="group inline-flex min-h-[52px] items-center gap-[10px] rounded-full bg-ink pl-6 pr-3 text-[16px] font-medium text-paper transition hover:bg-ink-2"
+          className={btnPrimary}
         >
           Radio the tower
-          <span className="grid size-[30px] place-items-center rounded-full bg-orange transition-transform group-hover:translate-x-1">
-            <svg viewBox="0 0 24 24" fill="none" className="size-[18px]" aria-hidden>
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
+          <ArrowDisc />
         </button>
       </div>
     </form>

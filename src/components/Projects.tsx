@@ -4,7 +4,7 @@ import { SectionHead } from "./ui";
 
 export default function Projects() {
   return (
-    <section id="flights" className="flex min-h-[100svh] flex-col justify-center py-20 sm:py-24 lg:pb-4 lg:pt-[84px]">
+    <section id="flights" className="section">
       <SectionHead
         className="wrap"
         index="02"
@@ -17,9 +17,13 @@ export default function Projects() {
         }
         hint={
           <>
-            <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px]">←</kbd>
-            <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px]">→</kbd>
-            or swipe to flip passes
+            {/* arrow keys on desktop, swiping on touch screens */}
+            <span className="hidden items-center gap-2 lg:flex">
+              <kbd className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-micro">←</kbd>
+              <kbd className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-micro">→</kbd>
+              to flip passes
+            </span>
+            <span className="lg:hidden">Swipe to flip passes</span>
           </>
         }
       >

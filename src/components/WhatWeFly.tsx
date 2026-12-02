@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { services, type Service } from "@/data/services";
-import { Arrow, Eyebrow, Heading } from "./ui";
+import { Arrow, Heading, SectionLabel } from "./ui";
 import Tower3D from "./services/Tower3D";
 
 /* Radar geometry, as fractions of the scope radius (rings match the Figma: 128/198/263 of 304). */
@@ -99,57 +99,28 @@ export default function WhatWeFly() {
   const current = shown === null ? null : services[shown];
 
   return (
-    <section id="services" className="relative flex min-h-[100svh] items-center overflow-hidden py-20 sm:py-24 xl:pb-10 xl:pt-[92px]">
+    <section id="services" className="section overflow-hidden">
       {/* Mobile order: heading → radar → readout. Desktop: copy left, radar right spanning both rows. */}
-      <div className="wrap grid gap-x-16 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,min(608px,calc(100svh-132px)))] xl:grid-rows-[auto_auto] xl:items-start 2xl:gap-x-24">
+      <div className="wrap grid gap-x-16 gap-y-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,min(600px,calc(100svh-152px),42vw))] xl:grid-rows-[auto_auto] xl:items-start 2xl:gap-x-24">
         <div className="xl:col-start-1">
-          <Eyebrow label="Services · 06 flights in the air · one crew" />
-          <Heading pre="What we " accent="fly." className="mt-4 text-[clamp(48px,5.6vw,76px)]" />
-          <p className="lede mt-4 max-w-[560px]">
+          <SectionLabel index="01" label="Services" meta="06 flights in the air · one crew" />
+          <Heading pre="What we " accent="fly." className="mt-6" />
+          <p className="lede mt-5">
             From the site that wins a customer&apos;s trust in seconds to the system that runs your operations, every
             flight is planned, built and supported by the same crew. Nothing gets lost between handoffs, and you always
             know who is flying.
           </p>
         </div>
 
-        {/* Tower readout + flight strips */}
+        {/* Tower readout, with a tab for every service (the accessible list of all six) */}
         <div className="xl:col-start-1 xl:row-start-2">
-          <Readout service={current} locked={active !== null} />
-
-          {/* Flight strips: the accessible, tappable list of every service */}
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2" onMouseLeave={() => setActive(null)}>
-            {services.map((s, i) => {
-              const on = shown === i;
-              return (
-                <li key={s.no}>
-                  <button
-                    type="button"
-                    onMouseEnter={() => lock(i)}
-                    onFocus={() => lock(i)}
-                    onClick={() => lock(active === i ? null : i)}
-                    aria-pressed={active === i}
-                    className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-[11px] text-left transition ${
-                      on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:border-ink"
-                    }`}
-                  >
-                    <span className={`font-mono text-[11px] tracking-[0.1em] ${on ? "text-orange" : "text-muted"}`}>
-                      {s.no}
-                    </span>
-                    <span className="flex-1 text-[14.5px] leading-tight">{s.title}</span>
-                    <span className={`font-mono text-[10px] tracking-[0.1em] ${on ? "text-paper/60" : "text-muted/70"}`}>
-                      {s.altitude}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <Readout service={current} shown={shown} active={active} locked={active !== null} onLock={lock} />
         </div>
 
         {/* Radar scope */}
         <div className="row-start-2 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center">
           <div
-            className="relative mx-auto aspect-square w-full max-w-[min(608px,calc(100svh-132px))] select-none overflow-hidden rounded-[28px] border border-line bg-cream"
+            className="relative mx-auto aspect-square w-full max-w-[min(600px,calc(100svh-152px))] xl:max-w-[min(600px,calc(100svh-152px),42vw)] select-none overflow-hidden rounded-card border border-line bg-cream"
             onMouseLeave={() => setActive(null)}
           >
             <ScopeChrome />
@@ -290,21 +261,21 @@ function ScopeChrome() {
   return (
     <>
       <div className="dotted-grid absolute inset-0 opacity-60" aria-hidden />
-      <div className="absolute left-4 top-4 font-mono text-[9.5px] leading-[1.5] tracking-[0.12em] text-muted sm:left-5 sm:top-5 sm:text-[10.5px]" aria-hidden>
+      <div className="absolute left-4 top-4 font-mono text-micro text-muted sm:left-5 sm:top-5" aria-hidden>
         FLYNDEV TOWER · CMB
         <br />
         <span className="text-ink">APP 118.70</span>
       </div>
-      <div className="absolute right-4 top-4 flex items-center gap-2 font-mono text-[9.5px] tracking-[0.12em] text-muted sm:right-5 sm:top-5 sm:text-[10.5px]" aria-hidden>
+      <div className="absolute right-4 top-4 flex items-center gap-2 font-mono text-micro text-muted sm:right-5 sm:top-5" aria-hidden>
         <span className="relative size-[6px] rounded-full bg-orange">
           <span className="absolute inset-0 rounded-full bg-orange motion-safe:animate-ping2" />
         </span>
         LIVE · 06 CONTACTS
       </div>
-      <div className="absolute bottom-4 left-4 font-mono text-[9.5px] tracking-[0.12em] text-muted sm:bottom-5 sm:left-5 sm:text-[10.5px]" aria-hidden>
+      <div className="absolute bottom-4 left-4 font-mono text-micro text-muted sm:bottom-5 sm:left-5" aria-hidden>
         RNG 40NM
       </div>
-      <div className="absolute bottom-4 right-4 font-mono text-[9.5px] tracking-[0.12em] text-muted sm:bottom-5 sm:right-5 sm:text-[10.5px]" aria-hidden>
+      <div className="absolute bottom-4 right-4 font-mono text-micro text-muted sm:bottom-5 sm:right-5" aria-hidden>
         SWEEP {SWEEP_SECONDS}.0s
       </div>
     </>
@@ -312,18 +283,54 @@ function ScopeChrome() {
 }
 
 /** The ATC readout: what the tower says about the contact it has locked. */
-function Readout({ service, locked }: { service: Service | null; locked: boolean }) {
+function Readout({
+  service,
+  shown,
+  active,
+  locked,
+  onLock,
+}: {
+  service: Service | null;
+  shown: number | null;
+  active: number | null;
+  locked: boolean;
+  onLock: (i: number | null) => void;
+}) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-line bg-paper" aria-live="polite">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
+    <div className="relative overflow-hidden rounded-2xl border border-line bg-paper shadow-float">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-3">
         <span className="label">{locked ? "Contact locked" : service ? "Auto-tracking" : "Scanning airspace"}</span>
-        <span className="font-mono text-[11px] tracking-[0.1em] text-muted">
-          {service ? `SQK ${service.squawk}` : "—"}
-        </span>
+        <span className="font-mono text-label text-faint">{service ? `SQK ${service.squawk}` : "—"}</span>
       </div>
+
+      {/* Service tabs: one per contact on the radar. Hover or focus to track, click to lock. */}
+      <ul className="grid grid-cols-3 gap-1.5 border-b border-line bg-canvas p-2 sm:grid-cols-6" onMouseLeave={() => onLock(null)} aria-label="Services">
+        {services.map((s, i) => {
+          const on = shown === i;
+          return (
+            <li key={s.no}>
+              <button
+                type="button"
+                onMouseEnter={() => onLock(i)}
+                onFocus={() => onLock(i)}
+                onClick={() => onLock(active === i ? null : i)}
+                aria-pressed={active === i}
+                aria-label={`${s.no} ${s.title}`}
+                className={`flex w-full flex-col items-start rounded-[10px] px-2.5 py-2 text-left font-mono transition-colors duration-200 ${
+                  on ? "bg-ink text-paper" : "text-ink hover:bg-cream"
+                }`}
+              >
+                <span className={`text-micro ${on ? "text-orange" : "text-faint"}`}>{s.no}</span>
+                <span className="text-label">{s.short}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
       {/* Every readout sits in the same grid cell, so the box is always as tall as the longest one
           and never resizes when a different service is locked. Only the shown one is visible. */}
-      <div className="grid px-5 py-5">
+      <div className="grid p-6" aria-live="polite">
         {services.map((s) => {
           const on = service?.no === s.no;
           return (
@@ -332,31 +339,30 @@ function Readout({ service, locked }: { service: Service | null; locked: boolean
               className={`[grid-area:1/1] ${on ? "visible animate-[fadeUp_.45s_cubic-bezier(.2,.7,.2,1)]" : "invisible"}`}
               aria-hidden={!on}
             >
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-serif text-[34px] italic leading-none text-orange">{s.no}</span>
-                <h3 className="text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[24px]">{s.title}</h3>
+              <div className="flex items-baseline gap-3">
+                <span className="font-serif text-[30px] italic leading-none text-orange">{s.no}</span>
+                <h3 className="font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-ink">{s.title}</h3>
               </div>
-              <p className="mt-3 max-w-[560px] text-[15.5px] leading-[1.55] text-muted">{s.description}</p>
-              <p className="label mt-4 !text-[10.5px]">Usually on board</p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
+              <p className="mt-3 max-w-prose text-[16px] leading-[1.6] text-muted">{s.description}</p>
+              <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Usually on board">
                 {s.includes.map((x) => (
-                  <li key={x} className="rounded-full border border-line bg-cream px-3 py-1 text-[13px] text-ink-2">
+                  <li key={x} className="rounded-full border border-line bg-canvas px-3 py-1 text-[13.5px] text-ink-2">
                     {x}
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="font-mono text-[11px] tracking-[0.1em] text-muted">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                <span className="font-mono text-label text-faint">
                   {s.callsign} · {s.altitude} · CLEARED
                 </span>
                 <Link
                   href="/contact"
                   tabIndex={on ? undefined : -1}
-                  className="group inline-flex items-center gap-2 text-[14px] font-medium text-ink"
+                  className="group inline-flex items-center gap-2 rounded-full text-[15px] font-medium text-ink"
                 >
                   Request clearance
-                  <span className="grid size-[24px] place-items-center rounded-full bg-orange text-paper transition-transform group-hover:translate-x-1">
-                    <Arrow className="size-[14px]" />
+                  <span className="grid size-[26px] place-items-center rounded-full bg-orange text-paper transition-transform duration-300 group-hover:translate-x-0.5">
+                    <Arrow className="size-[15px]" />
                   </span>
                 </Link>
               </div>

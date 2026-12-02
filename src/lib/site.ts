@@ -212,7 +212,7 @@ export const footer = {
   ],
   pages: [
     { label: "All flights", href: "/flights" },
-    { label: "Radio us (contact)", href: "/contact" },
+    { label: "Radio us", href: "/contact" },
     { label: "Privacy", href: "/privacy" },
     { label: "Terms", href: "/terms" },
   ],

@@ -33,9 +33,15 @@ This branch holds the **full home page** built from the owner's Figma draft, not
 It replaces the coming-soon code on this branch only. The sections below about the coming-soon page
 (one screen, no scrolling, intro, status board, runway, CSS Modules, `lib/site.ts`) do **not** apply here.
 
-- Stack: Next.js 16 (App Router, static export to `out/`) + TypeScript + Tailwind CSS 3. No Three.js.
-- Code: sections in `src/components/`, one per home-page section; page in `src/app/page.tsx`.
-  Service copy in `src/data/services.ts`; globe dots (taken from the Figma) in `src/data/globe-dots.json`.
+- Stack: Next.js 16 (App Router, static export to `out/`) + TypeScript + Tailwind CSS 3, plus CSS Modules
+  for the prompt-specified components, and Motion (`motion/react`) for animation. No Three.js.
+- Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route
+  steps, checklist, Hangar and footer lives in `src/lib/site.ts`. Service copy in `src/data/services.ts`;
+  globe dots (taken from the Figma) in `src/data/globe-dots.json`.
+- Built 1:1 from the owner's prompts: `selected-work/BoardingPassStack` (Michroma / IBM Plex Mono, #FF5E00),
+  `why/PreflightChecklist` + `why/PreflightStatus` (one `usePreflightChecklist` hook drives both),
+  `route/RouteMap` (pinned, scroll-scrubbed flight; vertical route ≤700px; static version for reduced motion /
+  no JS), `hangar/Hangar`, `footer/Footer`. Section headings keep the Figma's fonts and copy.
 - Design tokens: `tailwind.config.ts` (ink #141414, orange #F4511E, line #EBE6E1, muted #5F5853) and
   fonts in `src/app/layout.tsx` (Baloo Bhaijaan 2 headings, Labrada italic accent word, Geist, Geist Mono).
 - Placeholders still to replace: contact email in `Footer.tsx`, the two "Sample" boarding passes in

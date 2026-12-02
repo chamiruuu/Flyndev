@@ -1,0 +1,382 @@
+/* Flight-route map. Tokens from the route prompt. */
+.root {
+  --paper: #fbfaf7;
+  --chart: #f5f3ee;
+  --ink: #141414;
+  --muted: #57534e;
+  --faint: #78716c;
+  --line: #e4e0d9;
+  --line-strong: #dad5cd;
+  --accent: #f4511e;
+  --accent-fill: #d93c0b;
+  --accent-text: #b93a12;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Which version shows: interactive (JS on, motion allowed) or static (no JS, or reduced motion). */
+.interactive {
+  display: none;
+}
+:global(html.js) .interactive {
+  display: block;
+}
+:global(html.js) .static {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(html.js) .interactive {
+    display: none;
+  }
+  :global(html.js) .static {
+    display: block;
+  }
+}
+
+/* desktop chart vs phone route */
+.desk {
+  display: block;
+}
+.phone {
+  display: none;
+}
+@media (max-width: 700px) {
+  .desk {
+    display: none;
+  }
+  .phone {
+    display: block;
+  }
+}
+
+/* pinned scroll track for the desktop chart */
+.track {
+  position: relative;
+  height: calc(7 * 70vh);
+}
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 84px 0 16px;
+}
+@media (min-width: 1024px) {
+  .sticky {
+    padding-top: 116px;
+  }
+}
+
+.card {
+  --panelH: 270px;
+  width: min(100%, calc((100svh - 116px - 16px - 52px - var(--panelH)) * 2.5714));
+  min-width: min(100%, 560px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--chart);
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  .card {
+    --panelH: 360px;
+  }
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
+  background: rgb(251 250 247 / 0.85);
+  font: 11.5px/1.2 var(--font-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.bar b {
+  font-weight: 400;
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .barMid {
+    display: none;
+  }
+}
+
+.map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1440 / 560;
+}
+
+/* waypoint buttons */
+.wp {
+  position: absolute;
+  transform: translate(-50%, -22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity 0.4s var(--ease);
+}
+.wp:focus-visible {
+  outline: none;
+}
+.wp:focus-visible .disc {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: 12px var(--font-geist-mono), ui-monospace, monospace;
+  transition:
+    background 0.35s var(--ease),
+    color 0.35s var(--ease),
+    border-color 0.35s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+.done .disc {
+  background: var(--ink);
+  color: #fff;
+}
+.cur .disc {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: #fff;
+  box-shadow: 0 0 0 8px rgb(244 81 30 / 0.16);
+}
+.ping {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  animation: ping 0.6s var(--ease) forwards;
+}
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.chip {
+  border-radius: 8px;
+  background: rgb(251 250 247 / 0.9);
+  padding: 5px 9px;
+  text-align: center;
+  line-height: 1.25;
+}
+.chip small {
+  display: block;
+  font: 11px var(--font-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chip span {
+  display: block;
+  font: 500 14px var(--font-geist), system-ui, sans-serif;
+  color: var(--ink);
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .chip {
+    display: none;
+  }
+  .wp {
+    transform: translate(-50%, -50%);
+  }
+  .disc {
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
+  }
+}
+
+/* detail panel */
+.detail {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 64px;
+  padding: 36px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  min-height: var(--panelH);
+}
+@media (max-width: 900px) {
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 24px;
+  }
+}
+.num {
+  font-family: var(--font-labrada), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(72px, 8vw, 120px);
+  line-height: 0.78;
+  color: var(--accent);
+}
+.small {
+  font: 11px var(--font-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.desc {
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 460px;
+}
+.extra {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.extra b {
+  font: 500 11px var(--font-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-right: 6px;
+}
+.bars {
+  display: flex;
+  gap: 5px;
+}
+.bars span {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background 0.35s var(--ease);
+}
+.bars .barDone {
+  background: var(--ink);
+}
+.bars .barCur {
+  background: var(--accent);
+}
+
+/* launch control zone breathing while the plane is in steps 06–07 */
+.breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    stroke-opacity: 0.18;
+  }
+  50% {
+    stroke-opacity: 0.3;
+  }
+}
+
+/* phone vertical route */
+.pList {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+}
+.pRow {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 0;
+}
+.pRow:nth-child(even) {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.pHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+  color: inherit;
+}
+.pRow:nth-child(even) .pHead {
+  flex-direction: row-reverse;
+}
+.pHead:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.pBody {
+  flex: 1;
+  min-width: 0;
+}
+.pText {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.pClamp {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* static (no JS / reduced motion) list */
+.sList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.sList li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 16px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sNum {
+  font-family: var(--font-labrada), Georgia, serif;
+  font-style: italic;
+  font-size: 48px;
+  line-height: 0.9;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc,
+  .bars span,
+  .wp {
+    transition: none;
+  }
+  .ping,
+  .breathe {
+    animation: none;
+  }
+}

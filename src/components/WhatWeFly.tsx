@@ -350,29 +350,43 @@ function Readout({ service, locked }: { service: Service | null; locked: boolean
           {service ? `SQK ${service.squawk}` : "—"}
         </span>
       </div>
-      <div className="min-h-[188px] px-5 py-5 sm:min-h-[172px]">
-        {service ? (
-          <div key={service.no} className="animate-[fadeUp_.45s_cubic-bezier(.2,.7,.2,1)]">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-serif text-[34px] italic leading-none text-orange">{service.no}</span>
-              <h3 className="text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[24px]">{service.title}</h3>
-            </div>
-            <p className="mt-3 max-w-[520px] text-[15px] leading-[1.5] text-muted">{service.description}</p>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <span className="font-mono text-[11px] tracking-[0.1em] text-muted">
-                {service.callsign} · {service.altitude} · CLEARED
-              </span>
-              <Link href="#contact" className="group inline-flex items-center gap-2 text-[14px] font-medium text-ink">
-                Request clearance
-                <span className="grid size-[24px] place-items-center rounded-full bg-orange text-paper transition-transform group-hover:translate-x-1">
-                  <Arrow className="size-[14px]" />
+      {/* Every readout sits in the same grid cell, so the box is always as tall as the longest one
+          and never resizes when a different service is locked. Only the shown one is visible. */}
+      <div className="grid px-5 py-5">
+        {services.map((s) => {
+          const on = service?.no === s.no;
+          return (
+            <div
+              key={s.no}
+              className={`[grid-area:1/1] ${on ? "visible animate-[fadeUp_.45s_cubic-bezier(.2,.7,.2,1)]" : "invisible"}`}
+              aria-hidden={!on}
+            >
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-serif text-[34px] italic leading-none text-orange">{s.no}</span>
+                <h3 className="text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[24px]">{s.title}</h3>
+              </div>
+              <p className="mt-3 max-w-[520px] text-[15px] leading-[1.5] text-muted">{s.description}</p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-[11px] tracking-[0.1em] text-muted">
+                  {s.callsign} · {s.altitude} · CLEARED
                 </span>
-              </Link>
+                <Link
+                  href="#contact"
+                  tabIndex={on ? undefined : -1}
+                  className="group inline-flex items-center gap-2 text-[14px] font-medium text-ink"
+                >
+                  Request clearance
+                  <span className="grid size-[24px] place-items-center rounded-full bg-orange text-paper transition-transform group-hover:translate-x-1">
+                    <Arrow className="size-[14px]" />
+                  </span>
+                </Link>
+              </div>
             </div>
-          </div>
-        ) : (
-          <p className="text-[15px] text-muted">Hover a flight on the radar to see what it carries.</p>
-        )}
+          );
+        })}
+        <p className={`[grid-area:1/1] text-[15px] text-muted ${service ? "invisible" : "visible"}`} aria-hidden={!!service}>
+          Hover a flight on the radar to see what it carries.
+        </p>
       </div>
     </div>
   );

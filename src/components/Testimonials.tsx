@@ -49,7 +49,7 @@ export default function Testimonials() {
   const lit = Math.floor(progress * words.length * 1.15);
 
   return (
-    <section className="py-20 sm:py-28 lg:py-[120px]">
+    <section id="stories" className="py-20 sm:py-28 lg:py-[120px]">
       <div className="wrap text-center">
         <Eyebrow label="Flight experiences" className="justify-center" />
         <Heading pre={<>Good journeys <br />are </>} accent="remembered." className="mt-4 text-[clamp(44px,5.6vw,72px)]" />

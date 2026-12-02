@@ -3,11 +3,11 @@ import Hero from "@/components/Hero";
 import Ticker from "@/components/Ticker";
 import WhatWeFly from "@/components/WhatWeFly";
 import Projects from "@/components/Projects";
-import Process from "@/components/Process";
-import Hangar from "@/components/Hangar";
+import RouteMap from "@/components/route/RouteMap";
+import Hangar from "@/components/hangar/Hangar";
 import Approach from "@/components/Approach";
 import Testimonials from "@/components/Testimonials";
-import Footer from "@/components/Footer";
+import Footer from "@/components/footer/Footer";
 
 export default function Home() {
   return (
@@ -18,7 +18,7 @@ export default function Home() {
         <Ticker />
         <WhatWeFly />
         <Projects />
-        <Process />
+        <RouteMap />
         <Hangar />
         <Approach />
         <Testimonials />

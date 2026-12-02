@@ -51,6 +51,23 @@ body {
   }
 }
 
+/* Scroll reveal: hidden only when JS is on (html.js is set before paint), shown once .in is added. */
+.rv {
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html.js .rv:not(.in) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js .rv:not(.in) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

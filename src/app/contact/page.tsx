@@ -59,7 +59,7 @@ export default function ContactPage() {
               <p className="mt-1">COLOMBO TIME (UTC+5:30)</p>
               <p className="mt-4 border-t border-line pt-4">{site.hq}</p>
             </div>
-            <ol className="rounded-card border border-line bg-paper p-6 text-[14.5px] leading-[1.55] text-muted">
+            <ol className="rounded-card border border-line bg-paper p-6 text-[15px] leading-[1.55] text-muted">
               <li className="label mb-3">After you radio in</li>
               {[
                 "We read your plan and reply with questions.",

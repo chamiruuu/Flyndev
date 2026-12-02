@@ -24,7 +24,7 @@ function Flap({ text, dark = false }: { text: string; dark?: boolean }) {
       {text.split("").map((c, i) => (
         <span
           key={i}
-          className={`relative grid h-[22px] w-[15px] place-items-center rounded-[3px] font-mono text-[12px] leading-none sm:h-[24px] sm:w-[16px] ${
+          className={`relative grid h-[22px] w-[15px] place-items-center rounded-[3px] font-mono text-[11.5px] leading-none sm:h-[24px] sm:w-[16px] ${
             dark ? "bg-white/10 text-paper" : "bg-cream text-ink"
           }`}
         >
@@ -95,7 +95,7 @@ export default function Testimonials() {
         their own words.
       </SectionHead>
 
-      <div className="wrap mt-12">
+      <div className="wrap mt-12 lg:mt-8">
         <div className="overflow-hidden rounded-card border border-line bg-canvas">
           {/* overhead wayfinding signs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-3 sm:px-6">
@@ -115,7 +115,7 @@ export default function Testimonials() {
           <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             {/* arrivals board */}
             <div className="border-b border-line p-4 sm:p-6 lg:border-b-0 lg:border-r">
-              <div className="grid grid-cols-[4.6rem_minmax(0,1fr)_auto] sm:grid-cols-[3.2rem_4.4rem_minmax(0,1fr)_auto] gap-3 px-3 pb-3 font-mono text-micro text-muted">
+              <div className="grid grid-cols-[4.6rem_minmax(0,1fr)_auto] sm:grid-cols-[3.2rem_4.4rem_minmax(0,1fr)_auto] gap-2 sm:gap-3 px-3 pb-3 font-mono text-micro text-muted">
                 <span className="hidden sm:block">TIME</span>
                 <span>FLIGHT</span>
                 <span>PASSENGER</span>
@@ -131,16 +131,16 @@ export default function Testimonials() {
                         role="option"
                         aria-selected={on}
                         onClick={() => switchTo(i)}
-                        className={`grid w-full grid-cols-[4.6rem_minmax(0,1fr)_auto] sm:grid-cols-[3.2rem_4.4rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-300 ${
+                        className={`grid w-full grid-cols-[4.6rem_minmax(0,1fr)_auto] sm:grid-cols-[3.2rem_4.4rem_minmax(0,1fr)_auto] items-center gap-2 sm:gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-300 ${
                           on ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-cream"
                         }`}
                       >
-                        <span className="hidden font-mono text-[12.5px] tabular-nums sm:block">{n.time}</span>
+                        <span className="hidden font-mono text-[11.5px] tabular-nums sm:block">{n.time}</span>
                         <Flap text={n.flight.replace(" ", "")} dark={on} />
                         <span className="min-w-0">
-                          <span className="block truncate text-[14.5px] font-medium">{n.name}</span>
+                          <span className="block truncate text-[15px] font-medium">{n.name}</span>
                           <span className={`block truncate font-mono text-micro ${on ? "text-paper/60" : "text-muted"}`}>
-                            FROM {n.from} · GATE {n.gate}
+                            FROM {n.from}<span className="max-[389px]:hidden"> · GATE {n.gate}</span>
                           </span>
                         </span>
                         <span
@@ -164,7 +164,7 @@ export default function Testimonials() {
             <div className="flex flex-col p-5 sm:p-8">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-[46px] place-items-center rounded-full border border-line bg-paper font-mono text-[12px] text-muted">CN</span>
+                  <span className="grid size-[46px] place-items-center rounded-full border border-line bg-paper font-mono text-[11.5px] text-muted">CN</span>
                   <div>
                     <p className="text-[16px] font-medium leading-tight">{note.name}</p>
                     <p className="font-mono text-micro text-muted">{note.role.toUpperCase()}</p>

@@ -716,7 +716,7 @@ export default function RouteMap() {
   return (
     <section id="route" className={`${s.root} bg-canvas pt-20 md:pt-24 lg:pt-[var(--nav-clear)]`}>
       <div className="wrap">
-        <div ref={head} className="rv pb-10 lg:pb-12">
+        <div ref={head} className="rv pb-10 lg:pb-0">
           <SectionHead
             index="03"
             label="Process"

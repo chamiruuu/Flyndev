@@ -18,7 +18,7 @@ export default {
         orange: "#f4511e", // brand accent: fills, icons, large italic words
         "orange-ink": "#c2410c", // accent as small text on light backgrounds (5.2:1)
         "orange-soft": "#fff1eb", // accent tint for pills
-        ok: "#15803d",
+        ok: "#166534",
         "ok-soft": "#e8f5ec",
         "ok-dot": "#22a55b",
         amber: "#f2b43c",

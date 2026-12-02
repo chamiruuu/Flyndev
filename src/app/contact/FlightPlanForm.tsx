@@ -31,10 +31,10 @@ export default function FlightPlanForm({ email }: { email: string }) {
   };
 
   const field =
-    "mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-[16px] text-ink outline-none transition placeholder:text-[#a8a29e] focus:border-ink focus:ring-4 focus:ring-orange/15";
+    "mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-[16px] text-ink outline-none transition placeholder:text-faint focus:border-ink focus:ring-4 focus:ring-orange/15";
 
   return (
-    <form onSubmit={onSubmit} className="rounded-card border border-line bg-canvas p-5 sm:p-8">
+    <form onSubmit={onSubmit} className="rounded-card border border-line bg-canvas p-6 sm:p-8">
       <div className="flex items-center justify-between border-b border-line pb-4 font-mono text-label text-muted">
         <span>FLIGHT PLAN · FORM FD-01</span>
         <span className="hidden sm:inline">ALL FIELDS MARKED * REQUIRED</span>

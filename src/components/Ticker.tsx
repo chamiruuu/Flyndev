@@ -40,7 +40,7 @@ export default function Ticker() {
         {[0, 1].map((k) => (
           <ul key={k} className="flex shrink-0">
             {flights.map((f) => (
-              <li key={f.no} className="flex items-center gap-3 pr-10 font-mono text-[12px] uppercase tracking-[0.14em] text-ink sm:text-[12.5px]">
+              <li key={f.no} className="flex items-center gap-3 pr-10 font-mono text-label uppercase text-ink">
                 <span className="text-muted">{f.no}</span>
                 <span className="whitespace-nowrap">{f.text}</span>
                 <span className={`rounded-full px-2 py-[3px] text-micro ${TONE[f.st]}`}>{f.st}</span>

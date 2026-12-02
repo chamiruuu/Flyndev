@@ -6,7 +6,7 @@
   --card: #fbfaf7;
   --cream: #f4f1ec;
   --orange: #c2410c;
-  --green: #15803d;
+  --green: #166534;
   --green-fill: #16a34a;
   --amber: #a16207;
   --amber-fill: #f2b43c;
@@ -40,7 +40,7 @@
 }
 .ann small {
   display: block;
-  font: 400 9.5px var(--mono);
+  font: 400 10.5px var(--mono);
   letter-spacing: 0.22em;
   color: var(--mute);
   margin-bottom: 10px;
@@ -102,7 +102,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 8px;
-  font: 400 10px var(--mono);
+  font: 400 10.5px var(--mono);
   letter-spacing: 0.14em;
   color: var(--mute);
 }
@@ -229,7 +229,7 @@
   min-width: 16px;
 }
 .rs {
-  font: 500 12px var(--mono);
+  font: 500 11.5px var(--mono);
   letter-spacing: 0.08em;
   color: var(--orange);
   text-align: right;

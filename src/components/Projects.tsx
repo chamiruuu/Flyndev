@@ -4,7 +4,7 @@ import { SectionHead } from "./ui";
 
 export default function Projects() {
   return (
-    <section id="flights" className="section">
+    <section id="flights" className="section lg:!pb-8">
       <SectionHead
         className="wrap"
         index="02"
@@ -31,7 +31,7 @@ export default function Projects() {
         landed and what we built to get them there.
       </SectionHead>
 
-      <div className="wrap mt-12">
+      <div className="wrap mt-12 lg:mt-8">
         <BoardingPassStack projects={projects} />
       </div>
     </section>

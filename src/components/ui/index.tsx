@@ -21,9 +21,9 @@ export function Plane({ className = "size-[14px]" }: { className?: string }) {
    hairline border. Exported as class strings so form buttons can match exactly. */
 // Labels are set in the wide caps, like the rest of the interface chrome (nav, signs).
 export const btnPrimary =
-  "wide group inline-flex min-h-[52px] items-center gap-4 rounded-full bg-ink pl-6 pr-[11px] text-[13px] font-semibold uppercase tracking-[0.04em] text-paper transition-colors duration-200 hover:bg-ink-2 active:scale-[0.98]";
+  "wide group inline-flex shrink-0 whitespace-nowrap min-h-[52px] items-center gap-4 rounded-full bg-ink pl-6 pr-[11px] text-[13px] font-semibold uppercase tracking-[0.04em] text-paper transition-colors duration-200 hover:bg-ink-2 active:scale-[0.98]";
 export const btnGhost =
-  "wide inline-flex min-h-[52px] items-center rounded-full border border-line-strong bg-paper px-6 text-[13px] font-semibold uppercase tracking-[0.04em] text-ink transition-colors duration-200 hover:border-ink hover:bg-canvas active:scale-[0.98]";
+  "wide inline-flex shrink-0 whitespace-nowrap min-h-[52px] items-center rounded-full border border-line-strong bg-paper px-6 text-[13px] font-semibold uppercase tracking-[0.04em] text-ink transition-colors duration-200 hover:border-ink hover:bg-canvas active:scale-[0.98]";
 
 export function ArrowDisc() {
   return (

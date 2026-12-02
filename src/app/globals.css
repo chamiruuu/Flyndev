@@ -20,7 +20,7 @@
   --c-orange: #f4511e;
   --c-orange-ink: #c2410c;
   --c-orange-soft: #fff1eb;
-  --c-ok: #15803d;
+  --c-ok: #166534;
   --c-ok-dot: #22a55b;
 
   --radius-card: 24px;
@@ -35,8 +35,8 @@
 
 html {
   scroll-behavior: smooth;
-  /* anchor jumps land below the fixed nav */
-  scroll-padding-top: 88px;
+  /* sections carry their own nav clearance, so anchor jumps need no extra offset */
+  scroll-padding-top: 0;
 }
 
 body {

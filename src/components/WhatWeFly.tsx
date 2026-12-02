@@ -237,8 +237,8 @@ export default function WhatWeFly() {
                     </span>
                     {/* data tag */}
                     <span
-                      className={`pointer-events-none absolute left-[calc(100%-4px)] top-[2px] whitespace-nowrap rounded-[4px] px-[6px] py-[3px] text-left font-mono text-[9.5px] leading-[1.25] tracking-[0.08em] transition-colors sm:text-[10px] ${
-                        on ? "bg-ink text-paper" : "bg-paper/80 text-ink"
+                      className={`pointer-events-none absolute left-[calc(100%-4px)] top-[2px] whitespace-nowrap rounded-[4px] px-[6px] py-[3px] text-left font-mono text-[10.5px] leading-[1.25] tracking-[0.08em] transition-colors ${
+                        on ? "bg-ink text-paper" : "hidden bg-paper/80 text-ink sm:block"
                       }`}
                     >
                       {s.callsign}
@@ -346,7 +346,7 @@ function Readout({
               <p className="mt-3 max-w-prose text-[16px] leading-[1.6] text-muted">{s.description}</p>
               <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Usually on board">
                 {s.includes.map((x) => (
-                  <li key={x} className="rounded-full border border-line bg-canvas px-3 py-1 text-[13.5px] text-ink-2">
+                  <li key={x} className="rounded-full border border-line bg-canvas px-3 py-1 text-[14px] text-ink-2">
                     {x}
                   </li>
                 ))}

@@ -113,7 +113,7 @@
   overflow: hidden;
 }
 .bandL span:first-child {
-  opacity: 0.75;
+  opacity: 1;
 }
 .bandR {
   display: flex;
@@ -121,7 +121,7 @@
   align-items: center;
 }
 .chip {
-  font: 500 9px var(--mono);
+  font: 500 10.5px var(--mono);
   letter-spacing: 0.14em;
   border: 1px solid rgba(20, 20, 20, 0.55);
   padding: 2px 7px;
@@ -160,7 +160,7 @@
   letter-spacing: 0.02em;
 }
 .air span {
-  font: 400 9.5px var(--mono);
+  font: 400 10.5px var(--mono);
   letter-spacing: 0.18em;
   color: rgba(20, 20, 20, 0.58);
 }
@@ -190,7 +190,7 @@
   fill: var(--orange);
 }
 .routeline {
-  font: 500 11px var(--mono);
+  font: 500 11.5px var(--mono);
   letter-spacing: 0.1em;
   color: rgba(20, 20, 20, 0.7);
 }
@@ -204,9 +204,9 @@
 }
 .fields span {
   display: block;
-  font: 400 9px var(--mono);
+  font: 400 10.5px var(--mono);
   letter-spacing: 0.16em;
-  color: rgba(20, 20, 20, 0.55);
+  color: rgba(20, 20, 20, 0.72);
 }
 .fields b {
   font: 500 12.5px var(--mono);
@@ -238,7 +238,7 @@
   }
 }
 .brief {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.45;
   color: rgba(20, 20, 20, 0.85);
   margin: 0;
@@ -319,7 +319,7 @@
   justify-content: center;
   gap: 18px;
   margin-top: 26px;
-  font: 400 11px var(--mono);
+  font: 400 11.5px var(--mono);
   letter-spacing: 0.18em;
   color: var(--mute);
 }
@@ -369,7 +369,7 @@
 .note {
   text-align: center;
   margin: 16px 0 0;
-  font: 400 11px var(--mono);
+  font: 400 11.5px var(--mono);
   letter-spacing: 0.08em;
   color: var(--mute);
   min-height: 1.6em;
@@ -408,7 +408,7 @@
   }
   .band {
     padding: 0 14px;
-    font-size: 10px;
+    font-size: 10.5px;
     letter-spacing: 0.1em;
   }
   .bandL span:first-child {

@@ -397,7 +397,7 @@ export default function Footer({ base = "" }: { base?: string }) {
                 LinkedIn ↗
               </FLink>
             )}
-            <span className="font-mono text-[12px] tracking-[0.06em] text-[#78716C]">Worldwide, remote · {site.hq}</span>
+            <span className="font-mono text-[11.5px] tracking-[0.06em] text-[#78716C]">Worldwide, remote · {site.hq}</span>
           </div>
         </div>
 

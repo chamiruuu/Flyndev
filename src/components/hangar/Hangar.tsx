@@ -490,7 +490,7 @@ export default function Hangar() {
           </h2>
           <p className="lede mt-6">{hangar.lead}</p>
           <ul
-            className={`${s.list} mt-8`}
+            className={s.list}
             onMouseLeave={() => {
               if (hoverTimer.current) clearTimeout(hoverTimer.current);
               setHover(null);

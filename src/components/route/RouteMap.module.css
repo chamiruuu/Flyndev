@@ -142,7 +142,7 @@
   border: 1.5px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
-  font: 12px var(--font-geist-mono), ui-monospace, monospace;
+  font: 11.5px var(--font-geist-mono), ui-monospace, monospace;
   transition:
     background 0.35s var(--ease),
     color 0.35s var(--ease),
@@ -186,7 +186,7 @@
 }
 .chip small {
   display: block;
-  font: 11px var(--font-geist-mono), ui-monospace, monospace;
+  font: 11.5px var(--font-geist-mono), ui-monospace, monospace;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -207,7 +207,7 @@
   .disc {
     width: 30px;
     height: 30px;
-    font-size: 10px;
+    font-size: 10.5px;
   }
 }
 
@@ -238,13 +238,13 @@
   color: var(--accent);
 }
 .small {
-  font: 11px var(--font-geist-mono), ui-monospace, monospace;
+  font: 11.5px var(--font-geist-mono), ui-monospace, monospace;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .desc {
-  font-size: 16.5px;
+  font-size: 16px;
   line-height: 1.6;
   color: var(--muted);
   max-width: 460px;
@@ -256,7 +256,7 @@
   color: var(--ink);
 }
 .extra b {
-  font: 500 11px var(--font-geist-mono), ui-monospace, monospace;
+  font: 500 11.5px var(--font-geist-mono), ui-monospace, monospace;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-text);

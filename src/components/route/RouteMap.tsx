@@ -320,7 +320,7 @@ function DeskRoute() {
         <div ref={cardRef} className={s.card} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
           <div className={s.bar}>
             <span>Route FD-001 · Idea → Launch</span>
-            <span className={s.barMid}>7 waypoints · Clear skies</span>
+            <span className={s.barMid}>7 waypoints, clear skies</span>
             <b>
               Waypoint {pad(step + 1)} / {pad(N)}
             </b>
@@ -410,7 +410,7 @@ function DeskRoute() {
                   >
                     <span className={s.num}>{pad(i + 1)}</span>
                     <div className="min-w-0">
-                      <span className={s.small}>Waypoint · {w.code}</span>
+                      <span className={s.small}>Waypoint {w.code}</span>
                       <h3 className="mt-1 text-[24px] font-medium tracking-[-0.02em] sm:text-[28px]">{w.name}</h3>
                       <p className={`${s.desc} mt-2`}>{w.text}</p>
                       <Extra step={w} />
@@ -432,7 +432,7 @@ function DeskRoute() {
                 <button
                   type="button"
                   aria-label="Previous waypoint"
-                  className="cursor-target grid size-[52px] shrink-0 place-items-center rounded-full border border-[#E4E0D9] bg-canvas hover:border-ink"
+                  className="cursor-target grid size-[52px] shrink-0 place-items-center rounded-full border border-[#e1e4e6] bg-canvas hover:border-ink"
                   onClick={() => goTo((step - 1 + N) % N)}
                 >
                   <svg viewBox="0 0 24 24" className="size-4" fill="none" aria-hidden="true">
@@ -593,7 +593,7 @@ function PhoneRoute() {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-card border border-[#E4E0D9] bg-[#F5F3EE] px-4 py-2">
+    <div className="relative overflow-hidden rounded-card border border-[#e1e4e6] bg-[#eff1f2] px-4 py-2">
       <div className="absolute inset-x-0 top-0 h-full opacity-60" aria-hidden="true" style={{ backgroundImage: "radial-gradient(rgba(20,20,20,.06) 1px, transparent 1px)", backgroundSize: "14px 14px" }} />
       <div className="relative">
         <svg className="pointer-events-none absolute left-0 top-0" width={size.w} height={size.h} aria-hidden="true">
@@ -602,7 +602,7 @@ function PhoneRoute() {
               <path ref={pathRef} d={d} fill="none" stroke="#141414" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="2 10" strokeLinecap="round" />
               <path ref={flownRef} d={d} fill="none" stroke="#F4511E" strokeWidth="3" strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} />
               <g ref={planeRef} transform="translate(-100 -100)">
-                <circle cx="12" cy="12" r="16" fill="#FBFAF7" stroke="#141414" strokeOpacity="0.12" />
+                <circle cx="12" cy="12" r="16" fill="#f7f8f8" stroke="#141414" strokeOpacity="0.12" />
                 <path d={PLANE_D} fill="#141414" />
               </g>
             </>
@@ -640,7 +640,7 @@ function PhoneRoute() {
                       <span className="block text-[17px] font-medium leading-tight text-ink">{w.name}</span>
                     </span>
                   </button>
-                  <div className="rounded-xl bg-[#F5F3EE]/90 px-1">
+                  <div className="rounded-xl bg-[#eff1f2]/90 px-1">
                     <p className={`${s.pText} ${open ? "" : s.pClamp}`}>{w.text}</p>
                     {open && <Extra step={w} />}
                   </div>
@@ -659,10 +659,10 @@ function PhoneRoute() {
 function StaticRoute() {
   return (
     <div>
-      <div className={`${s.desk} overflow-hidden rounded-card border border-[#E4E0D9] bg-[#F5F3EE]`}>
+      <div className={`${s.desk} overflow-hidden rounded-card border border-[#e1e4e6] bg-[#eff1f2]`}>
         <div className={s.bar}>
           <span>Route FD-001 · Idea → Launch</span>
-          <span className={s.barMid}>7 waypoints · Clear skies</span>
+          <span className={s.barMid}>7 waypoints, clear skies</span>
           <b>Waypoint 07 / 07</b>
         </div>
         <div className={s.map}>
@@ -686,7 +686,7 @@ function StaticRoute() {
             </span>
             <div>
               <span className={s.small}>
-                Waypoint {pad(i + 1)} · {w.code}
+                Waypoint {pad(i + 1)}, {w.code}
               </span>
               <h3 className="mt-1 text-[22px] font-medium tracking-[-0.02em]">{w.name}</h3>
               <p className={`${s.desc} mt-2`}>{w.text}</p>
@@ -716,7 +716,7 @@ export default function RouteMap() {
   return (
     <section id="route" className={`${s.root} bg-canvas pt-20 md:pt-24 lg:pt-[var(--nav-clear)]`}>
       <div className="wrap">
-        <div ref={head} className="rv pb-10 lg:pb-0">
+        <div ref={head} className="rv pb-10 lg:pb-0 xl:[&_h2]:text-[clamp(46px,3.8vw,56px)]">
           <SectionHead
             index="03"
             label="Process"

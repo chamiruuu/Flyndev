@@ -9,12 +9,12 @@ export default {
         ink: "#141414", // text, primary buttons
         "ink-2": "#2b2623", // primary button hover
         paper: "#ffffff", // page and card background
-        canvas: "#fbfaf7", // quiet panels inside a section
-        cream: "#f4f1ec", // fills: chips, tiles, hover rows
-        line: "#e9e4de", // borders and dividers
-        "line-strong": "#d6d0c8", // control borders, dashed rules
-        muted: "#5f5853", // secondary text (6.9:1 on white)
-        faint: "#78716c", // tertiary labels only (4.8:1 on white)
+        canvas: "#f7f8f8", // quiet panels inside a section
+        cream: "#eef0f1", // fills: chips, tiles, hover rows
+        line: "#e1e4e6", // borders and dividers
+        "line-strong": "#cbd0d3", // control borders, dashed rules
+        muted: "#555b60", // secondary text (6.9:1 on white)
+        faint: "#6b7276", // tertiary labels only (4.9:1 on white)
         orange: "#f4511e", // brand accent: fills, icons, large italic words
         "orange-ink": "#c2410c", // accent as small text on light backgrounds (5.2:1)
         "orange-soft": "#fff1eb", // accent tint for pills

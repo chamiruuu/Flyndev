@@ -145,7 +145,7 @@ function FileCard({ stage }: { stage: Stage }) {
   const uploaded = stage === "final";
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-[30px] shrink-0 place-items-center rounded-[8px] bg-[#F4F2ED]">
+      <span className="grid size-[30px] shrink-0 place-items-center rounded-[8px] bg-[#eef0f1]">
         <svg viewBox="0 0 24 24" className="size-[16px]" fill="none" stroke="#141414" strokeWidth="1.8" aria-hidden="true">
           <path d="M6 3h8l4 4v14H6z" strokeLinejoin="round" />
           <path d="M14 3v4h4" strokeLinejoin="round" />
@@ -192,7 +192,7 @@ function UpdateCard({ stage }: { stage: Stage }) {
 function InvoiceCard({ stage }: { stage: Stage }) {
   return (
     <>
-      <div className={s.hSmall} style={{ color: "#A8A29E" }}>
+      <div className={s.hSmall} style={{ color: "#9ba1a5" }}>
         INV-0042
       </div>
       <div className={s.hTitle}>Milestone 2 of 3</div>
@@ -482,7 +482,7 @@ export default function Hangar() {
 
         {/* text */}
         <div>
-          <SectionLabel index="04" label="Hangar" meta="Your flight portal" />
+          <SectionLabel index="04" label="Hangar" />
           <h2 className="h-section mt-8">
             Your whole <span className="accent">flight,</span>
             <br />
@@ -557,8 +557,7 @@ export default function Hangar() {
             {active !== null ? `Showing: ${hangar.features[active].title}` : ""}
           </p>
           <span className={s.included}>
-            <i aria-hidden="true" />
-            INCLUDED WITH EVERY FLYNDEV PROJECT
+            Included with every Flyndev project
           </span>
         </div>
       </div>

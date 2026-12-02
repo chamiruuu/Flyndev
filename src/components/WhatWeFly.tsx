@@ -103,7 +103,7 @@ export default function WhatWeFly() {
       {/* Mobile order: heading → radar → readout. Desktop: copy left, radar right spanning both rows. */}
       <div className="wrap grid gap-x-16 gap-y-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,min(600px,calc(100svh-152px),42vw))] xl:grid-rows-[auto_auto] xl:items-start 2xl:gap-x-24">
         <div className="xl:col-start-1">
-          <SectionLabel index="01" label="Services" meta="06 flights in the air · one crew" />
+          <SectionLabel index="01" label="Services" />
           <Heading pre="What we " accent="fly." className="mt-8" />
           <p className="lede mt-6">
             From the site that wins a customer&apos;s trust in seconds to the system that runs your operations, every
@@ -142,7 +142,7 @@ export default function WhatWeFly() {
                 {[0, 90, 180, 270].map((d) => {
                   const p = polar(0.9, d + 6);
                   return (
-                    <text key={d} x={p.x} y={p.y} fontSize="2.1" fill="#5f5853" fontFamily="var(--font-geist-mono)" textAnchor="middle" dominantBaseline="middle">
+                    <text key={d} x={p.x} y={p.y} fontSize="2.1" fill="#555b60" fontFamily="var(--font-geist-mono)" textAnchor="middle" dominantBaseline="middle">
                       {String(d).padStart(3, "0")}
                     </text>
                   );
@@ -151,7 +151,7 @@ export default function WhatWeFly() {
                 {["LOW", "MID", "HIGH"].map((t, i) => {
                   const p = polar(RINGS[i], 180);
                   return (
-                    <text key={t} x={p.x + 1.2} y={p.y - 1.2} fontSize="1.8" fill="#5f5853" fontFamily="var(--font-geist-mono)" letterSpacing="0.2">
+                    <text key={t} x={p.x + 1.2} y={p.y - 1.2} fontSize="1.8" fill="#555b60" fontFamily="var(--font-geist-mono)" letterSpacing="0.2">
                       {t}
                     </text>
                   );
@@ -346,7 +346,7 @@ function Readout({
               <p className="mt-3 max-w-prose text-[16px] leading-[1.6] text-muted">{s.description}</p>
               <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Usually on board">
                 {s.includes.map((x) => (
-                  <li key={x} className="rounded-full border border-line bg-canvas px-3 py-1 text-[14px] text-ink-2">
+                  <li key={x} className="rounded-md border border-line bg-canvas px-3 py-1 text-[14px] text-ink-2">
                     {x}
                   </li>
                 ))}

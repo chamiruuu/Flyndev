@@ -43,7 +43,7 @@ export default function Ticker() {
               <li key={f.no} className="flex items-center gap-3 pr-10 font-mono text-label uppercase text-ink">
                 <span className="text-muted">{f.no}</span>
                 <span className="whitespace-nowrap">{f.text}</span>
-                <span className={`rounded-full px-2 py-[3px] text-micro ${TONE[f.st]}`}>{f.st}</span>
+                <span className={`rounded-md px-2 py-[3px] text-micro ${TONE[f.st]}`}>{f.st}</span>
                 <Plane className="ml-4 size-[12px] rotate-90 text-orange/70" />
               </li>
             ))}

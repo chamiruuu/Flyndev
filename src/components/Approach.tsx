@@ -11,11 +11,11 @@ export default function Approach() {
   const { checked, flash, toggle, panelRef } = usePreflightChecklist(checklist.length);
 
   return (
-    <section id="about" className="section">
+    <section id="about" className="section bg-canvas">
       <span id="why" className="absolute top-0" aria-hidden="true" />
       <div className="wrap grid items-center gap-12 lg:grid-cols-2 xl:gap-20">
         <div>
-          <SectionLabel index="05" label="Why Flyndev" meta="Pre-flight checklist" />
+          <SectionLabel index="05" label="Why Flyndev" />
           {/* Two set lines, so "journey." never ends up alone on a third line. */}
           <h2 className="h-section mt-8">
             <span className="block">A different approach.</span>

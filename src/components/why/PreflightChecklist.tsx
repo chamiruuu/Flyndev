@@ -19,8 +19,8 @@ export default function PreflightChecklist({ items, checked, flash, onToggle, pa
       <i className={`${s.screw} ${s.c}`} />
       <i className={`${s.screw} ${s.d}`} />
       <div className={s.plate}>
-        <span>PRE-FLIGHT CHECKLIST</span>
-        <span>CHALLENGE / RESPONSE</span>
+        <span>Pre-flight checklist</span>
+        <span>Challenge / response</span>
       </div>
       <ul className={s.items} role="group" aria-label="Why choose Flyndev">
         {items.map((x, i) => (

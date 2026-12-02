@@ -142,7 +142,7 @@ export default function Nav() {
       <div id="mobile-menu" className={s.sheet} aria-hidden={!sheet}>
         <div className="wrap flex h-full flex-col pb-10 pt-[96px]">
           <span className={`label mb-2 ${s.sheetRow}`} style={{ "--i": 0 } as React.CSSProperties}>
-            Departures · from CMB
+            Departures from CMB
           </span>
           <ul className="flex flex-col">
             {links.map((l, i) => (
@@ -159,7 +159,7 @@ export default function Nav() {
               </li>
             ))}
           </ul>
-          <p className={`mt-auto font-mono text-label text-muted ${s.sheetRow}`} style={{ "--i": 7 } as React.CSSProperties}>
+          <p className={`mt-auto text-[13px] font-medium text-muted ${s.sheetRow}`} style={{ "--i": 7 } as React.CSSProperties}>
             Tap Radio us to start a project.
           </p>
         </div>

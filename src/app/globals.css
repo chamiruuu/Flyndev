@@ -11,12 +11,12 @@
   --c-ink: #141414;
   --c-ink-2: #2b2623;
   --c-paper: #ffffff;
-  --c-canvas: #fbfaf7;
-  --c-cream: #f4f1ec;
-  --c-line: #e9e4de;
-  --c-line-strong: #d6d0c8;
-  --c-muted: #5f5853;
-  --c-faint: #78716c;
+  --c-canvas: #f7f8f8;
+  --c-cream: #eef0f1;
+  --c-line: #e1e4e6;
+  --c-line-strong: #cbd0d3;
+  --c-muted: #555b60;
+  --c-faint: #6b7276;
   --c-orange: #f4511e;
   --c-orange-ink: #c2410c;
   --c-orange-soft: #fff1eb;
@@ -105,12 +105,23 @@ body {
     @apply italic text-orange;
     font-stretch: 125%;
   }
+  /* orange is kept for the hero and the footer; section headings use the same italic in ink */
+  .h-section .accent {
+    color: inherit;
+  }
+  /* capitals that wrap on small screens need room between the lines */
+  @media (max-width: 1023px) {
+    .h-display,
+    .h-section {
+      line-height: 1;
+    }
+  }
   /* the wide cut for short display text outside headings (codes, numbers, sign labels) */
   .wide {
     font-stretch: 125%;
   }
   .label {
-    @apply font-mono text-label uppercase text-muted;
+    @apply font-sans text-[13px] font-medium leading-[1.4] tracking-normal text-muted;
   }
   .lede {
     @apply max-w-prose text-[17px] leading-[1.6] text-muted sm:text-[18px];

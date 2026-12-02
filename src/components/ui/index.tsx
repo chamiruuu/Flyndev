@@ -17,13 +17,13 @@ export function Plane({ className = "size-[14px]" }: { className?: string }) {
 }
 
 /* Buttons: one height (52px), one radius (pill), one type size. Primary is ink with the orange arrow
-   disc (the arrow is an icon, so white on orange meets the 3:1 icon contrast); ghost is white with a
-   hairline border. Exported as class strings so form buttons can match exactly. */
+   disc (the arrow is an icon, so white on orange meets the 3:1 icon contrast); ghost is plain text with a
+   2px underline. Exported as class strings so form buttons can match exactly. */
 // Labels are set in the wide caps, like the rest of the interface chrome (nav, signs).
 export const btnPrimary =
   "wide group inline-flex shrink-0 whitespace-nowrap min-h-[52px] items-center gap-4 rounded-full bg-ink pl-6 pr-[11px] text-[13px] font-semibold uppercase tracking-[0.04em] text-paper transition-colors duration-200 hover:bg-ink-2 active:scale-[0.98]";
 export const btnGhost =
-  "wide inline-flex shrink-0 whitespace-nowrap min-h-[52px] items-center rounded-full border border-line-strong bg-paper px-6 text-[13px] font-semibold uppercase tracking-[0.04em] text-ink transition-colors duration-200 hover:border-ink hover:bg-canvas active:scale-[0.98]";
+  "wide inline-flex shrink-0 whitespace-nowrap min-h-[52px] items-center rounded-md px-0 sm:px-3 text-[13px] font-semibold uppercase tracking-[0.04em] text-ink underline decoration-ink decoration-2 underline-offset-[7px] transition-colors duration-200 hover:decoration-orange active:scale-[0.98]";
 
 export function ArrowDisc() {
   return (
@@ -51,17 +51,16 @@ export function Button({ href, label, variant = "primary", className = "" }: But
   );
 }
 
-/** Hero-only kicker: an orange beacon dot and a mono label. */
+/** Hero-only kicker: a plain label, its two facts set apart by space. */
 export function Eyebrow({ label, className = "" }: { label: string; className?: string }) {
   return (
-    <div className={`flex items-center gap-2.5 ${className}`}>
-      <span className="relative grid size-[7px] place-items-center" aria-hidden>
-        <span className="absolute size-[15px] rounded-full bg-orange/20" />
-        <span className="size-[7px] rounded-full bg-orange" />
-      </span>
-      <span className="label">{label}</span>
+    <div className={`label flex flex-wrap gap-x-4 ${className}`}>
+      {label.split(" · ").map((part) => (
+        <span key={part}>{part}</span>
+      ))}
     </div>
   );
+
 }
 
 /**
@@ -77,7 +76,13 @@ export function SectionLabel({ index, label, meta, className = "" }: { index: st
         <span className="grid place-items-center px-2.5 text-paper">{label}</span>
       </span>
       <span className="h-px min-w-6 flex-1 bg-line" aria-hidden />
-      {meta && <span className="hidden truncate font-mono text-label uppercase text-faint sm:inline">{meta}</span>}
+      {meta && (
+        <span className="hidden gap-4 truncate text-[13px] font-medium text-faint sm:flex">
+          {meta.split(" · ").map((m) => (
+            <span key={m}>{m}</span>
+          ))}
+        </span>
+      )}
     </div>
   );
 }
@@ -112,7 +117,7 @@ export function SectionHead({
       <Tag className="h-section mt-8">{title}</Tag>
       <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
         <p className="lede !max-w-[42rem]">{children}</p>
-        {hint && <p className="flex shrink-0 items-center gap-2 font-mono text-label uppercase text-faint">{hint}</p>}
+        {hint && <p className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-faint">{hint}</p>}
       </div>
     </header>
   );

@@ -35,9 +35,9 @@ export default function FlightPlanForm({ email }: { email: string }) {
 
   return (
     <form onSubmit={onSubmit} className="rounded-card border border-line bg-canvas p-6 sm:p-8">
-      <div className="flex items-center justify-between border-b border-line pb-4 font-mono text-label text-muted">
-        <span>FLIGHT PLAN · FORM FD-01</span>
-        <span className="hidden sm:inline">ALL FIELDS MARKED * REQUIRED</span>
+      <div className="flex items-center justify-between border-b border-line pb-4 text-[13px] font-medium text-muted">
+        <span>Flight plan, form FD-01</span>
+        <span className="hidden sm:inline">All fields marked * required</span>
       </div>
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2">

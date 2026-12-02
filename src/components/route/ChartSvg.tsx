@@ -90,7 +90,7 @@ const ChartSvg = forwardRef<SVGSVGElement, Props>(function ChartSvg({ mode, refs
       </text>
 
       {/* compass rose (VOR) */}
-      <circle cx="100" cy="88" r="64" fill="#F5F3EE" fillOpacity="0.6" stroke="#141414" strokeOpacity="0.25" />
+      <circle cx="100" cy="88" r="64" fill="#eff1f2" fillOpacity="0.6" stroke="#141414" strokeOpacity="0.25" />
       <g stroke="#141414" strokeOpacity="0.35">
         {TICKS.map((t, i) => (
           <line key={i} {...t} />
@@ -152,7 +152,7 @@ const ChartSvg = forwardRef<SVGSVGElement, Props>(function ChartSvg({ mode, refs
       {/* shadow + plane */}
       <ellipse ref={refs.shadow} rx="11" ry="4" fill="#141414" fillOpacity="0.12" filter={`url(#${blur})`} cx="0" cy="0" style={{ opacity: full ? 0 : undefined }} />
       <g ref={refs.plane} transform={full ? "translate(1330 60) rotate(70) translate(-12 -12)" : "translate(-100 -100)"}>
-        <circle cx="12" cy="12" r="22" fill="#FBFAF7" stroke="#141414" strokeOpacity="0.12" />
+        <circle cx="12" cy="12" r="22" fill="#f7f8f8" stroke="#141414" strokeOpacity="0.12" />
         <path d={PLANE_D} fill="#141414" />
       </g>
     </svg>

@@ -6,7 +6,7 @@ export default function PreflightStatus({ checked, total }: { checked: boolean[]
   const text = all ? "CLEARED FOR TAKEOFF" : n ? "CHECK REMAINING ITEMS" : "CHECKING ITEMS";
   return (
     <div className={`${s.vars} ${s.ann} ${all ? s.go : ""}`} aria-live="polite">
-      <small>FLYNDEV · PRE-FLIGHT STATUS</small>
+      <small>Pre-flight status</small>
       <div className={s.lamp}>
         <i />
         <span>{text}</span>
@@ -18,9 +18,9 @@ export default function PreflightStatus({ checked, total }: { checked: boolean[]
       </div>
       <div className={s.cnt}>
         <span>
-          {n} / {total} CHECKED
+          {n} / {total} checked
         </span>
-        <span>CLIENT-READY</span>
+        <span>Client-ready</span>
       </div>
     </div>
   );

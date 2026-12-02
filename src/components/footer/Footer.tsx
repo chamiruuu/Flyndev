@@ -397,12 +397,14 @@ export default function Footer({ base = "" }: { base?: string }) {
                 LinkedIn ↗
               </FLink>
             )}
-            <span className="font-mono text-[11.5px] tracking-[0.06em] text-[#78716C]">Worldwide, remote · {site.hq}</span>
+            <span className="text-[13px] text-faint">
+              Worldwide, remote <span className="block font-mono text-[11.5px]">{site.hq}</span>
+            </span>
           </div>
         </div>
 
         <div className={s.bottom}>
-          <span>© {year} FLYNDEV · COLOMBO, SRI LANKA</span>
+          <span>© {year} Flyndev, Colombo, Sri Lanka</span>
           <span className="flex flex-wrap items-center gap-5">
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>

@@ -33,9 +33,9 @@ const PAPER: GlobeTheme = {
   ground: "#ffffff",
   land: "#141414",
   arc: "#f4511e",
-  glow: "rgb(244 81 30 / 0.07)",
+  glow: "rgb(20 20 20 / 0.03)",
   text: "#141414",
-  muted: "#5f5853",
+  muted: "#555b60",
 };
 
 const HUB: Place = { name: "Colombo", lon: HQ.lon, lat: HQ.lat };
@@ -121,8 +121,8 @@ export default function Hero() {
         <div className="relative mx-auto aspect-square w-[min(100%,520px)] lg:mr-[-4%] lg:w-[min(100%,calc(100svh-160px),760px)]">
           <RouteGlobe hub={HUB} places={places} theme={PAPER} className="!absolute inset-0" />
           <div className="pointer-events-none absolute inset-x-0 bottom-[3%] flex justify-center">
-            <span className="rounded-full bg-paper/85 px-3 py-1 font-mono text-micro uppercase text-faint backdrop-blur-sm">
-              {places.length} live routes from CMB · drag to spin
+            <span className="rounded-full bg-paper/85 px-3 py-1 text-[13px] font-medium text-faint backdrop-blur-sm">
+              {places.length} live routes from CMB, drag to spin
             </span>
           </div>
         </div>

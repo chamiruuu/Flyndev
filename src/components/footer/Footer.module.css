@@ -2,7 +2,7 @@
 .root {
   --bg: var(--c-canvas);
   --ink: #141414;
-  --cream: #f6efe7;
+  --cream: #eef0f1;
   --muted: var(--c-muted);
   --faint: var(--c-faint);
   --line: var(--c-line);
@@ -60,7 +60,7 @@
   align-items: center;
   gap: 28px;
   padding: 22px 22px 22px 32px;
-  border-radius: 28px;
+  border-radius: 24px;
   background: var(--ink);
   color: var(--cream);
   font: 11.5px var(--mono);
@@ -282,7 +282,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a8a29e;
+  background: #9ba1a5;
 }
 .tower .open {
   background: var(--ok-dot);
@@ -304,9 +304,7 @@
 }
 .label {
   padding-bottom: 6px;
-  font: 10.5px var(--mono);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font: 500 13px/1.4 var(--font-body), system-ui, sans-serif;
   color: var(--muted);
 }
 .link {
@@ -367,9 +365,7 @@
   gap: 12px 20px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
-  font: 11.5px var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 500 13px/1.4 var(--font-body), system-ui, sans-serif;
   color: var(--muted);
 }
 .bottom a {

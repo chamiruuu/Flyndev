@@ -53,7 +53,7 @@
 .compact .logoPad {
   padding: 0 18px;
   background: rgb(255 255 255 / 0.82);
-  border-color: #ebe6e1;
+  border-color: #e1e4e6;
   box-shadow: 0 10px 30px -18px rgb(20 20 20 / 0.35);
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
@@ -67,7 +67,7 @@
   height: 52px;
   padding: 5px;
   border-radius: 999px;
-  border: 1px solid #ebe6e1;
+  border: 1px solid #e1e4e6;
   background: rgb(255 255 255 / 0.82);
   box-shadow: 0 10px 30px -18px rgb(20 20 20 / 0.35);
   backdrop-filter: blur(14px) saturate(1.4);
@@ -119,7 +119,7 @@
     transform 0.45s var(--ease);
 }
 .link:hover {
-  background: #f7f5f1;
+  background: #f3f4f5;
   color: #141414;
 }
 .link:focus-visible,
@@ -131,7 +131,7 @@
 .gate {
   font: 10px var(--font-geist-mono), ui-monospace, monospace;
   letter-spacing: 0.08em;
-  color: #a8a29e;
+  color: #9ba1a5;
   transition: color 0.25s var(--ease);
 }
 .link:hover .gate {
@@ -158,13 +158,13 @@
   flex: none;
   border: 0;
   border-radius: 999px;
-  background: #f7f5f1;
+  background: #f3f4f5;
   color: #141414;
   cursor: pointer;
   transition: background 0.3s var(--ease);
 }
 .menuBtn:hover {
-  background: #efebe5;
+  background: #e6e9eb;
 }
 .compact .menuBtn {
   display: grid;
@@ -220,7 +220,7 @@
   padding: 0 5px 0 18px;
   border-radius: 999px;
   background: #141414;
-  color: #fbfaf7;
+  color: #f7f8f8;
   font-size: 12px;
   font-weight: 600;
   font-stretch: 125%;

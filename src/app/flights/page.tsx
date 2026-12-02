@@ -16,7 +16,7 @@ function FlightCard({ p, i }: { p: Project; i: number }) {
     <article id={p.no.toLowerCase()} className="flex scroll-mt-28 flex-col overflow-hidden rounded-card border border-line bg-paper shadow-float">
       <header className="flex items-center justify-between gap-3 bg-orange px-5 py-3 font-mono text-label text-ink sm:px-6">
         <span className="truncate">
-          <span className="hidden sm:inline">FLYNDEV · BOARDING PASS · </span>
+          <span className="hidden sm:inline lg:max-xl:hidden">FLYNDEV · BOARDING PASS · </span>
           <b className="font-medium">{p.no}</b>
         </span>
         <span className="flex shrink-0 items-center gap-2">
@@ -47,7 +47,7 @@ function FlightCard({ p, i }: { p: Project; i: number }) {
           <p className="mt-2 max-w-[60ch] text-[16px] leading-[1.6] text-muted">{p.brief}</p>
           <ul className="mt-4 flex flex-wrap gap-1.5">
             {p.cargo.map((c) => (
-              <li key={c} className="rounded-full border border-line bg-cream px-3 py-1 text-[13px] text-ink-2">
+              <li key={c} className="rounded-md border border-line bg-cream px-3 py-1 text-[13px] text-ink-2">
                 {c}
               </li>
             ))}
@@ -119,7 +119,7 @@ export default function FlightsPage() {
             <div>
               <p className="label">Next departure</p>
               <p className="h-display mt-3 text-[clamp(30px,3.6vw,44px)]">
-                Your project could be <span className="accent">FLY-{String(projects.length + 1).padStart(3, "0")}.</span>
+                Your project could be <span className="accent !text-ink">FLY-{String(projects.length + 1).padStart(3, "0")}.</span>
               </p>
             </div>
             <Button href="/contact" label="Radio the tower" />

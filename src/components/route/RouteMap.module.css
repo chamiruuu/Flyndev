@@ -1,7 +1,7 @@
 /* Flight-route map. Tokens from the route prompt. */
 .root {
-  --paper: #fbfaf7;
-  --chart: #f5f3ee;
+  --paper: #f7f8f8;
+  --chart: #eff1f2;
   --ink: #141414;
   --muted: var(--c-muted);
   --faint: var(--c-faint);
@@ -73,7 +73,7 @@
   width: min(100%, calc((100svh - 116px - 16px - 52px - var(--panelH)) * 2.5714));
   min-width: min(100%, 560px);
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 24px;
   background: var(--chart);
   overflow: hidden;
 }
@@ -89,11 +89,9 @@
   gap: 16px;
   padding: 18px 24px;
   border-bottom: 1px solid var(--line);
-  background: rgb(251 250 247 / 0.85);
-  font: 11.5px/1.2 var(--font-geist-mono), ui-monospace, monospace;
-  letter-spacing: 0.12em;
+  background: rgb(247 248 248 / 0.85);
+  font: 500 13px/1.4 var(--font-body), system-ui, sans-serif;
   color: var(--muted);
-  text-transform: uppercase;
 }
 .bar b {
   font-weight: 400;
@@ -179,7 +177,7 @@
 }
 .chip {
   border-radius: 8px;
-  background: rgb(251 250 247 / 0.9);
+  background: rgb(247 248 248 / 0.9);
   padding: 5px 9px;
   text-align: center;
   line-height: 1.25;
@@ -238,9 +236,7 @@
   color: var(--accent);
 }
 .small {
-  font: 11.5px var(--font-geist-mono), ui-monospace, monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 500 13px/1.4 var(--font-body), system-ui, sans-serif;
   color: var(--muted);
 }
 .desc {
@@ -256,9 +252,7 @@
   color: var(--ink);
 }
 .extra b {
-  font: 500 11.5px var(--font-geist-mono), ui-monospace, monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 500 13px/1.4 var(--font-body), system-ui, sans-serif;
   color: var(--accent-text);
   margin-right: 6px;
 }

@@ -161,20 +161,20 @@ export const routeSteps: RouteStep[] = [
 export type CheckItem = { ch: string; rs: string; dt: string };
 
 export const checklist: CheckItem[] = [
-  { ch: "PLAN", rs: "AGREED BEFORE WE BUILD", dt: "Wireframes and scope are signed off first, so there are no surprises halfway through." },
-  { ch: "PROGRESS", rs: "VISIBLE, NEVER GUESSED", dt: "Follow a live flight path in Hangar, with a weekly update in your Flight Log." },
+  { ch: "PLAN", rs: "Agreed before we build", dt: "Wireframes and scope are signed off first, so there are no surprises halfway through." },
+  { ch: "PROGRESS", rs: "Visible, never guessed", dt: "Follow a live flight path in Hangar, with a weekly update in your Flight Log." },
   {
     ch: "TERMS",
-    rs: "IN WRITING, IN PLAIN ENGLISH",
+    rs: "In writing, in plain English",
     dt: "One master agreement and a short project sheet. 50% to start, 50% on completion, two revision rounds included.",
   },
   {
     ch: "PILOT",
-    rs: "ONE ACCOUNTABLE PERSON",
+    rs: "One accountable person",
     dt: "You deal directly with the person building your project. No handoffs, no account managers.",
   },
-  { ch: "OWNERSHIP", rs: "YOURS ONCE PAID", dt: "You own the finished product. Full handover happens after the final payment." },
-  { ch: "AFTERCARE", rs: "30 DAYS OF FREE FIXES", dt: "Anything that breaks after launch gets fixed free for the first 30 days." },
+  { ch: "OWNERSHIP", rs: "Yours once paid", dt: "You own the finished product. Full handover happens after the final payment." },
+  { ch: "AFTERCARE", rs: "30 days of free fixes", dt: "Anything that breaks after launch gets fixed free for the first 30 days." },
 ];
 
 /* ---------- Hangar: client portal ---------- */

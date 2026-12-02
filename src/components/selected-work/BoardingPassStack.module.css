@@ -76,7 +76,7 @@
   position: relative;
   height: 100%;
   color: var(--ink);
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   background:
     radial-gradient(circle at 1px 1px, rgba(20, 20, 20, 0.07) 1px, transparent 1.4px) 0 0 / 10px 10px,
@@ -252,11 +252,10 @@
   padding: 0;
 }
 .cargo li {
-  font: 500 10.5px var(--mono);
-  letter-spacing: 0.06em;
+  font: 500 12px/1.4 var(--font-body), system-ui, sans-serif;
   border: 1px solid rgba(20, 20, 20, 0.35);
   padding: 3px 9px;
-  border-radius: 99px;
+  border-radius: 6px;
 }
 
 .stubcol {
@@ -369,8 +368,7 @@
 .note {
   text-align: center;
   margin: 16px 0 0;
-  font: 400 11.5px var(--mono);
-  letter-spacing: 0.08em;
+  font: 500 13px/1.4 var(--font-body), system-ui, sans-serif;
   color: var(--mute);
   min-height: 1.6em;
 }

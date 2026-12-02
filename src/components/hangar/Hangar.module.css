@@ -4,7 +4,7 @@
   --paper: #ffffff;
   --panel: var(--c-cream);
   --ink: #141414;
-  --cream: #f6efe7;
+  --cream: #eef0f1;
   --muted: var(--c-muted);
   --faint: var(--c-faint);
   --line: var(--c-line);
@@ -50,7 +50,7 @@
   background:
     linear-gradient(var(--line-strong), var(--line-strong)) 0 86% / 100% 1px no-repeat,
     repeating-linear-gradient(90deg, rgb(20 20 20 / 0.05) 0 1px, transparent 1px 48px),
-    #f1eee8;
+    #eaedee;
 }
 .archLabel {
   position: absolute;
@@ -104,7 +104,7 @@
   padding: 18px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
   box-shadow: 0 30px 50px -30px rgb(20 20 20 / 0.4);
   color: var(--ink);
   cursor: pointer;
@@ -126,9 +126,7 @@
   gap: 10px;
 }
 .hSmall {
-  font: 10.5px/1.3 var(--font-geist-mono), ui-monospace, monospace;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 500 12px/1.4 var(--font-body), system-ui, sans-serif;
   color: var(--muted);
 }
 .hTitle {
@@ -162,7 +160,7 @@
   transform: scale(1.35);
 }
 .badgeOff {
-  background: #a8a29e;
+  background: #9ba1a5;
 }
 
 /* project card */
@@ -170,7 +168,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 6px 11px;
   background: #fff1eb;
   color: var(--accent-text);
@@ -223,7 +221,7 @@
 }
 .stopTodo {
   background: #fff;
-  box-shadow: inset 0 0 0 1.5px #c9c3ba;
+  box-shadow: inset 0 0 0 1.5px #bdc3c7;
 }
 /* The rail is track-wide and slides right with the plane; the clip box keeps it inside the card
    while leaving room for the plane's halo. */
@@ -424,10 +422,9 @@
   margin-top: 24px;
   padding: 10px 16px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 6px;
   background: #fff;
-  font: 11.5px var(--font-geist-mono), ui-monospace, monospace;
-  letter-spacing: 0.14em;
+  font: 500 13px/1.4 var(--font-body), system-ui, sans-serif;
 }
 .included i {
   width: 7px;
@@ -453,7 +450,7 @@
     border-radius: 999px 999px 18px 18px;
     background:
       repeating-linear-gradient(90deg, rgb(20 20 20 / 0.05) 0 1px, transparent 1px 48px),
-      #f1eee8;
+      #eaedee;
   }
   .archLabel {
     top: 26px;
@@ -489,7 +486,7 @@
     min-height: 180px;
   }
   .pill {
-    border-radius: 18px;
+    border-radius: 16px;
   }
   .dots {
     display: flex;

@@ -174,7 +174,7 @@
   border-radius: 999px;
   background: var(--cream);
   color: var(--ink);
-  font: 500 15px var(--font-geist), system-ui, sans-serif;
+  font: 500 15px var(--font-body), system-ui, sans-serif;
   letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;

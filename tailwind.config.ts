@@ -16,9 +16,9 @@ export default {
         night: "#161514",
       },
       fontFamily: {
-        sans: ["var(--font-geist)", "system-ui", "sans-serif"],
+        sans: ["var(--font-body)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
-        display: ["var(--font-baloo)", "var(--font-geist)", "sans-serif"],
+        display: ["var(--font-baloo)", "var(--font-body)", "sans-serif"],
         serif: ["var(--font-labrada)", "Georgia", "serif"],
       },
       maxWidth: { site: "1584px" },

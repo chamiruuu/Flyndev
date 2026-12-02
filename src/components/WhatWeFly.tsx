@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { services, type Service } from "@/data/services";
 import { Arrow, Eyebrow, Heading } from "./ui";
+import Tower3D from "./services/Tower3D";
 
 /* Radar geometry, as fractions of the scope radius (rings match the Figma: 128/198/263 of 304). */
 const RINGS = [0.42, 0.65, 0.87];
@@ -98,15 +99,16 @@ export default function WhatWeFly() {
   const current = shown === null ? null : services[shown];
 
   return (
-    <section id="services" className="relative overflow-hidden py-20 sm:py-28 lg:py-[120px]">
+    <section id="services" className="relative flex min-h-[100svh] items-center overflow-hidden py-20 sm:py-24 xl:pb-10 xl:pt-[92px]">
       {/* Mobile order: heading → radar → readout. Desktop: copy left, radar right spanning both rows. */}
-      <div className="wrap grid gap-x-16 gap-y-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,608px)] xl:grid-rows-[auto_1fr] 2xl:gap-x-24">
-        <div className="xl:col-start-1 xl:self-end">
-          <Eyebrow label="Services" />
-          <Heading pre="What we " accent="fly." className="mt-4 text-[clamp(48px,6vw,72px)]" />
-          <p className="lede mt-5 max-w-[451px]">
-            A comprehensive range of digital capabilities, brought together to meet the demands of modern businesses.
-            Explore what we do, discover what&apos;s possible and find the right solutions to take your business further.
+      <div className="wrap grid gap-x-16 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,min(608px,calc(100svh-132px)))] xl:grid-rows-[auto_auto] xl:items-start 2xl:gap-x-24">
+        <div className="xl:col-start-1">
+          <Eyebrow label="Services · 06 flights in the air · one crew" />
+          <Heading pre="What we " accent="fly." className="mt-4 text-[clamp(48px,5.6vw,76px)]" />
+          <p className="lede mt-4 max-w-[560px]">
+            From the site that wins a customer&apos;s trust in seconds to the system that runs your operations, every
+            flight is planned, built and supported by the same crew. Nothing gets lost between handoffs, and you always
+            know who is flying.
           </p>
         </div>
 
@@ -115,7 +117,7 @@ export default function WhatWeFly() {
           <Readout service={current} locked={active !== null} />
 
           {/* Flight strips: the accessible, tappable list of every service */}
-          <ul className="mt-6 grid gap-2 sm:grid-cols-2" onMouseLeave={() => setActive(null)}>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2" onMouseLeave={() => setActive(null)}>
             {services.map((s, i) => {
               const on = shown === i;
               return (
@@ -126,7 +128,7 @@ export default function WhatWeFly() {
                     onFocus={() => lock(i)}
                     onClick={() => lock(active === i ? null : i)}
                     aria-pressed={active === i}
-                    className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${
+                    className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-[11px] text-left transition ${
                       on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:border-ink"
                     }`}
                   >
@@ -147,7 +149,7 @@ export default function WhatWeFly() {
         {/* Radar scope */}
         <div className="row-start-2 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center">
           <div
-            className="relative mx-auto aspect-square w-full max-w-[608px] select-none overflow-hidden rounded-[28px] border border-line bg-cream"
+            className="relative mx-auto aspect-square w-full max-w-[min(608px,calc(100svh-132px))] select-none overflow-hidden rounded-[28px] border border-line bg-cream"
             onMouseLeave={() => setActive(null)}
           >
             <ScopeChrome />
@@ -215,7 +217,8 @@ export default function WhatWeFly() {
                 aria-hidden
               />
 
-              <Tower />
+              {/* 3D control tower standing on the scope's centre */}
+              <Tower3D className="pointer-events-none absolute bottom-[47%] left-1/2 z-[5] aspect-[0.8] w-[30%] -translate-x-1/2" />
 
               {/* contacts */}
               {services.map((s, i) => {
@@ -308,38 +311,6 @@ function ScopeChrome() {
   );
 }
 
-/** The control tower at the centre of the scope. */
-function Tower() {
-  return (
-    <div className="absolute left-1/2 top-1/2 z-[5] -translate-x-1/2 -translate-y-[62%]" aria-hidden>
-      <svg viewBox="0 0 60 84" className="h-[64px] w-auto sm:h-[84px]">
-        {/* beacon */}
-        <line x1="30" y1="2" x2="30" y2="10" stroke="#141414" strokeWidth="1.4" />
-        <circle cx="30" cy="3" r="2.4" fill="#f4511e">
-          <animate attributeName="opacity" values="1;0.2;1" dur="1.4s" repeatCount="indefinite" />
-        </circle>
-        {/* roof */}
-        <path d="M14 14h32l-3-4H17Z" fill="#141414" />
-        {/* cab with slanted windows */}
-        <path d="M10 14h40l-5 14H15Z" fill="#141414" />
-        <path d="M14.5 17h31l-3.4 8.5h-24.2Z" fill="#f7f5f1" opacity="0.92" />
-        {[20, 26, 32, 38].map((x) => (
-          <line key={x} x1={x} y1="17" x2={x + 0.6} y2="25.5" stroke="#141414" strokeWidth="1.2" />
-        ))}
-        <rect x="15" y="28" width="30" height="3" fill="#141414" />
-        {/* shaft */}
-        <path d="M22 31h16l2 44H20Z" fill="#141414" />
-        <rect x="27" y="38" width="6" height="2" fill="#f4511e" />
-        <rect x="27" y="48" width="6" height="2" fill="#f7f5f1" opacity="0.5" />
-        <rect x="27" y="58" width="6" height="2" fill="#f7f5f1" opacity="0.5" />
-        {/* base */}
-        <path d="M12 75h36v5H12Z" fill="#141414" />
-        <path d="M4 80h52v4H4Z" fill="#141414" opacity="0.18" />
-      </svg>
-    </div>
-  );
-}
-
 /** The ATC readout: what the tower says about the contact it has locked. */
 function Readout({ service, locked }: { service: Service | null; locked: boolean }) {
   return (
@@ -365,7 +336,15 @@ function Readout({ service, locked }: { service: Service | null; locked: boolean
                 <span className="font-serif text-[34px] italic leading-none text-orange">{s.no}</span>
                 <h3 className="text-[22px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[24px]">{s.title}</h3>
               </div>
-              <p className="mt-3 max-w-[520px] text-[15px] leading-[1.5] text-muted">{s.description}</p>
+              <p className="mt-3 max-w-[560px] text-[15.5px] leading-[1.55] text-muted">{s.description}</p>
+              <p className="label mt-4 !text-[10.5px]">Usually on board</p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {s.includes.map((x) => (
+                  <li key={x} className="rounded-full border border-line bg-cream px-3 py-1 text-[13px] text-ink-2">
+                    {x}
+                  </li>
+                ))}
+              </ul>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <span className="font-mono text-[11px] tracking-[0.1em] text-muted">
                   {s.callsign} · {s.altitude} · CLEARED

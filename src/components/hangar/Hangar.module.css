@@ -327,26 +327,53 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
+  /* rows have side padding for the highlight; pull them out so the text lines up with the heading */
+  margin-inline: -14px;
+}
+.list li + li .row::before {
+  /* hairline between rows, inset so it never touches the highlight's rounded corners */
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+  transition: opacity 0.3s var(--ease);
 }
 .row {
   position: relative;
   display: flex;
   gap: 18px;
   width: 100%;
-  padding: 16px 0;
+  padding: 15px 14px;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-radius: 16px;
   background: none;
   text-align: left;
   cursor: pointer;
   color: inherit;
   min-height: 44px;
 }
+.highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 14px 30px -22px rgb(20 20 20 / 0.45);
+}
+.rowBody,
+.num {
+  position: relative;
+  z-index: 1;
+}
 .num {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -354,20 +381,35 @@
   font: 11px var(--font-geist-mono), ui-monospace, monospace;
   color: var(--muted);
   transition:
-    background 0.3s var(--ease),
-    color 0.3s var(--ease),
-    border-color 0.3s var(--ease);
+    background 0.35s var(--ease),
+    color 0.35s var(--ease),
+    border-color 0.35s var(--ease);
 }
 .rowOn .num {
-  background: var(--accent-fill);
-  border-color: var(--accent-fill);
+  background: var(--ink);
+  border-color: var(--ink);
   color: #fff;
+}
+.ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.ring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 .rowTitle {
   display: block;
   font-size: 19px;
   font-weight: 500;
   letter-spacing: -0.02em;
+  transition: color 0.35s var(--ease);
 }
 .rowText {
   display: block;
@@ -375,15 +417,6 @@
   font-size: 15.5px;
   line-height: 1.55;
   color: var(--muted);
-}
-.underline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--accent);
-  transform-origin: 0 50%;
 }
 .included {
   display: inline-flex;

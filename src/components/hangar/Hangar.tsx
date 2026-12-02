@@ -379,6 +379,24 @@ export default function Hangar() {
     };
   }, [env.phone, play]);
 
+  /* Hover intent: a row lights only after the pointer rests on it for a moment, so sweeping the
+     pointer across the list doesn't flick every card forward on the way. */
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverRow = (i: number) => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => {
+      interact();
+      setHover(i);
+      play(i);
+    }, 70);
+  };
+  useEffect(
+    () => () => {
+      if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    },
+    [],
+  );
+
   const pick = (i: number, from: "row" | "card") => {
     interact();
     setPinned(i);
@@ -390,7 +408,7 @@ export default function Hangar() {
   const stageOf = (i: number): Stage => (env.armed ? stages[i] : "final");
 
   return (
-    <section id="hangar" ref={sectionRef} className={`${s.root} py-20 sm:py-28 lg:py-[120px]`}>
+    <section id="hangar" ref={sectionRef} className={`${s.root} flex min-h-[100svh] items-center py-20 sm:py-24 lg:pb-12 lg:pt-[100px]`}>
       <div className={`wrap ${s.grid}`}>
         {/* illustration */}
         <div>
@@ -480,7 +498,13 @@ export default function Hangar() {
             in one place.
           </h2>
           <p className="lede mt-5 max-w-[560px]">{hangar.lead}</p>
-          <ul className={`${s.list} mt-8`} onMouseLeave={() => setHover(null)}>
+          <ul
+            className={`${s.list} mt-8`}
+            onMouseLeave={() => {
+              if (hoverTimer.current) clearTimeout(hoverTimer.current);
+              setHover(null);
+            }}
+          >
             {hangar.features.map((f, i) => {
               const on = active === i;
               return (
@@ -493,11 +517,7 @@ export default function Hangar() {
                     className={`${s.row} ${on ? s.rowOn : ""} cursor-target`}
                     aria-controls={`hangar-card-${f.card}`}
                     aria-pressed={pinned === i}
-                    onMouseEnter={() => {
-                      interact();
-                      setHover(i);
-                      play(i);
-                    }}
+                    onMouseEnter={() => hoverRow(i)}
                     onFocus={() => {
                       interact();
                       setHover(i);
@@ -506,21 +526,37 @@ export default function Hangar() {
                     onBlur={() => setHover(null)}
                     onClick={() => pick(i, "row")}
                   >
-                    <span className={s.num}>{pad(i + 1)}</span>
-                    <span>
-                      <span className={s.rowTitle}>{f.title}</span>
-                      <span className={s.rowText}>{f.text}</span>
-                    </span>
+                    {/* one soft highlight glides between rows instead of jumping */}
                     {on && (
                       <motion.span
-                        key={tour === i && !touched ? `t${i}-${tour}` : `s${i}`}
-                        className={s.underline}
-                        initial={{ scaleX: tour === i && !touched ? 0 : 1 }}
-                        animate={{ scaleX: 1 }}
-                        transition={tour === i && !touched ? { duration: 3.5, ease: "linear" } : { duration: 0 }}
+                        layoutId="hangar-row-highlight"
+                        className={s.highlight}
+                        transition={env.reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 32, mass: 0.8 }}
                         aria-hidden="true"
                       />
                     )}
+                    <span className={s.num}>
+                      {pad(i + 1)}
+                      {/* during the auto-tour a thin ring fills around the number until the next feature */}
+                      {on && tour === i && !touched && (
+                        <svg className={s.ring} viewBox="0 0 32 32" aria-hidden="true">
+                          <motion.circle
+                            key={`ring-${tour}`}
+                            cx="16"
+                            cy="16"
+                            r="15"
+                            pathLength={1}
+                            initial={{ pathLength: 0 }}
+                            animate={{ pathLength: 1 }}
+                            transition={{ duration: 3.5, ease: "linear" }}
+                          />
+                        </svg>
+                      )}
+                    </span>
+                    <span className={s.rowBody}>
+                      <span className={s.rowTitle}>{f.title}</span>
+                      <span className={s.rowText}>{f.text}</span>
+                    </span>
                   </button>
                 </li>
               );

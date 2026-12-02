@@ -710,16 +710,31 @@ export default function RouteMap() {
   return (
     <section id="route" className={`${s.root} bg-[#FBFAF7] pt-20 sm:pt-28 lg:pt-[120px]`}>
       <div className="wrap">
-        <div ref={head} className="rv mx-auto flex max-w-[760px] flex-col items-center gap-[22px] pb-14 text-center">
-          <Eyebrow label="The flight plan" />
-          <h2 className="h-display text-[clamp(44px,5.6vw,72px)]">
-            How Your Project <br className="hidden sm:block" />
-            Takes <span className="accent">Flight.</span>
-          </h2>
-          <p className="lede max-w-[560px]">
-            Every successful journey starts with a clear flight plan. Our process is built around careful planning,
-            thoughtful execution and continuous collaboration, keeping you informed and involved at every stage.
-          </p>
+        <div ref={head} className="rv grid gap-8 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:items-end lg:gap-16 lg:pb-14">
+          <div>
+            <Eyebrow label="Process · The flight plan" />
+            <h2 className="h-display mt-4 text-[clamp(44px,5.6vw,76px)]">
+              How your project <br className="hidden sm:block" />
+              takes <span className="accent">flight.</span>
+            </h2>
+          </div>
+          <div>
+            <p className="lede">
+              {routeSteps.length} waypoints from the first call to launch day, flown in the open. At every stop you know
+              what we&apos;re doing, what you get and where to see it in Hangar. Scroll to fly the route, or pick any
+              waypoint to jump ahead.
+            </p>
+            <ol className="mt-6 flex flex-wrap gap-1.5 border-t border-line pt-5" aria-label="Waypoints">
+              {routeSteps.map((st, i) => (
+                <li key={st.code} className="flex items-center gap-1.5 rounded-full border border-line bg-paper py-1 pl-1 pr-3 text-[13px] text-ink-2">
+                  <span className="grid size-[22px] place-items-center rounded-full bg-cream font-mono text-[10px] text-muted">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {st.name}
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
 
         <div className={s.interactive}>

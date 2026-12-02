@@ -33,8 +33,17 @@ This branch holds the **full home page** built from the owner's Figma draft, not
 It replaces the coming-soon code on this branch only. The sections below about the coming-soon page
 (one screen, no scrolling, intro, status board, runway, CSS Modules, `lib/site.ts`) do **not** apply here.
 
-- Stack: Next.js 16 (App Router, static export to `out/`) + TypeScript + Tailwind CSS 3, plus CSS Modules
-  for the prompt-specified components, and Motion (`motion/react`) for animation. No Three.js.
+- Stack: Next.js 16 (App Router) + TypeScript + Tailwind CSS 3, plus CSS Modules for the prompt-specified
+  components, and Motion (`motion/react`) for animation. **Not a static export on this branch**: the page is
+  prerendered, and `src/app/api/geo/route.ts` is a small Vercel function that returns the visitor's city from
+  Vercel's `x-vercel-ip-*` headers (no third party, nothing stored). `src/lib/visitor.ts` falls back to the
+  browser time zone (`src/lib/tz-table.ts`, from IANA zone.tab) when the headers are absent, e.g. locally.
+- Three.js is used only for the 3D control tower in Services (`services/Tower3D.tsx`), loaded when the radar
+  nears the screen, rendering only while visible; a flat SVG tower shows before it loads and without WebGL.
+- Hero globe: `components/ui/route-globe.tsx` (owner-supplied component) with our `route-globe-utils/globe.ts`
+  maths and a 1° land bitmask (`land-mask.ts`, Natural Earth 1:50m). Body font: Instrument Sans, bundled from
+  `@fontsource-variable/instrument-sans` via `next/font/local`.
+- Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route
   steps, checklist, Hangar and footer lives in `src/lib/site.ts`. Service copy in `src/data/services.ts`;
   globe dots (taken from the Figma) in `src/data/globe-dots.json`.

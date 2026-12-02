@@ -1,8 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Baloo_Bhaijaan_2, Labrada, Michroma, IBM_Plex_Mono, Inter } from "next/font/google";
+import { Geist_Mono, Baloo_Bhaijaan_2, Labrada, Michroma, IBM_Plex_Mono, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+// Body text: Instrument Sans (variable 400-700), bundled from @fontsource so builds never depend on a font download.
+// Crisp and a little narrow, it reads well at 15-20px next to the rounded headings.
+const body = localFont({
+  variable: "--font-body",
+  src: "../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2",
+  weight: "400 700",
+  display: "swap",
+});
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const baloo = Baloo_Bhaijaan_2({ variable: "--font-baloo", subsets: ["latin"], weight: ["500"] });
 const labrada = Labrada({ variable: "--font-labrada", subsets: ["latin"], style: ["italic"], weight: ["400"] });
@@ -28,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body
-        className={`${geist.variable} ${geistMono.variable} ${baloo.variable} ${labrada.variable} ${michroma.variable} ${plexMono.variable} ${inter.variable}`}
+        className={`${body.variable} ${geistMono.variable} ${baloo.variable} ${labrada.variable} ${michroma.variable} ${plexMono.variable} ${inter.variable}`}
       >
         {children}
       </body>

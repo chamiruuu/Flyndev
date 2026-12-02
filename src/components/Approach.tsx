@@ -11,13 +11,17 @@ export default function Approach() {
   const { checked, flash, toggle, panelRef } = usePreflightChecklist(checklist.length);
 
   return (
-    <section id="about" className="relative py-20 sm:py-28 lg:py-[120px]">
+    <section id="about" className="relative flex min-h-[100svh] items-center py-20 sm:py-24 lg:pb-12 lg:pt-[100px]">
       <span id="why" className="absolute top-0" aria-hidden="true" />
       <div className="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,560px)_minmax(0,692px)] lg:justify-between">
         <div>
-          <Eyebrow label="The flight plan" />
-          <h2 className="h-display mt-4 text-[clamp(44px,5.6vw,72px)]">
-            A different approach. A better <span className="accent">journey.</span>
+          <Eyebrow label="Why Flyndev" />
+          {/* Two set lines, so "journey." never ends up alone on a third line. */}
+          <h2 className="h-display mt-4 text-[clamp(40px,4.6vw,66px)]">
+            <span className="block sm:whitespace-nowrap">A different approach.</span>
+            <span className="block sm:whitespace-nowrap">
+              A better <span className="accent">journey.</span>
+            </span>
           </h2>
           <p className="lede mt-6 max-w-[543px]">
             Choosing the right technology partner makes all the difference. At Flyndev, we believe great results come from

@@ -10,6 +10,8 @@ export type Service = {
   bearing: number;
   altitude: string;
   squawk: string;
+  /** what a flight of this kind usually carries: shown as chips in the tower readout */
+  includes: string[];
 };
 
 export const services: Service[] = [
@@ -24,6 +26,7 @@ export const services: Service[] = [
     bearing: 40,
     altitude: "FL120",
     squawk: "4101",
+    includes: ["Company and marketing sites", "Landing pages", "A CMS you can edit yourself", "Fast and accessible by default"],
   },
   {
     no: "02",
@@ -36,6 +39,7 @@ export const services: Service[] = [
     bearing: 110,
     altitude: "FL240",
     squawk: "4202",
+    includes: ["Customer and client portals", "Dashboards and admin panels", "Booking and ordering flows", "Accounts, roles and permissions"],
   },
   {
     no: "03",
@@ -48,6 +52,7 @@ export const services: Service[] = [
     bearing: 200,
     altitude: "FL350",
     squawk: "4303",
+    includes: ["Custom business tools", "APIs and back ends", "Internal and desktop apps", "Modernising legacy code"],
   },
   {
     no: "04",
@@ -60,6 +65,7 @@ export const services: Service[] = [
     bearing: 20,
     altitude: "FL370",
     squawk: "4404",
+    includes: ["Operations and inventory systems", "CRM and ERP-style platforms", "Workflows across teams", "Reporting in one place"],
   },
   {
     no: "05",
@@ -72,6 +78,7 @@ export const services: Service[] = [
     bearing: 290,
     altitude: "FL260",
     squawk: "4505",
+    includes: ["Connecting the tools you use", "Automated reports and emails", "Data sync between systems", "AI-assisted workflows"],
   },
   {
     no: "06",
@@ -84,5 +91,6 @@ export const services: Service[] = [
     bearing: 220,
     altitude: "FL100",
     squawk: "4606",
+    includes: ["Technical SEO audits", "Core Web Vitals fixes", "Structured data and AI search", "Analytics and tracking"],
   },
 ];

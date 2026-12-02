@@ -4,6 +4,7 @@
 
 :root {
   color-scheme: light;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html {
@@ -13,7 +14,7 @@ html {
 body {
   background: #ffffff;
   color: #141414;
-  font-family: var(--font-geist), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }

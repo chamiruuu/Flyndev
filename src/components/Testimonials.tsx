@@ -95,7 +95,7 @@ export default function Testimonials() {
         their own words.
       </SectionHead>
 
-      <div className="wrap mt-8">
+      <div className="wrap mt-12">
         <div className="overflow-hidden rounded-card border border-line bg-canvas">
           {/* overhead wayfinding signs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-3 sm:px-6">
@@ -171,7 +171,7 @@ export default function Testimonials() {
                   </div>
                 </div>
                 <span className="hidden rounded-lg border border-line bg-paper px-3 py-2 text-right font-mono text-micro text-muted sm:block">
-                  GATE <b className="block font-display text-[22px] font-medium tracking-normal text-ink">{note.gate}</b>
+                  GATE <b className="wide block text-[22px] font-bold tracking-normal text-ink">{note.gate}</b>
                 </span>
               </div>
 

@@ -28,7 +28,7 @@ function FlightCard({ p, i }: { p: Project; i: number }) {
         <div className="p-5 sm:p-7">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="font-display text-[44px] font-medium leading-none tracking-[-0.04em] sm:text-[56px]">CMB</p>
+              <p className="wide text-[40px] font-bold leading-none tracking-[-0.02em] sm:text-[50px]">CMB</p>
               <p className="mt-1 font-mono text-micro text-muted">COLOMBO</p>
             </div>
             <div className="mb-6 flex flex-1 items-center gap-2 text-orange" aria-hidden>
@@ -37,7 +37,7 @@ function FlightCard({ p, i }: { p: Project; i: number }) {
               <span className="h-px flex-1 border-t border-dashed border-line-strong" />
             </div>
             <div className="text-right">
-              <p className="font-display text-[44px] font-medium leading-none tracking-[-0.04em] sm:text-[56px]">{p.to}</p>
+              <p className="wide text-[40px] font-bold leading-none tracking-[-0.02em] sm:text-[50px]">{p.to}</p>
               <p className="mt-1 font-mono text-micro text-muted">{p.toL}</p>
             </div>
           </div>

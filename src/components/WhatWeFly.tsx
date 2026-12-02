@@ -104,8 +104,8 @@ export default function WhatWeFly() {
       <div className="wrap grid gap-x-16 gap-y-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,min(600px,calc(100svh-152px),42vw))] xl:grid-rows-[auto_auto] xl:items-start 2xl:gap-x-24">
         <div className="xl:col-start-1">
           <SectionLabel index="01" label="Services" meta="06 flights in the air · one crew" />
-          <Heading pre="What we " accent="fly." className="mt-6" />
-          <p className="lede mt-5">
+          <Heading pre="What we " accent="fly." className="mt-8" />
+          <p className="lede mt-6">
             From the site that wins a customer&apos;s trust in seconds to the system that runs your operations, every
             flight is planned, built and supported by the same crew. Nothing gets lost between handoffs, and you always
             know who is flying.
@@ -340,8 +340,8 @@ function Readout({
               aria-hidden={!on}
             >
               <div className="flex items-baseline gap-3">
-                <span className="font-serif text-[30px] italic leading-none text-orange">{s.no}</span>
-                <h3 className="font-display text-[24px] font-medium leading-tight tracking-[-0.02em] text-ink">{s.title}</h3>
+                <span className="wide text-[24px] font-bold italic leading-none text-orange">{s.no}</span>
+                <h3 className="text-[23px] font-semibold leading-tight tracking-[-0.015em] text-ink">{s.title}</h3>
               </div>
               <p className="mt-3 max-w-prose text-[16px] leading-[1.6] text-muted">{s.description}</p>
               <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Usually on board">

@@ -229,9 +229,11 @@
   }
 }
 .num {
-  font-family: var(--font-labrada), Georgia, serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 700;
   font-style: italic;
-  font-size: clamp(72px, 8vw, 120px);
+  font-size: clamp(56px, 6vw, 96px);
   line-height: 0.78;
   color: var(--accent);
 }
@@ -362,7 +364,9 @@
   border-bottom: 1px solid var(--line);
 }
 .sNum {
-  font-family: var(--font-labrada), Georgia, serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 700;
   font-style: italic;
   font-size: 48px;
   line-height: 0.9;

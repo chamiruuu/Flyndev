@@ -17,13 +17,13 @@ export default function Approach() {
         <div>
           <SectionLabel index="05" label="Why Flyndev" meta="Pre-flight checklist" />
           {/* Two set lines, so "journey." never ends up alone on a third line. */}
-          <h2 className="h-section mt-6">
+          <h2 className="h-section mt-8">
             <span className="block">A different approach.</span>
             <span className="block">
               A better <span className="accent">journey.</span>
             </span>
           </h2>
-          <p className="lede mt-5">
+          <p className="lede mt-6">
             Choosing the right technology partner makes all the difference. At Flyndev, we believe great results come from
             understanding your business, making informed decisions and keeping everything transparent. From the first
             conversation to the final delivery, we put clarity, collaboration and purpose at the centre of every project.

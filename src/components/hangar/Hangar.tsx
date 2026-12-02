@@ -483,12 +483,12 @@ export default function Hangar() {
         {/* text */}
         <div>
           <SectionLabel index="04" label="Hangar" meta="Your flight portal" />
-          <h2 className="h-section mt-6">
+          <h2 className="h-section mt-8">
             Your whole <span className="accent">flight,</span>
             <br />
             in one place.
           </h2>
-          <p className="lede mt-5 max-w-[560px]">{hangar.lead}</p>
+          <p className="lede mt-6">{hangar.lead}</p>
           <ul
             className={`${s.list} mt-8`}
             onMouseLeave={() => {

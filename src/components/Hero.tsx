@@ -72,23 +72,28 @@ export default function Hero() {
       <div className="wrap grid items-center gap-y-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-x-10">
         <div className="relative z-10">
           <Eyebrow label="Software development studio · Colombo to worldwide" />
-          {/* Sized so each half of the line fits its column from 1024px to 1920px (measured). */}
-          <h1 className="h-display mt-6 text-[clamp(40px,7vw+14px,60px)] lg:text-[clamp(52px,3.4vw+18px,84px)]">
-            Your next digital move <br className="hidden sm:block" />
-            is cleared for <span className="accent">takeoff.</span>
+          {/* A four-line livery stack. The longest line ("FOR TAKEOFF.") is 9.1x the font size wide,
+              so these sizes keep every line inside its column from 360px to 1920px (measured). */}
+          <h1 className="h-display mt-8 text-[clamp(33px,9.4vw,72px)] lg:text-[clamp(48px,4.75vw,78px)]">
+            <span className="block">Your next</span>
+            <span className="block">digital move</span>
+            <span className="block">is cleared</span>
+            <span className="block">
+              for <span className="accent">takeoff.</span>
+            </span>
           </h1>
-          <p className="lede mt-6 !max-w-[34rem]">
+          <p className="lede mt-8 !max-w-[32rem]">
             Every business has its own way of operating, its own challenges and its own opportunities. We take the time
             to understand what makes yours work, find where it can improve, and engineer software that makes a real
             difference.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap gap-3">
             <Button href="/contact" label="Start your flight" />
             <Button href="/#route" label="See the flight path" variant="ghost" />
           </div>
 
           {/* Boarding strip: this visit as a flight, from Colombo HQ to wherever the visitor is. */}
-          <div className="mt-10 inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-line bg-paper py-2 pl-3 pr-4 font-mono text-label text-faint">
+          <div className="mt-12 inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-line bg-paper py-2 pl-3 pr-4 font-mono text-label text-faint">
             <span className="flex items-center gap-2 text-ink">
               <span className="relative grid size-[7px] place-items-center" aria-hidden>
                 <span className="absolute inset-0 rounded-full bg-ok-dot motion-safe:animate-ping2" />

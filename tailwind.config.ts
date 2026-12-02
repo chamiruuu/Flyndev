@@ -26,8 +26,8 @@ export default {
       fontFamily: {
         sans: ["var(--font-body)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
-        display: ["var(--font-display)", "var(--font-body)", "sans-serif"],
-        serif: ["var(--font-labrada)", "Georgia", "serif"],
+        display: ["var(--font-body)", "system-ui", "sans-serif"],
+        serif: ["var(--font-body)", "system-ui", "sans-serif"],
       },
       /* Type scale for the small mono labels, which had drifted across 9.5-12px and 0.06-0.16em. */
       fontSize: {

@@ -88,18 +88,26 @@ body {
     }
   }
 
-  /* Type */
+  /* Type: livery headings. Archivo at 125% width, bold, uppercase, set tight, the way an airline's
+     name is painted along a fuselage. The accent word is the same face in italic, in orange. */
   .h-display {
-    @apply font-display font-medium leading-[0.98] tracking-[-0.035em] text-ink;
-    font-optical-sizing: auto;
+    @apply font-display font-bold uppercase text-ink;
+    font-stretch: 125%;
+    letter-spacing: -0.02em;
+    line-height: 0.92;
     text-wrap: balance;
   }
   /* every section heading on the site uses this one size */
   .h-section {
-    @apply h-display text-[clamp(40px,3.4vw+18px,72px)];
+    @apply h-display text-[clamp(30px,2.2vw+18px,58px)];
   }
   .accent {
-    @apply font-serif font-normal italic tracking-[-0.01em] text-orange;
+    @apply italic text-orange;
+    font-stretch: 125%;
+  }
+  /* the wide cut for short display text outside headings (codes, numbers, sign labels) */
+  .wide {
+    font-stretch: 125%;
   }
   .label {
     @apply font-mono text-label uppercase text-muted;

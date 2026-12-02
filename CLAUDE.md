@@ -41,21 +41,26 @@ It replaces the coming-soon code on this branch only. The sections below about t
 - Three.js is used only for the 3D control tower in Services (`services/Tower3D.tsx`), loaded when the radar
   nears the screen, rendering only while visible; a flat SVG tower shows before it loads and without WebGL.
 - Hero globe: `components/ui/route-globe.tsx` (owner-supplied component) with our `route-globe-utils/globe.ts`
-  maths and a 1° land bitmask (`land-mask.ts`, Natural Earth 1:50m). Body font: Instrument Sans, bundled from
-  `@fontsource-variable/instrument-sans` via `next/font/local`.
+  maths and a 1° land bitmask (`land-mask.ts`, Natural Earth 1:50m).
 - Pages: `/` (home), `/flights` (every project as a boarding-pass card; each home pass links to its card),
   `/contact` (flight plan form; with no form backend yet it opens the visitor's email app with the plan
   written out). Nav is Home, Services (`/#services`), Flights (`/flights`), About (`/#about`), Radio us (`/contact`).
-- Headings: Bricolage Grotesque (bundled via `next/font/local`). Section headers for Flights, Process and Flight
-  experiences use `SectionHead` in `components/ui`.
+- Type direction ("livery"): one family, Archivo (variable, width 62-125%, bundled from
+  `@fontsource-variable/archivo` via `next/font/local`). Headings are Archivo at 125% width, bold, uppercase,
+  tight, with the orange accent word in the wide italic. Interface chrome (buttons, nav links, gate-sign
+  section labels) uses the wide caps at 12-13px; reading text stays normal width. The `.wide` class gives the
+  125% cut. Wide caps are very wide (about 0.75em a letter): measure before sizing a heading into a column.
+  Section headers for Flights, Process and Flight experiences use `SectionHead` in `components/ui`.
 - Design system (use it, don't add one-off values):
   - Colours: Tailwind theme + matching `--c-*` variables in `globals.css` (ink, paper, canvas, cream, line,
     line-strong, muted, faint, orange #F4511E, orange-ink for small orange text, ok). Text on an orange fill is
     ink, never white; white is allowed only for icons on orange.
   - Type: `.h-section` is the one section-heading size; `.lede` for intros; `.label` / `text-label` (11.5px)
-    and `text-micro` (10.5px) for every mono label. Fonts: Bricolage (headings), Instrument Sans (body), Geist
-    Mono (labels), Labrada italic (accent word), Michroma (boarding-pass codes only).
+    and `text-micro` (10.5px) for every mono label. Fonts: Archivo (everything), Geist Mono (labels),
+    Michroma (boarding-pass codes only).
   - Spacing: `.wrap` gutters 20/32/48/72px; `.section` gives one-screen sections with `--nav-clear` top padding.
+    Vertical rhythm on the 4px scale: label → heading 32px, heading → text 24px, text → actions 40px,
+    header → content 48px.
   - Radii: `rounded-card` (24px) for cards and panels, `rounded-2xl` (16px) inner panels, `rounded-xl` controls,
     pills `rounded-full`. Shadows: `shadow-float`, `shadow-lift`.
   - Every section starts with `SectionLabel` (numbered 01-06) or `SectionHead`; buttons use `btnPrimary` /

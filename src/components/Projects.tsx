@@ -31,7 +31,7 @@ export default function Projects() {
         landed and what we built to get them there.
       </SectionHead>
 
-      <div className="wrap mt-8">
+      <div className="wrap mt-12">
         <BoardingPassStack projects={projects} />
       </div>
     </section>

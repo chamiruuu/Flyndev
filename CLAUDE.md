@@ -77,6 +77,10 @@ It replaces the coming-soon code on this branch only. The sections below about t
   - `ui/TechText.tsx` on the hero word "takeoff." only: a canvas over the real text, in the heading's own font.
   - `selected-work/HoloFoil.tsx`: HoloCard's "shards" foil (owner's pick; no idle drift) drawn between a ticket's paper and its text (front ticket only),
     and it drives the ticket's tilt. The text must stay readable, so keep the foil under it.
+  - Hero globe interaction (owner rejected a DitherVeil version, 2026-12-03, and asked for something bolder): hover bends
+    land dots away and glows them orange with a coordinates label; click/tap sends a shockwave over the surface and launches
+    a numbered flight (FD 1xx) from Colombo to that spot; a departure ripple leaves Colombo every ~5 s. All in
+    `ui/route-globe.tsx` + `route-globe-utils/globe.ts` (`GlobeFx`). Drag still spins it.
   - `SiteCursor.tsx` + `ui/TargetCursor.tsx`: mouse only; ink, orange when locked on. It locks onto every link and
     button; add `cursor-target` for anything else and `data-cursor-label` for a label.
   Playwright's screenshot call makes the cursor let go for a moment; check its position with numbers instead.

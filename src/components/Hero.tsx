@@ -1,33 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { RouteGlobe, type GlobeTheme, type Place } from "./ui/route-globe";
-import { Button, Eyebrow, Plane } from "./ui";
-import { HQ, distanceKm, formatCoords, useVisitor } from "@/lib/visitor";
-
-/** Live Colombo time, the flight clock on the boarding strip. */
-function useColomboClock() {
-  const [t, setT] = useState("--:--:--:--");
-  useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Colombo",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-    });
-    let raf = 0;
-    const tick = () => {
-      const d = new Date();
-      const cs = String(Math.floor(d.getMilliseconds() / 10)).padStart(2, "0");
-      setT(`${fmt.format(d)}:${cs}`);
-      raf = requestAnimationFrame(tick);
-    };
-    tick();
-    return () => cancelAnimationFrame(raf);
-  }, []);
-  return t;
-}
+import HeroBoard from "./HeroBoard";
+import { Button, Eyebrow } from "./ui";
+import { HQ, distanceKm, useVisitor } from "@/lib/visitor";
 
 const PAPER: GlobeTheme = {
   ground: "#ffffff",
@@ -53,7 +30,6 @@ const DESTINATIONS = [
 const km = (p: { lat: number; lon: number }) => `${(Math.round(distanceKm(HQ, p) / 100) * 100).toLocaleString("en-US")} km`;
 
 export default function Hero() {
-  const clock = useColomboClock();
   const visitor = useVisitor();
   const atHq = visitor ? distanceKm(HQ, visitor) < 60 : false;
 
@@ -64,14 +40,11 @@ export default function Hero() {
     return [{ name: `${visitor.city} (you)`, lon: visitor.lon, lat: visitor.lat, note: km(visitor), tag: "YOU" }, ...base];
   }, [visitor, atHq]);
 
-  const to = visitor ? visitor.code : "···";
-  const coords = visitor ? formatCoords(visitor.lat, visitor.lon) : "··.·°· ··.·°·";
-
   return (
     <section id="top" className="relative flex flex-col justify-center overflow-hidden pb-12 pt-[104px] lg:min-h-[calc(100svh-50px)] lg:pb-12 lg:pt-[var(--nav-clear)]">
       <div className="wrap grid items-center gap-y-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-x-10">
         <div className="relative z-10">
-          <Eyebrow label="Software development studio · Colombo to worldwide" />
+          <Eyebrow label="Software development studio" from="Colombo" to="Worldwide" />
           {/* A four-line livery stack. The longest line ("FOR TAKEOFF.") is 9.1x the font size wide,
               so these sizes keep every line inside its column from 360px to 1920px (measured). */}
           <h1 className="h-display mt-8 text-[clamp(33px,9.4vw,72px)] lg:text-[clamp(48px,4.75vw,78px)]">
@@ -82,49 +55,22 @@ export default function Hero() {
               for <span className="accent">takeoff.</span>
             </span>
           </h1>
-          <p className="lede mt-8 !max-w-[32rem]">
+          <p className="lede mt-8 !max-w-[32rem] lg:max-xl:mt-6">
             Every business has its own way of operating, its own challenges and its own opportunities. We take the time
             to understand what makes yours work, find where it can improve, and engineer software that makes a real
             difference.
           </p>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap gap-3 lg:max-xl:mt-6 lg:max-xl:gap-y-0">
             <Button href="/contact" label="Start your flight" />
-            <Button href="/#route" label="See the flight path" variant="ghost" />
+            <Button href="/#route" label="See the flight path" variant="ghost" className="lg:max-xl:!px-0" />
           </div>
 
-          {/* Boarding strip: this visit as a flight, from Colombo HQ to wherever the visitor is. */}
-          <div className="mt-12 inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-line bg-paper py-2 pl-3 pr-4 font-mono text-label text-faint">
-            <span className="flex items-center gap-2 text-ink">
-              <span className="relative grid size-[7px] place-items-center" aria-hidden>
-                <span className="absolute inset-0 rounded-full bg-ok-dot motion-safe:animate-ping2" />
-                <span className="size-[7px] rounded-full bg-ok-dot" />
-              </span>
-              FD-001
-            </span>
-            {atHq ? (
-              <span className="text-ink">CMB · LOCAL FLIGHT</span>
-            ) : (
-              <span className="flex items-center gap-2 text-ink" aria-label={`Colombo to ${visitor?.city ?? "you"}`}>
-                CMB <Plane className="size-[11px] rotate-90 text-orange" /> <span className="min-w-[3ch]">{to}</span>
-              </span>
-            )}
-            <span className="hidden sm:inline" title={visitor ? `Approximate location of ${visitor.city}` : undefined}>
-              {coords}
-            </span>
-            <span className="tabular-nums" suppressHydrationWarning>
-              CMB {clock}
-            </span>
-          </div>
+          <HeroBoard />
         </div>
 
         {/* Route globe: drag to spin; it turns slowly on its own. */}
         <div className="relative mx-auto aspect-square w-[min(100%,520px)] lg:mr-[-4%] lg:w-[min(100%,calc(100svh-160px),760px)]">
           <RouteGlobe hub={HUB} places={places} theme={PAPER} className="!absolute inset-0" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-[3%] flex justify-center">
-            <span className="rounded-full bg-paper/85 px-3 py-1 text-[13px] font-medium text-faint backdrop-blur-sm">
-              {places.length} live routes from CMB, drag to spin
-            </span>
-          </div>
         </div>
       </div>
     </section>

@@ -12,6 +12,8 @@ export type ChartRefs = {
   contours: React.Ref<SVGGElement>;
   grid: React.Ref<SVGGElement>;
   drawMask: React.Ref<SVGPathElement>;
+  needle: React.Ref<SVGGElement>;
+  hdg: React.Ref<SVGTextElement>;
 };
 
 const MONO = { fontFamily: "var(--font-geist-mono), ui-monospace, monospace" };
@@ -89,18 +91,25 @@ const ChartSvg = forwardRef<SVGSVGElement, Props>(function ChartSvg({ mode, refs
         LAUNCH CONTROL ZONE · SFC–FL350
       </text>
 
-      {/* compass rose (VOR) */}
+      {/* compass rose (VOR): live. The needle follows the plane's heading and sways a little, the dial pulses like a beacon */}
       <circle cx="100" cy="88" r="64" fill="#eff1f2" fillOpacity="0.6" stroke="#141414" strokeOpacity="0.25" />
       <g stroke="#141414" strokeOpacity="0.35">
         {TICKS.map((t, i) => (
           <line key={i} {...t} />
         ))}
       </g>
-      <path d="M100 48 L106 88 L100 128 L94 88 Z" fill="#141414" fillOpacity="0.25" />
-      <path d="M100 48 L106 88 L94 88 Z" fill="#F4511E" fillOpacity="0.8" />
+      {!full && <circle cx="100" cy="88" r="64" fill="none" stroke="#F4511E" className={s.vorPulse} />}
+      <g ref={refs.needle} transform={full ? "rotate(70 100 88)" : undefined}>
+        <g className={full ? undefined : s.needleSway}>
+          <path d="M100 42 L106 88 L100 134 L94 88 Z" fill="#141414" fillOpacity="0.25" />
+          <path d="M100 42 L106 88 L94 88 Z" fill="#F4511E" />
+        </g>
+      </g>
+      <circle cx="100" cy="88" r="3.5" fill="#fff" stroke="#141414" strokeOpacity="0.5" />
       <g fontSize="10" fill="#141414" fillOpacity="0.5" textAnchor="middle" letterSpacing="1" style={MONO}>
         <text x="100" y="16">N</text>
         <text x="100" y="170">VOR FLY · 112.40</text>
+        <text ref={refs.hdg} x="100" y="186" fill="#B93A12" fillOpacity="1">HDG 070°</text>
       </g>
 
       {/* flight levels */}

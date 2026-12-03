@@ -1,5 +1,5 @@
-/* Navbar. At the top: logo, link rail, Radio button. After scrolling, the link rail folds into the
-   plane menu button and unfolds sideways on hover, focus or click. */
+/* Navbar. The logo scrolls away with the page. The capsule stays: link rail and Radio button at the top;
+   after scrolling, the rail folds into the swept-wing menu button and unfolds sideways on hover, focus or click. */
 
 .header {
   position: fixed;
@@ -8,10 +8,10 @@
   pointer-events: none;
 }
 .bar {
-  pointer-events: auto;
+  pointer-events: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   height: 84px;
   transition: height 0.45s var(--ease);
@@ -36,31 +36,10 @@
   overflow: hidden;
   border-radius: 4px;
 }
-.logoPad {
-  display: flex;
-  align-items: center;
-  height: 52px;
-  /* flush with the page edge at the top; the pill padding arrives with the pill */
-  padding: 0;
-  border-radius: 999px;
-  transition:
-    padding 0.45s var(--ease),
-    background 0.4s var(--ease),
-    box-shadow 0.4s var(--ease),
-    border-color 0.4s var(--ease);
-  border: 1px solid transparent;
-}
-.compact .logoPad {
-  padding: 0 18px;
-  background: rgb(255 255 255 / 0.82);
-  border-color: #e1e4e6;
-  box-shadow: 0 10px 30px -18px rgb(20 20 20 / 0.35);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-}
 
 /* the capsule on the right: menu button, folding link rail, Radio button */
 .capsule {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -148,7 +127,7 @@
   transition-delay: calc(var(--i) * 40ms + 80ms);
 }
 
-/* ---------- plane menu button ---------- */
+/* ---------- swept-wing menu button ---------- */
 .menuBtn {
   position: relative;
   display: none;
@@ -168,47 +147,6 @@
 }
 .compact .menuBtn {
   display: grid;
-}
-.plane {
-  width: 22px;
-  height: 22px;
-  overflow: visible;
-  transition: transform 0.55s var(--ease);
-}
-.plane line,
-.plane path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transform-box: view-box;
-  transform-origin: 12px 12px;
-  transition:
-    transform 0.45s var(--ease),
-    opacity 0.3s var(--ease);
-}
-/* open on desktop: the plane turns to face the links as they unfold */
-.open .plane {
-  transform: rotate(90deg);
-}
-.plane .cross {
-  opacity: 0;
-}
-.planeTrail {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  border: 1px dashed rgb(244 81 30 / 0.55);
-  opacity: 0;
-  transform: scale(0.7);
-  transition:
-    opacity 0.4s var(--ease),
-    transform 0.5s var(--ease);
-}
-.open .planeTrail {
-  opacity: 1;
-  transform: scale(1);
 }
 
 /* ---------- Radio button with a live radar ---------- */
@@ -335,31 +273,9 @@
   .radio {
     padding: 0 5px;
   }
-  .logoPad {
-    height: 46px;
-  }
-  .compact .logoPad {
-    padding: 0 14px;
-  }
   .capsule {
     height: 46px;
     padding: 3px;
-  }
-  /* on phones the open state is the full sheet, and the plane turns into a close X */
-  .sheetOpen .plane {
-    transform: none;
-  }
-  /* the plane folds into a close X: wings and tail fade, fuselage and a second stroke cross */
-  .sheetOpen .plane .wings,
-  .sheetOpen .plane .tail {
-    opacity: 0;
-  }
-  .sheetOpen .plane .body {
-    transform: rotate(45deg) scaleY(1.06);
-  }
-  .sheetOpen .plane .cross {
-    opacity: 1;
-    transform: rotate(-45deg);
   }
 }
 
@@ -400,5 +316,97 @@
   }
   .blip {
     opacity: 1;
+  }
+}
+
+/* ---------- logo: part of the page, not of the fixed bar ---------- */
+.logoBar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 51;
+  pointer-events: none;
+}
+.logoRow {
+  display: flex;
+  align-items: center;
+  height: 84px;
+}
+@media (min-width: 1024px) {
+  .logoRow {
+    height: 104px;
+  }
+}
+.logo {
+  pointer-events: auto;
+}
+/* the phone menu covers the screen, so the logo comes along while it is open */
+.sheetOpen .logoBar {
+  position: fixed;
+}
+
+/* ---------- wing icon: every line starts at the centre, so each one only moves and turns ---------- */
+.wingIcon {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  transition: transform 0.5s var(--ease);
+}
+.wingIcon line {
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform 0.45s var(--ease);
+}
+.wl {
+  transform: translateY(-4.5px) rotate(-22deg);
+}
+.wr {
+  transform: translateY(-4.5px) rotate(22deg);
+}
+.tl {
+  transform: translateY(3.5px) rotate(-22deg);
+}
+.tr {
+  transform: translateY(3.5px) rotate(22deg);
+}
+@media (hover: hover) {
+  .menuBtn:hover .wl,
+  .menuBtn:hover .wr {
+    transform: translateY(-3.5px) rotate(0deg);
+  }
+  .menuBtn:hover .tl,
+  .menuBtn:hover .tr {
+    transform: translateY(3.5px) rotate(0deg);
+  }
+}
+/* open on desktop: the wing turns to point at the links */
+.open .wingIcon {
+  transform: rotate(90deg);
+}
+.open .menuBtn .wl,
+.open .menuBtn .tl {
+  transform: translateY(-4px) rotate(-32deg);
+}
+.open .menuBtn .wr,
+.open .menuBtn .tr {
+  transform: translateY(-4px) rotate(32deg);
+}
+@media (max-width: 767px) {
+  .sheetOpen .wingIcon {
+    transform: none;
+  }
+  .sheetOpen .menuBtn .wl {
+    transform: rotate(45deg);
+  }
+  .sheetOpen .menuBtn .wr {
+    transform: rotate(-45deg);
+  }
+  .sheetOpen .menuBtn .tl {
+    transform: rotate(-45deg) scaleX(1.72);
+  }
+  .sheetOpen .menuBtn .tr {
+    transform: rotate(45deg) scaleX(1.72);
   }
 }

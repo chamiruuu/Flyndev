@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { hangar, type HangarCard } from "@/lib/site";
 import { SectionLabel } from "../ui";
@@ -11,8 +11,7 @@ const N = hangar.features.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 const SPRING = { type: "spring", stiffness: 260, damping: 26 } as const;
 const EASE = [0.2, 0.8, 0.2, 1] as const;
-const PLANE_D =
-  "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z";
+const PLANE_D = "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z";
 
 /* Per card: slot class, base rotation, badge side, parallax rate, and how long its one-shot animation runs. */
 const CARD: Record<HangarCard, { slot: string; rot: number; side: "L" | "R"; rate: number; ms: number }> = {
@@ -110,7 +109,12 @@ function ApprovalCard() {
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={`${s.mini} ${s.miniDark} cursor-target`} data-cursor-label="Approve" onClick={(e) => (e.stopPropagation(), approve())}>
+          <button
+            type="button"
+            className={`${s.mini} ${s.miniDark} cursor-target`}
+            data-cursor-label="Approve"
+            onClick={(e) => (e.stopPropagation(), approve())}
+          >
             Approve
           </button>
           <button
@@ -182,7 +186,9 @@ function UpdateCard({ stage }: { stage: Stage }) {
       <span className="grid size-[28px] shrink-0 place-items-center rounded-full bg-[#141414] text-label font-medium text-white">F</span>
       <span className="min-w-0 flex-1 truncate text-[12.5px]">
         {text}
-        {stage === "play" && typed < hangar.update.length && <span className="ml-px inline-block h-[12px] w-px translate-y-[2px] bg-[#141414]" />}
+        {stage === "play" && typed < hangar.update.length && (
+          <span className="ml-px inline-block h-[12px] w-px translate-y-[2px] bg-[#141414]" />
+        )}
       </span>
       {stage === "final" && <span className="shrink-0 font-mono text-micro text-[#15803D]">READ ✓</span>}
     </>
@@ -242,28 +248,55 @@ export default function Hangar() {
   }, []);
 
   /** Make feature i active; its card plays its one-shot animation the first time. */
-  const play = useCallback(
-    (i: number) => {
-      setStages((st) => {
-        if (st[i] !== "pre") return st;
-        const next = st.slice();
-        next[i] = "play";
-        const ms = CARD[hangar.features[i].card].ms;
-        setTimeout(() => setStages((cur) => cur.map((x, k) => (k === i ? "final" : x))), ms);
-        return next;
-      });
-    },
-    [],
-  );
+  const play = useCallback((i: number) => {
+    setStages((st) => {
+      if (st[i] !== "pre") return st;
+      const next = st.slice();
+      next[i] = "play";
+      const ms = CARD[hangar.features[i].card].ms;
+      setTimeout(() => setStages((cur) => cur.map((x, k) => (k === i ? "final" : x))), ms);
+      return next;
+    });
+  }, []);
 
   const interact = useCallback(() => {
     if (!touched) setTouched(true);
     setTour(null);
   }, [touched]);
 
+  // The doors: open in the server HTML, so nothing is hidden without JavaScript or with reduced motion.
+  // Otherwise they close while the hangar is still off-screen, and roll open the first time it is seen.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [doors, setDoors] = useState<"static" | "closed" | "open">("static");
+  const [toured, setToured] = useState(false); // the tour waits until the cards are out
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    let first = true;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (first) {
+          first = false;
+          setDoors("closed");
+        }
+        if (e.intersectionRatio < 0.45) return;
+        io.disconnect();
+        t = setTimeout(() => setDoors("open"), 250);
+        setTimeout(() => setToured(true), 2300);
+      },
+      { threshold: [0, 0.45] },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(t);
+    };
+  }, []);
+
   // Auto-tour: ≥60% in view, no interaction yet, tab visible. Off with reduced motion.
   useEffect(() => {
-    if (touched || env.reduce || !env.armed) return;
+    if (touched || env.reduce || !env.armed || !toured) return;
     const el = sectionRef.current;
     if (!el) return;
     let id: ReturnType<typeof setInterval> | undefined;
@@ -299,7 +332,7 @@ export default function Hangar() {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [touched, env.reduce, env.armed, play]);
+  }, [touched, env.reduce, env.armed, toured, play]);
 
   /* Parallax: cards drift apart in depth as the section passes (±24px), the arch least. Desktop only. */
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
@@ -410,10 +443,16 @@ export default function Hangar() {
           <p className="sr-only">
             A preview of Hangar showing project progress, an approval, a file upload, a weekly update and a paid invoice.
           </p>
-          <div className={s.stage}>
+          <div ref={stageRef} className={`${s.stage} ${doors === "closed" ? s.doorsClosed : doors === "open" ? s.doorsOpen : ""}`}>
             <motion.div className={s.arch} aria-hidden="true" style={{ y: useTransform(depth, (v) => (still ? 0 : v * 0.25)) }}>
               <span className={s.archLabel}>HANGAR 01 · CMB</span>
+              {/* two leaves a side: the inner leaf rolls further, so they stack as they open */}
+              <span className={`${s.door} ${s.dL2}`} />
+              <span className={`${s.door} ${s.dL1}`} />
+              <span className={`${s.door} ${s.dR2}`} />
+              <span className={`${s.door} ${s.dR1}`} />
             </motion.div>
+            <IncludedStamp className={s.stampDesk} />
             <motion.div ref={layerRef} className={s.layer}>
               {hangar.features.map((f, i) => {
                 const c = CARD[f.card];
@@ -436,36 +475,38 @@ export default function Hangar() {
                     onEnter={() => hoverCard(i)}
                     onLeave={leaveCard}
                   >
-                    <motion.div
-                      className="h-full"
-                      initial={false}
-                      animate={
-                        still
-                          ? { rotate: env.phone ? 0 : c.rot, y: 0, scale: 1, opacity: 1, filter: "blur(0px)" }
-                          : on
-                            ? { rotate: 0, y: -6, scale: 1.03, opacity: 1 }
-                            : { rotate: c.rot, y: 0, scale: 1, opacity: someone ? 0.6 : 1 }
-                      }
-                      transition={env.reduce ? { duration: 0 } : SPRING}
-                    >
-                      <div
-                        className={`${s.card} ${f.card === "invoice" ? s.dark : ""} ${f.card === "update" ? s.pill : ""} ${f.card === "progress" ? "gap-[18px] px-6 py-[22px]" : ""} ${on ? s.cardOn : ""} cursor-target`}
-                        aria-hidden={isApproval ? undefined : true}
-                        onClick={() => pick(i, "card")}
+                    <div className={s.pop} style={{ "--i": i } as React.CSSProperties}>
+                      <motion.div
+                        className="h-full"
+                        initial={false}
+                        animate={
+                          still
+                            ? { rotate: env.phone ? 0 : c.rot, y: 0, scale: 1, opacity: 1, filter: "blur(0px)" }
+                            : on
+                              ? { rotate: 0, y: -6, scale: 1.03, opacity: 1 }
+                              : { rotate: c.rot, y: 0, scale: 1, opacity: someone ? 0.6 : 1 }
+                        }
+                        transition={env.reduce ? { duration: 0 } : SPRING}
                       >
-                        <span
-                          className={`${s.badge} ${c.side === "L" ? s.badgeL : s.badgeR} ${on ? s.badgeOn : someone ? s.badgeOff : ""}`}
-                          aria-hidden="true"
+                        <div
+                          className={`${s.card} ${f.card === "invoice" ? s.dark : ""} ${f.card === "update" ? s.pill : ""} ${f.card === "progress" ? "gap-[18px] px-6 py-[22px]" : ""} ${on ? s.cardOn : ""} cursor-target`}
+                          aria-hidden={isApproval ? undefined : true}
+                          onClick={() => pick(i, "card")}
                         >
-                          {pad(i + 1)}
-                        </span>
-                        {f.card === "progress" && <ProgressCard stage={st} />}
-                        {f.card === "approval" && <ApprovalCard />}
-                        {f.card === "file" && <FileCard stage={st} />}
-                        {f.card === "update" && <UpdateCard stage={st} />}
-                        {f.card === "invoice" && <InvoiceCard stage={st} />}
-                      </div>
-                    </motion.div>
+                          <span
+                            className={`${s.badge} ${c.side === "L" ? s.badgeL : s.badgeR} ${on ? s.badgeOn : someone ? s.badgeOff : ""}`}
+                            aria-hidden="true"
+                          >
+                            {pad(i + 1)}
+                          </span>
+                          {f.card === "progress" && <ProgressCard stage={st} />}
+                          {f.card === "approval" && <ApprovalCard />}
+                          {f.card === "file" && <FileCard stage={st} />}
+                          {f.card === "update" && <UpdateCard stage={st} />}
+                          {f.card === "invoice" && <InvoiceCard stage={st} />}
+                        </div>
+                      </motion.div>
+                    </div>
                   </ParallaxSlot>
                 );
               })}
@@ -473,7 +514,13 @@ export default function Hangar() {
           </div>
           <div className={s.dots}>
             {hangar.features.map((f, i) => (
-              <button key={f.card} type="button" aria-label={`Show ${f.title}`} className={active === i ? s.dotOn : undefined} onClick={() => pick(i, "row")}>
+              <button
+                key={f.card}
+                type="button"
+                aria-label={`Show ${f.title}`}
+                className={active === i ? s.dotOn : undefined}
+                onClick={() => pick(i, "row")}
+              >
                 <span />
               </button>
             ))}
@@ -556,12 +603,35 @@ export default function Hangar() {
           <p className="sr-only" aria-live="polite">
             {active !== null ? `Showing: ${hangar.features[active].title}` : ""}
           </p>
-          <span className={s.included}>
-            Included with every Flyndev project
-          </span>
+          <p className="sr-only">Included with every Flyndev project.</p>
+          <IncludedStamp className={s.stampPhone} />
         </div>
       </div>
     </section>
+  );
+}
+
+/** "Included with every Flyndev project" as a round passport stamp; the ring of words turns slowly. */
+function IncludedStamp({ className }: { className: string }) {
+  const id = useId();
+  return (
+    <div className={`${s.seal} ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <path id={id} d="M60 60 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0" />
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="#fff" stroke="#F4511E" strokeWidth="1.5" />
+        <circle cx="60" cy="60" r="33" fill="none" stroke="#F4511E" strokeWidth="1" strokeDasharray="2 3" />
+        <g className={s.sealRing}>
+          <text className={s.sealText}>
+            <textPath href={`#${id}`} textLength="266" lengthAdjust="spacing">
+              Included with every Flyndev project ·
+            </textPath>
+          </text>
+        </g>
+        <path d={PLANE_D} fill="#F4511E" transform="translate(60 60) rotate(45) scale(1.5) translate(-12 -12)" />
+      </svg>
+    </div>
   );
 }
 

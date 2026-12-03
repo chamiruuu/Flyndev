@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import RadioTuner from "./RadioTuner";
 import { Plane, SectionHead } from "./ui";
+import FlapText from "./ui/flap";
 
 /*
  * Flight experiences as an arrivals hall: the arrivals board lists each passenger (client) who has
@@ -9,32 +11,12 @@ import { Plane, SectionHead } from "./ui";
  * Placeholder passengers until real voice notes are recorded.
  */
 const notes = [
-  { flight: "FD 101", time: "09:40", from: "LON", gate: "B1", name: "[Client name]", role: "[Role · Company]", text: "Their voice note plays here with a light radio filter. Each word lights up as it is spoken, so visitors can read along in the client's own words.", dur: 42 },
-  { flight: "FD 204", time: "11:15", from: "DXB", gate: "B2", name: "[Client name]", role: "[Role · Company]", text: "A second passenger note goes here. Swap in the real recording and transcript once the client sends it.", dur: 31 },
-  { flight: "FD 317", time: "14:05", from: "SIN", gate: "B3", name: "[Client name]", role: "[Role · Company]", text: "A third passenger note goes here, the same way: their words, their voice, read along live.", dur: 27 },
+  { flight: "FD 101", time: "09:40", from: "LON", gate: "B1", freq: 121.9, name: "[Client name]", role: "[Role · Company]", text: "Their voice note plays here with a light radio filter. Each word lights up as it is spoken, so visitors can read along in the client's own words.", dur: 42 },
+  { flight: "FD 204", time: "11:15", from: "DXB", gate: "B2", freq: 126.4, name: "[Client name]", role: "[Role · Company]", text: "A second passenger note goes here. Swap in the real recording and transcript once the client sends it.", dur: 31 },
+  { flight: "FD 317", time: "14:05", from: "SIN", gate: "B3", freq: 131.7, name: "[Client name]", role: "[Role · Company]", text: "A third passenger note goes here, the same way: their words, their voice, read along live.", dur: 27 },
 ];
 
 const BARS = Array.from({ length: 54 }, (_, i) => Math.round((0.22 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6)) * 0.78) * 1000) / 1000);
-const TAGS = ["CMB → LON", "CMB → DXB", "CMB → SIN", "CMB → SYD", "CMB → NYC", "CMB → TYO", "CMB → NBO", "CMB → BER"];
-
-/** One character on a split-flap tile. */
-function Flap({ text, dark = false }: { text: string; dark?: boolean }) {
-  return (
-    <span className="inline-flex gap-[2px]" aria-hidden>
-      {text.split("").map((c, i) => (
-        <span
-          key={i}
-          className={`relative grid h-[22px] w-[15px] place-items-center rounded-[3px] font-mono text-[11.5px] leading-none sm:h-[24px] sm:w-[16px] ${
-            dark ? "bg-white/10 text-paper" : "bg-cream text-ink"
-          }`}
-        >
-          {c === " " ? " " : c}
-          <span className={`absolute inset-x-0 top-1/2 h-px ${dark ? "bg-black/40" : "bg-white"}`} />
-        </span>
-      ))}
-    </span>
-  );
-}
 
 export default function Testimonials() {
   const [ch, setCh] = useState(0);
@@ -78,16 +60,10 @@ export default function Testimonials() {
         className="wrap"
         index="06"
         label="Flight experiences"
-        meta={`Arrivals hall · ${String(notes.length).padStart(2, "0")} passengers landed`}
+        meta="Arrivals hall"
         title={
           <>
             Good journeys are <span className="accent">remembered.</span>
-          </>
-        }
-        hint={
-          <>
-            <Plane className="size-[13px] rotate-[135deg] text-orange" />
-            Pick a passenger, then press play
           </>
         }
       >
@@ -99,9 +75,9 @@ export default function Testimonials() {
         <div className="overflow-hidden rounded-card border border-line bg-canvas">
           {/* overhead wayfinding signs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-3 sm:px-6">
-            <span className="flex items-center gap-2 rounded-md bg-ink px-3 py-1.5 font-mono text-label text-paper">
-              <Plane className="size-[13px] rotate-[135deg] text-orange" />
-              ARRIVALS
+            <span className="flex items-center gap-2 rounded-md bg-orange px-3 py-1.5 text-[13px] font-semibold text-ink">
+              <Plane className="size-[13px] rotate-[135deg]" />
+              Arrivals
             </span>
             <span className="rounded-md border border-line px-3 py-1.5 text-[13px] font-medium text-ink">
               Gates B1–B3, passenger notes
@@ -132,20 +108,20 @@ export default function Testimonials() {
                         aria-selected={on}
                         onClick={() => switchTo(i)}
                         className={`grid w-full grid-cols-[4.6rem_minmax(0,1fr)_auto] sm:grid-cols-[3.2rem_4.4rem_minmax(0,1fr)_auto] items-center gap-2 sm:gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-300 ${
-                          on ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-cream"
+                          on ? "bg-orange-soft ring-1 ring-inset ring-orange" : "bg-paper hover:bg-cream"
                         }`}
                       >
                         <span className="hidden font-mono text-[11.5px] tabular-nums sm:block">{n.time}</span>
-                        <Flap text={n.flight.replace(" ", "")} dark={on} />
+                        <FlapText text={n.flight.replace(" ", "")} />
                         <span className="min-w-0">
                           <span className="block truncate text-[15px] font-medium">{n.name}</span>
-                          <span className={`block truncate font-mono text-micro ${on ? "text-paper/60" : "text-muted"}`}>
+                          <span className="block truncate font-mono text-micro text-muted">
                             FROM {n.from}<span className="max-[389px]:hidden lg:max-xl:hidden"> · GATE {n.gate}</span>
                           </span>
                         </span>
                         <span
                           className={`rounded-md px-2 py-[3px] font-mono text-micro ${
-                            on && playing ? "bg-orange text-paper" : on ? "bg-white/15 text-paper" : "bg-ok-soft text-ok"
+                            on && playing ? "bg-orange text-ink" : "bg-ok-soft text-ok"
                           }`}
                         >
                           {on && playing ? "ON PA" : "LANDED"}
@@ -161,7 +137,7 @@ export default function Testimonials() {
             </div>
 
             {/* gate display: the PA announcement */}
-            <div className="flex flex-col p-5 sm:p-8">
+            <div className="flex flex-col p-5 sm:p-8 lg:py-5">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <span className="grid size-[46px] place-items-center rounded-full border border-line bg-paper text-[13px] font-medium text-muted">CN</span>
@@ -175,14 +151,14 @@ export default function Testimonials() {
                 </span>
               </div>
 
-              <blockquote className="mt-6 flex-1 text-[21px] leading-[1.35] tracking-[-0.015em] text-ink sm:text-[27px]" aria-live="off">
-                &ldquo;
+              <blockquote className="mt-5 flex-1 font-mono text-[17px] leading-[1.55] tracking-[-0.02em] text-ink sm:text-[21px]" aria-live="off">
+                <span className="text-orange-ink" aria-hidden>&gt; </span>
                 {words.map((w, i) => (
                   <span key={i} className={`transition-colors duration-300 ${t === 0 || i < lit ? "text-ink" : "text-ink/25"}`}>
                     {w}{" "}
                   </span>
                 ))}
-                &rdquo;
+                <span className="inline-block h-[1.05em] w-[0.55em] translate-y-[0.18em] bg-orange motion-safe:animate-[caret_1.1s_steps(1)_infinite]" aria-hidden />
               </blockquote>
 
               <div className="mt-6 rounded-2xl border border-line bg-paper p-3 sm:p-4">
@@ -194,7 +170,7 @@ export default function Testimonials() {
                       setPlaying((p) => !p);
                     }}
                     aria-label={playing ? "Pause announcement" : "Play announcement"}
-                    className="grid size-[52px] shrink-0 place-items-center rounded-full bg-ink text-paper transition-transform hover:scale-[1.04] sm:size-[58px]"
+                    className="grid size-[52px] shrink-0 place-items-center rounded-full bg-orange text-ink transition-transform hover:scale-[1.04] sm:size-[58px]"
                   >
                     {playing ? (
                       <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
@@ -231,27 +207,8 @@ export default function Testimonials() {
             </div>
           </div>
 
-          {/* baggage belt: luggage tags for every route, rolling past */}
-          <div className="relative overflow-hidden border-t border-line bg-paper py-3" aria-hidden>
-            <div className="flex w-max motion-safe:animate-marquee" style={{ animationDuration: "48s" }}>
-              {[0, 1].map((k) => (
-                <div key={k} className="flex shrink-0 gap-3 pr-3">
-                  {[...TAGS, ...TAGS].map((tag, i) => (
-                    <span
-                      key={i}
-                      className="relative flex items-center gap-2 rounded-[6px] border border-line bg-canvas py-1.5 pl-5 pr-3 font-mono text-micro text-ink"
-                    >
-                      <span className="absolute left-2 top-1/2 size-[5px] -translate-y-1/2 rounded-full border border-[#bdc3c7]" />
-                      {tag}
-                      <span className="text-orange-ink">FD</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-paper to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-paper to-transparent" />
-          </div>
+          {/* the tower radio, tuned to the passenger who is speaking */}
+          <RadioTuner freq={note.freq} playing={playing} />
         </div>
       </div>
     </section>

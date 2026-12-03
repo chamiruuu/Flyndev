@@ -38,8 +38,8 @@ It replaces the coming-soon code on this branch only. The sections below about t
   prerendered, and `src/app/api/geo/route.ts` is a small Vercel function that returns the visitor's city from
   Vercel's `x-vercel-ip-*` headers (no third party, nothing stored). `src/lib/visitor.ts` falls back to the
   browser time zone (`src/lib/tz-table.ts`, from IANA zone.tab) when the headers are absent, e.g. locally.
-- Three.js is used only for the 3D control tower in Services (`services/Tower3D.tsx`), loaded when the radar
-  nears the screen, rendering only while visible; a flat SVG tower shows before it loads and without WebGL.
+- Three.js is used in two places, both lazy-loaded near the screen with a flat SVG fallback: the control tower in
+  Services (`services/Tower3D.tsx`) and the interactive footer logo (`footer/Logo3D.tsx`, draws only while moving).
 - Hero globe: `components/ui/route-globe.tsx` (owner-supplied component) with our `route-globe-utils/globe.ts`
   maths and a 1° land bitmask (`land-mask.ts`, Natural Earth 1:50m).
 - Pages: `/` (home), `/flights` (every project as a boarding-pass card; each home pass links to its card),
@@ -65,6 +65,13 @@ It replaces the coming-soon code on this branch only. The sections below about t
     pills `rounded-full`. Shadows: `shadow-float`, `shadow-lift`.
   - Every section starts with `SectionLabel` (numbered 01-06) or `SectionHead`; buttons use `btnPrimary` /
     `btnGhost` from `components/ui`.
+- Section labels are a chart reporting point (number, dashed leg, open orange triangle, name): no black boxes, and no
+  counts or "how to" hints beside them (owner removed those). Split-flap tiles are `ui/flap.tsx` (light only).
+- Owner's choices from the Vercel comments: logo scrolls away and only the menu capsule stays (`Nav.tsx`); hero gate
+  display is `HeroBoard.tsx` (shows WWW when the visitor is in Colombo); Services always shows one service and the
+  timer resumes from the last hovered one; Hangar doors open before its cards pop in; Flight experiences has no black
+  and uses `RadioTuner.tsx`; the footer has no "Next departure" band and the email is a plain link.
+- Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route
   steps, checklist, Hangar and footer lives in `src/lib/site.ts`. Service copy in `src/data/services.ts`;

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
 import { footer, site } from "@/lib/site";
-import Wordmark from "./Wordmark";
+import Logo3D from "./Logo3D";
 import s from "./Footer.module.css";
 
 const PLANE_D =
@@ -53,74 +53,28 @@ function towerNow(now: Date): Tower {
   return { you: hm(undefined), tower: hm(tz), open: isOpen, back };
 }
 
-/* ---------- split-flap tile ---------- */
-
-function Flap({ ch, delay, live }: { ch: string; delay: number; live: boolean }) {
-  const [state, setState] = useState({ cur: ch, prev: ch, n: 0, flipping: false });
-  useEffect(() => {
-    if (ch === state.cur) return;
-    if (!live) {
-      const t = setTimeout(() => setState((st) => ({ ...st, cur: ch, prev: ch })), 0);
-      return () => clearTimeout(t);
-    }
-    const t1 = setTimeout(() => setState((st) => ({ cur: ch, prev: st.cur, n: st.n + 1, flipping: true })), delay);
-    const t2 = setTimeout(() => setState((st) => ({ ...st, prev: st.cur, flipping: false })), delay + 190);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [ch, delay, live, state.cur]);
-  const { cur, prev, n, flipping } = state;
-  return (
-    <span className={s.tile}>
-      {/* static halves: new top, old bottom until the flap lands */}
-      <span className={`${s.half} ${s.top}`}>{cur}</span>
-      <span className={`${s.half} ${s.bot}`}>
-        <span>{flipping ? prev : cur}</span>
-      </span>
-      {flipping && (
-        <>
-          <span key={`t${n}`} className={`${s.half} ${s.top} ${s.flipTop}`}>
-            {prev}
-          </span>
-          <span key={`b${n}`} className={`${s.half} ${s.bot} ${s.flipBot}`} style={{ animationDelay: "90ms" }}>
-            <span>{cur}</span>
-          </span>
-        </>
-      )}
-    </span>
-  );
-}
-
 /* ---------- footer ---------- */
 
 export default function Footer({ base = "" }: { base?: string }) {
   const rootRef = useRef<HTMLElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
-  const [dest, setDest] = useState(0);
   const [tower, setTower] = useState<Tower | null>(null);
-  const [live, setLive] = useState(false); // animations allowed (JS on, motion ok)
-  const [copied, setCopied] = useState(false);
 
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const pr = useMotionValue(88);
   const wordY = useMotionValue(0);
-  const wordO = useMotionValue(0.09);
+  const wordO = useMotionValue(1);
 
-  // One shared timer for the split-flap and the tower clock, paused off-screen and in hidden tabs.
+  // Timer for the tower clock, paused off-screen and in hidden tabs.
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const el = rootRef.current;
     if (!el) return;
     let visible = false;
-    let ticks = 0;
     let id: ReturnType<typeof setInterval> | undefined;
     const tick = () => {
-      ticks++;
       const t = towerNow(new Date());
       setTower((prev) => (prev && prev.you === t.you && prev.tower === t.tower && prev.open === t.open && prev.back === t.back ? prev : t));
-      if (!reduce && ticks % 3 === 0) setDest((d) => (d + 1) % footer.destinations.length);
     };
     const run = () => {
       clearInterval(id);
@@ -136,7 +90,6 @@ export default function Footer({ base = "" }: { base?: string }) {
     const onVis = () => run();
     document.addEventListener("visibilitychange", onVis);
     const t0 = setTimeout(() => {
-      setLive(!reduce);
       setTower(towerNow(new Date()));
     }, 0);
     return () => {
@@ -191,7 +144,7 @@ export default function Footer({ base = "" }: { base?: string }) {
     else {
       setPos(along(0));
       wordY.set(word.clientHeight * 0.3); // rises out of the floor from 30% down
-      wordO.set(0.04);
+      wordO.set(0);
     }
     const onResize = () => landed && setPos(finalPos());
     window.addEventListener("resize", onResize);
@@ -204,7 +157,7 @@ export default function Footer({ base = "" }: { base?: string }) {
         try {
           sessionStorage.setItem("fd-footer-landed", "1");
         } catch {}
-        ctl.push(animate(wordY, 0, { duration: 1.2, ease: EASE }), animate(wordO, 0.09, { duration: 1.2, ease: EASE }));
+        ctl.push(animate(wordY, 0, { duration: 1.2, ease: EASE }), animate(wordO, 1, { duration: 1.2, ease: EASE }));
         ctl.push(
           animate(0, 1, {
             duration: 1.6,
@@ -240,20 +193,6 @@ export default function Footer({ base = "" }: { base?: string }) {
     };
   }, [px, py, pr, wordY, wordO]);
 
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(site.email);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = site.email;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
-  };
 
   const backToGate = () => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -277,7 +216,6 @@ export default function Footer({ base = "" }: { base?: string }) {
     });
   };
 
-  const code = footer.destinations[live ? dest : 0];
   const year = new Date().getFullYear();
 
   return (
@@ -295,36 +233,6 @@ export default function Footer({ base = "" }: { base?: string }) {
       </motion.svg>
 
       <div className={`wrap ${s.inner}`}>
-        {/* next departure */}
-        <div className={s.band}>
-          <p className="sr-only">Next departure: your project. File a flight plan.</p>
-          <span className={`${s.bandMuted} ${s.bandOpt}`} aria-hidden="true">
-            Next departure
-          </span>
-          <span className={s.route} aria-hidden="true">
-            CMB <span className={s.bandMuted}>→</span>
-            <span className={s.flaps}>
-              {code.split("").map((c, i) => (
-                <Flap key={i} ch={c} delay={i * 40} live={live} />
-              ))}
-            </span>
-          </span>
-          <span className={s.bandOpt} aria-hidden="true">
-            Your project
-          </span>
-          <span className={s.boarding} aria-hidden="true">
-            <i className={s.blink} />
-            <span className={s.blink}>Boarding</span>
-          </span>
-          <a href="/contact" className={`${s.cta} cursor-target`} data-cursor-label="Flight plan">
-            File a flight plan
-            <span aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-          </a>
-        </div>
 
         <div className={s.cols}>
           <div className={s.lead}>
@@ -333,23 +241,16 @@ export default function Footer({ base = "" }: { base?: string }) {
             </p>
             <p className={s.leadText}>{footer.lead}</p>
             <div className={s.clock}>
-              {tower ? (
-                <>
-                  <span>
-                    Your time<b>{tower.you}</b>
-                  </span>
-                  <span>
-                    Tower (Colombo)<b>{tower.tower}</b>
-                  </span>
-                  <span className={s.tower}>
-                    Tower is <i className={tower.open ? s.open : undefined} aria-hidden="true" />
-                    <b style={{ marginLeft: 0 }}>{tower.open ? "Open" : "Closed"}</b>·{" "}
-                    {tower.open ? `replies within ${footer.replyTime}` : `back ${tower.back}`}
-                  </span>
-                </>
-              ) : (
-                <span className={s.tower}>Replies within {footer.replyTime}</span>
+              {tower && (
+                <div className={s.dials}>
+                  <Dial time={tower.you} label="Your time" />
+                  <Dial time={tower.tower} label="Colombo tower" accent />
+                </div>
               )}
+              <p className={s.tower}>
+                <i className={tower?.open ? s.open : undefined} aria-hidden="true" />
+                {tower ? (tower.open ? `Tower open, replies within ${footer.replyTime}` : `Tower closed, back ${tower.back}`) : `Replies within ${footer.replyTime}`}
+              </p>
             </div>
           </div>
 
@@ -377,18 +278,7 @@ export default function Footer({ base = "" }: { base?: string }) {
 
           <div className={`${s.col} ${s.freq}`}>
             <span className={s.label}>Frequency</span>
-            <span className="flex flex-wrap items-center">
-              <FLink href={`mailto:${site.email}`}>{site.email}</FLink>
-              <button type="button" className={`${s.copy} cursor-target`} onClick={copyEmail} aria-label="Copy email address">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <rect x="8" y="8" width="12" height="12" rx="2" />
-                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-                </svg>
-              </button>
-              <span className={s.copied} aria-live="polite">
-                {copied ? "Copied" : ""}
-              </span>
-            </span>
+            <FLink href={`mailto:${site.email}`}>{site.email}</FLink>
             <FLink href={`https://instagram.com/${site.instagram}`} external>
               Instagram ↗
             </FLink>
@@ -423,7 +313,7 @@ export default function Footer({ base = "" }: { base?: string }) {
 
       <div ref={wordRef} className={`wrap ${s.word}`} aria-hidden="true">
         <motion.div className="absolute inset-0" style={{ y: wordY, opacity: wordO }}>
-          <Wordmark style={{ opacity: 1 }} />
+          <Logo3D />
         </motion.div>
       </div>
     </footer>
@@ -442,5 +332,27 @@ function FLink({ href, children, external }: { href: string; children: React.Rea
       </svg>
       {children}
     </a>
+  );
+}
+
+/** A wall clock like the row behind an airline desk: one dial per city, the time in figures beneath. */
+function Dial({ time, label, accent }: { time: string; label: string; accent?: boolean }) {
+  const [h, m] = time.split(":").map(Number);
+  return (
+    <div className={s.dial}>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="31" fill="#fff" stroke="var(--line-strong, #cbd0d3)" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <line key={i} x1="32" y1="4.5" x2="32" y2={i % 3 === 0 ? 10 : 7} stroke="#141414" strokeOpacity={i % 3 === 0 ? 0.8 : 0.3} transform={`rotate(${i * 30} 32 32)`} />
+        ))}
+        <line x1="32" y1="35" x2="32" y2="18" stroke="#141414" strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${(h % 12) * 30 + m / 2} 32 32)`} />
+        <line x1="32" y1="36" x2="32" y2="10.500" stroke={accent ? "#F4511E" : "#141414"} strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${m * 6} 32 32)`} />
+        <circle cx="32" cy="32" r="2.4" fill={accent ? "#F4511E" : "#141414"} />
+      </svg>
+      <span>
+        {label}
+        <b>{time}</b>
+      </span>
+    </div>
   );
 }

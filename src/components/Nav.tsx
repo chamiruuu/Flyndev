@@ -15,7 +15,7 @@ const links = [
 
 /**
  * At the top of the page the links sit in a rail. Once the page scrolls, the rail folds into the
- * plane button; on desktop it unfolds sideways on hover, focus or click. On phones the plane button
+ * menu button; on desktop it unfolds sideways on hover, focus or click. On phones the menu button
  * opens the full-screen Departures sheet.
  */
 export default function Nav() {
@@ -65,12 +65,13 @@ export default function Nav() {
     closeTimer.current = setTimeout(() => setOpen(false), 280);
   };
 
-  const cls = [s.header, compact ? s.compact : "", compact && open ? s.open : "", sheet ? s.sheetOpen : ""].join(" ");
+  const cls = [compact ? s.compact : "", compact && open ? s.open : "", sheet ? s.sheetOpen : ""].join(" ");
 
   return (
     <header className={cls}>
-      <div className={`wrap ${s.bar}`}>
-        <div className={s.logoPad}>
+      {/* The logo sits at the top of the page and scrolls away with it; only the menu capsule stays. */}
+      <div className={s.logoBar}>
+        <div className={`wrap ${s.logoRow}`}>
           <Link href="/" aria-label="Flyndev home" className={s.logo} onClick={() => setSheet(false)}>
             {/* The logo file is a 1080 square with the wordmark in the middle band; crop to the wordmark. */}
             <Image
@@ -83,7 +84,10 @@ export default function Nav() {
             />
           </Link>
         </div>
+      </div>
 
+      <div className={s.header}>
+      <div className={`wrap ${s.bar}`}>
         <div
           ref={capsuleRef}
           className={s.capsule}
@@ -105,13 +109,13 @@ export default function Nav() {
               else setSheet((v) => !v);
             }}
           >
-            <span className={s.planeTrail} aria-hidden />
-            {/* A plane seen from above, drawn with menu-style strokes: wings, fuselage, tail. */}
-            <svg viewBox="0 0 24 24" className={s.plane} aria-hidden>
-              <path className={s.wings} d="M2.5 13.5 12 9l9.5 4.5" />
-              <path className={s.tail} d="M8.2 20 12 18l3.8 2" />
-              <line className={s.body} x1="12" y1="3" x2="12" y2="20" />
-              <line className={s.cross} x1="12" y1="3" x2="12" y2="21" />
+            {/* Two menu lines swept back like a wing and a tailplane. Hover levels them out; on phones
+                they cross into a close X. */}
+            <svg viewBox="0 0 24 24" className={s.wingIcon} aria-hidden>
+              <line className={s.wl} x1="12" y1="12" x2="2.5" y2="12" />
+              <line className={s.wr} x1="12" y1="12" x2="21.5" y2="12" />
+              <line className={s.tl} x1="12" y1="12" x2="6.5" y2="12" />
+              <line className={s.tr} x1="12" y1="12" x2="17.5" y2="12" />
             </svg>
           </button>
 
@@ -163,6 +167,7 @@ export default function Nav() {
             Tap Radio us to start a project.
           </p>
         </div>
+      </div>
       </div>
     </header>
   );

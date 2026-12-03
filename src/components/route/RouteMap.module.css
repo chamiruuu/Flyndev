@@ -378,3 +378,40 @@
     animation: none;
   }
 }
+
+/* live compass */
+.needleSway {
+  transform-box: view-box;
+  transform-origin: 100px 88px;
+  animation: needleSway 5.5s ease-in-out infinite;
+}
+@keyframes needleSway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  22% {
+    transform: rotate(4deg);
+  }
+  41% {
+    transform: rotate(-2.5deg);
+  }
+  68% {
+    transform: rotate(6deg);
+  }
+}
+.vorPulse {
+  transform-box: view-box;
+  transform-origin: 100px 88px;
+  animation: vorPulse 3.2s ease-out infinite;
+}
+@keyframes vorPulse {
+  from {
+    transform: scale(0.1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}

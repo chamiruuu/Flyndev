@@ -19,6 +19,7 @@ export type Project = {
   no: string;
   name: string;
   svc: string;
+  /** destination airport code and city. DEMO values for now: replace with each client's real city */
   to: string;
   toL: string;
   gate: string;
@@ -37,8 +38,8 @@ export const projects: Project[] = [
     no: "FLY-001",
     name: "HANGAR",
     svc: "CLIENT PORTAL",
-    to: "POR",
-    toL: "PORTAL",
+    to: "SIN",
+    toL: "SINGAPORE",
     gate: "S1",
     st: "AIRBORNE",
     cls: "air",
@@ -54,8 +55,8 @@ export const projects: Project[] = [
     no: "FLY-002",
     name: "FLYNDEV.COM",
     svc: "WEBSITE",
-    to: "WEB",
-    toL: "WEBSITE",
+    to: "LON",
+    toL: "LONDON",
     gate: "W1",
     st: "PRE-FLIGHT",
     cls: "pre",
@@ -70,8 +71,8 @@ export const projects: Project[] = [
     no: "FLY-003",
     name: "HARBOR COFFEE",
     svc: "WEBSITE",
-    to: "WEB",
-    toL: "WEBSITE",
+    to: "MEL",
+    toL: "MELBOURNE",
     gate: "W2",
     st: "LANDED",
     cls: "land",
@@ -87,8 +88,8 @@ export const projects: Project[] = [
     no: "FLY-004",
     name: "MERIDIAN LOGISTICS",
     svc: "AUTOMATION",
-    to: "AUT",
-    toL: "AUTOMATION",
+    to: "DXB",
+    toL: "DUBAI",
     gate: "A1",
     st: "LANDED",
     cls: "land",
@@ -199,7 +200,6 @@ export const hangar = {
 
 export const footer = {
   lead: "A digital studio helping growing businesses take off, wherever they fly from.",
-  destinations: ["LON", "DXB", "SIN", "SYD", "NYC", "TYO", "NBO", "BER"],
   towerHours: { tz: "Asia/Colombo", days: [1, 2, 3, 4, 5], open: "09:00", close: "18:00" },
   replyTime: "[one working day]",
   sections: [

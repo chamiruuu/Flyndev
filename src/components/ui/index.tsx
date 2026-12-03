@@ -51,31 +51,44 @@ export function Button({ href, label, variant = "primary", className = "" }: But
   );
 }
 
-/** Hero-only kicker: a plain label, its two facts set apart by space. */
-export function Eyebrow({ label, className = "" }: { label: string; className?: string }) {
+/** Hero-only kicker: what we are, then a tiny live route from Colombo to the world. */
+export function Eyebrow({ label, from, to, className = "" }: { label: string; from: string; to: string; className?: string }) {
   return (
-    <div className={`label flex flex-wrap gap-x-4 ${className}`}>
-      {label.split(" · ").map((part) => (
-        <span key={part}>{part}</span>
-      ))}
+    <div className={`flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px] font-semibold text-ink ${className}`}>
+      <span>{label}</span>
+      <span className="flex items-center gap-3 font-medium text-muted">
+        {from}
+        <span className="sr-only">to</span>
+        <span className="relative block h-3 w-14 sm:w-20" aria-hidden>
+          <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-line-strong" />
+          <span className="route-hop absolute inset-0">
+            <Plane className="absolute -left-[6px] top-0 size-[12px] rotate-90 text-orange" />
+          </span>
+        </span>
+        {to}
+      </span>
     </div>
   );
-
 }
 
 /**
- * The label every section starts with, drawn as an airport gate sign: an orange gate number beside
- * the section name on a black sign, then a hairline to the edge and an optional detail on the right.
- * Ink text on the orange keeps the number readable (5.9:1). Works full width or inside a column.
+ * The label every section starts with, drawn like a fix on a flight chart: the section number, a short
+ * dashed route leg, the orange triangle that marks a reporting point, then the section's name.
+ * No box and no fill. Works full width or inside a column.
  */
 export function SectionLabel({ index, label, meta, className = "" }: { index: string; label: string; meta?: string; className?: string }) {
   return (
-    <div className={`flex items-center gap-4 ${className}`}>
-      <span className="wide inline-flex h-7 shrink-0 items-stretch overflow-hidden rounded-[6px] bg-ink text-[11px] font-bold uppercase leading-none tracking-[0.06em]">
-        <span className="grid place-items-center bg-orange px-2 text-ink">{index}</span>
-        <span className="grid place-items-center px-2.5 text-paper">{label}</span>
+    <div className={`flex h-7 items-center justify-between gap-4 ${className}`}>
+      <span className="flex items-center gap-3">
+        <span className="font-mono text-[12px] tabular-nums text-faint">{index}</span>
+        <span className="flex items-center gap-1.5" aria-hidden>
+          <span className="w-8 border-t border-dashed border-line-strong" />
+          <svg viewBox="0 0 14 13" className="h-[12px] w-[13px]" fill="none">
+            <path d="M7 1.5 12.8 11.6H1.2Z" stroke="#f4511e" strokeWidth="1.6" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span className="text-[15px] font-semibold tracking-[-0.005em] text-ink">{label}</span>
       </span>
-      <span className="h-px min-w-6 flex-1 bg-line" aria-hidden />
       {meta && (
         <span className="hidden gap-4 truncate text-[13px] font-medium text-faint sm:flex">
           {meta.split(" · ").map((m) => (

@@ -27,13 +27,7 @@ export default function Ticker() {
     <div className="group relative overflow-hidden border-y border-line bg-paper" role="region" aria-label="Departures">
       <p className="sr-only">{flights.map((f) => `${f.no}: ${f.text}, ${f.st}.`).join(" ")}</p>
 
-      {/* fixed board label; the strip slides under it */}
-      <div className="absolute inset-y-0 left-0 z-10 flex items-center bg-gradient-to-r from-paper from-70% to-transparent pl-5 pr-10 sm:pl-8 lg:pl-12 xl:pl-[72px]" aria-hidden>
-        <span className="flex items-center gap-2 rounded-md bg-ink px-2.5 py-1.5 font-mono text-micro text-paper">
-          <Plane className="size-[12px] rotate-45 text-orange" />
-          DEPARTURES
-        </span>
-      </div>
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-paper to-transparent" aria-hidden />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-paper to-transparent" aria-hidden />
 
       <div className="flex w-max py-[14px] motion-safe:animate-marquee group-hover:[animation-play-state:paused]" style={{ animationDuration: "70s" }} aria-hidden>

@@ -84,6 +84,8 @@ function DeskRoute() {
   const contoursRef = useRef<SVGGElement>(null);
   const gridRef = useRef<SVGGElement>(null);
   const drawRef = useRef<SVGPathElement>(null);
+  const needleRef = useRef<SVGGElement>(null);
+  const hdgRef = useRef<SVGTextElement>(null);
   const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const fracs = useRef(P.map((_, i) => i / (N - 1)));
@@ -148,6 +150,9 @@ function DeskRoute() {
       if (last.current.has) bankRaw.set(clamp((a - last.current.a) * 6, -12, 12));
       last.current = { x: pt.x, y: pt.y, a, f, has: true };
       writePlane();
+      // the chart's compass reads the same heading
+      needleRef.current?.setAttribute("transform", `rotate(${a.toFixed(1)} 100 88)`);
+      if (hdgRef.current) hdgRef.current.textContent = `HDG ${String(Math.round((a + 360) % 360)).padStart(3, "0")}°`;
 
       flownRef.current?.setAttribute("stroke-dashoffset", String(1 - f));
       const tail = Math.min(0.08, f);
@@ -341,6 +346,8 @@ function DeskRoute() {
                 contours: contoursRef,
                 grid: gridRef,
                 drawMask: drawRef,
+                needle: needleRef,
+                hdg: hdgRef,
               }}
             />
             <div role="group" aria-label="Flight route waypoints" data-own-arrows onKeyDown={onGroupKey}>
@@ -720,18 +727,10 @@ export default function RouteMap() {
           <SectionHead
             index="03"
             label="Process"
-            meta={`The flight plan · ${String(routeSteps.length).padStart(2, "0")} waypoints`}
+            meta="The flight plan"
             title={
               <>
                 How your project takes <span className="accent">flight.</span>
-              </>
-            }
-            hint={
-              <>
-                <svg viewBox="0 0 24 24" className="size-[14px]" fill="none" aria-hidden="true">
-                  <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Scroll to fly the route
               </>
             }
           >

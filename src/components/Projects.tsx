@@ -9,21 +9,10 @@ export default function Projects() {
         className="wrap"
         index="02"
         label="Flights"
-        meta={`Selected work · ${String(projects.length).padStart(2, "0")} passes`}
+        meta="Selected work"
         title={
           <>
             Where we&apos;ve <span className="accent">been.</span>
-          </>
-        }
-        hint={
-          <>
-            {/* arrow keys on desktop, swiping on touch screens */}
-            <span className="hidden items-center gap-2 lg:flex">
-              <kbd className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-micro">←</kbd>
-              <kbd className="rounded-md border border-line-strong px-1.5 py-0.5 font-mono text-micro">→</kbd>
-              to flip passes
-            </span>
-            <span className="lg:hidden">Swipe to flip passes</span>
           </>
         }
       >

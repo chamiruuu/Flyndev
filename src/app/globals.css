@@ -172,3 +172,41 @@ html.js .rv:not(.in) {
     scroll-behavior: auto !important;
   }
 }
+
+/* split-flap tile landing (components/ui/flap.tsx) */
+.flap-in {
+  display: block;
+  transform-origin: 50% 0;
+  animation: flapIn 0.32s var(--ease) backwards;
+}
+@keyframes flapIn {
+  from {
+    transform: rotateX(-95deg);
+    opacity: 0;
+  }
+}
+/* the little plane on the hero's route line */
+.route-hop {
+  animation: routeHop 6s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+@keyframes routeHop {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+/* terminal cursor */
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}

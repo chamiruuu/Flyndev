@@ -31,8 +31,7 @@ function arcPath(r: number, from: number, to: number) {
 export default function WhatWeFly() {
   const [active, setActive] = useState<number | null>(null); // locked by user
   const [auto, setAuto] = useState(0); // auto-pilot cycle when idle
-  const [touched, setTouched] = useState(false);
-  const shown = active ?? (touched ? null : auto);
+  const shown = active ?? auto; // there is always one on screen
 
   const planeRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const trailRefs = useRef<(SVGPathElement | null)[]>([]);
@@ -84,19 +83,25 @@ export default function WhatWeFly() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  /* Auto-pilot: until the visitor interacts, the tower walks through each contact. */
+  /* Auto-pilot: the tower walks through the contacts, holds while the visitor has one, then carries on
+     from that one. On touch screens a tapped contact is held for 9 seconds. */
   useEffect(() => {
-    if (touched) return;
-    const id = setInterval(() => setAuto((a) => (a + 1) % services.length), 4200);
-    return () => clearInterval(id);
-  }, [touched]);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (active !== null) {
+      if (window.matchMedia("(hover: hover)").matches) return;
+      const t = setTimeout(() => setActive(null), 9000);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => setAuto((a) => (a + 1) % services.length), 4200);
+    return () => clearTimeout(t);
+  }, [active, auto]);
 
   const lock = useCallback((i: number | null) => {
-    setTouched(true);
+    if (i !== null) setAuto(i);
     setActive(i);
   }, []);
 
-  const current = shown === null ? null : services[shown];
+  const current = services[shown];
 
   return (
     <section id="services" className="section overflow-hidden">
@@ -165,7 +170,7 @@ export default function WhatWeFly() {
                     }}
                     fill="none"
                     stroke={shown === i ? "#f4511e" : "#141414"}
-                    strokeOpacity={shown === null || shown === i ? 0.45 : 0.12}
+                    strokeOpacity={shown === i ? 0.45 : 0.12}
                     strokeWidth="0.5"
                     strokeDasharray="0.4 1"
                     strokeLinecap="round"
@@ -194,7 +199,7 @@ export default function WhatWeFly() {
               {/* contacts */}
               {services.map((s, i) => {
                 const on = shown === i;
-                const dim = shown !== null && !on;
+                const dim = !on;
                 return (
                   <button
                     key={s.no}
@@ -204,7 +209,8 @@ export default function WhatWeFly() {
                     }}
                     onMouseEnter={() => lock(i)}
                     onFocus={() => lock(i)}
-                    onClick={() => lock(active === i ? null : i)}
+                    onBlur={() => lock(null)}
+                    onClick={() => lock(i)}
                     aria-label={`${s.no} ${s.title}`}
                     aria-pressed={active === i}
                     className="absolute z-10 -translate-x-1/2 -translate-y-1/2 p-3 outline-none transition-opacity duration-300 focus-visible:ring-2 focus-visible:ring-orange"
@@ -290,8 +296,8 @@ function Readout({
   locked,
   onLock,
 }: {
-  service: Service | null;
-  shown: number | null;
+  service: Service;
+  shown: number;
   active: number | null;
   locked: boolean;
   onLock: (i: number | null) => void;
@@ -299,8 +305,8 @@ function Readout({
   return (
     <div className="relative overflow-hidden rounded-2xl border border-line bg-paper shadow-float">
       <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-3">
-        <span className="label">{locked ? "Contact locked" : service ? "Auto-tracking" : "Scanning airspace"}</span>
-        <span className="font-mono text-label text-faint">{service ? `SQK ${service.squawk}` : "—"}</span>
+        <span className="label">{locked ? "Contact locked" : "Auto-tracking"}</span>
+        <span className="font-mono text-label text-faint">{`SQK ${service.squawk}`}</span>
       </div>
 
       {/* Service tabs: one per contact on the radar. Hover or focus to track, click to lock. */}
@@ -313,7 +319,8 @@ function Readout({
                 type="button"
                 onMouseEnter={() => onLock(i)}
                 onFocus={() => onLock(i)}
-                onClick={() => onLock(active === i ? null : i)}
+                onBlur={() => onLock(null)}
+                onClick={() => onLock(i)}
                 aria-pressed={active === i}
                 aria-label={`${s.no} ${s.title}`}
                 className={`flex w-full flex-col items-start rounded-[10px] px-2.5 py-2 text-left font-mono transition-colors duration-200 ${
@@ -330,9 +337,9 @@ function Readout({
 
       {/* Every readout sits in the same grid cell, so the box is always as tall as the longest one
           and never resizes when a different service is locked. Only the shown one is visible. */}
-      <div className="grid p-6" aria-live="polite">
+      <div className="grid p-6" aria-live={locked ? "polite" : "off"}>
         {services.map((s) => {
-          const on = service?.no === s.no;
+          const on = service.no === s.no;
           return (
             <div
               key={s.no}
@@ -369,9 +376,6 @@ function Readout({
             </div>
           );
         })}
-        <p className={`[grid-area:1/1] text-[15px] text-muted ${service ? "invisible" : "visible"}`} aria-hidden={!!service}>
-          Hover a flight on the radar to see what it carries.
-        </p>
       </div>
     </div>
   );

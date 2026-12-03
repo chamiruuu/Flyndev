@@ -77,10 +77,6 @@ It replaces the coming-soon code on this branch only. The sections below about t
   - `ui/TechText.tsx` on the hero word "takeoff." only: a canvas over the real text, in the heading's own font.
   - `selected-work/HoloFoil.tsx`: HoloCard's "shards" foil (owner's pick; no idle drift) drawn between a ticket's paper and its text (front ticket only),
     and it drives the ticket's tilt. The text must stay readable, so keep the foil under it.
-  - `ui/GlobeVeil.tsx`: DitherVeil adapted for the hero globe (`<RouteGlobe veil />`, uses `ogl`). It copies the live globe
-    canvas each frame into WebGL2 and dithers it (ink, orange kept orange, transparent, no box); the pointer trail and click
-    ripple show the normal globe. The real globe canvas stays underneath at opacity 0 so drag and hover keep working. No
-    WebGL2 means the normal globe shows.
   - `SiteCursor.tsx` + `ui/TargetCursor.tsx`: mouse only; ink, orange when locked on. It locks onto every link and
     button; add `cursor-target` for anything else and `data-cursor-label` for a label.
   Playwright's screenshot call makes the cursor let go for a moment; check its position with numbers instead.

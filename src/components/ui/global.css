@@ -17,18 +17,6 @@
 .rg[data-dragging] .rg__canvas {
   cursor: grabbing;
 }
-/* GlobeVeil: the dithered copy sits exactly over the globe canvas; the canvas under it keeps the input */
-.rg__veilbox {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.rg__veil {
-  position: absolute;
-  inset: var(--rg-bleed, 0);
-  display: block;
-  pointer-events: none;
-}
 .rg__tip {
   position: absolute;
   z-index: 2;

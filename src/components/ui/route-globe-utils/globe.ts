@@ -69,6 +69,15 @@ export function landDots(samples: number): Float32Array {
 
 type View = { cx: number; cy: number; r: number; yaw: number; tilt: number };
 
+/** A ripple running over the surface from `v`: `front` is how far it has travelled (radians), `amp` its strength. */
+export type Wave = { v: Vec3; front: number; amp: number };
+/**
+ * Flyndev effects on the land dots:
+ *  - lens: near the pointer the dots push outward, swell and turn the accent colour (the site grid's language)
+ *  - waves: a ring travels over the sphere; dots on it lift off the surface and flash the accent colour
+ */
+export type GlobeFx = { lens?: { x: number; y: number; on: number; reach: number }; waves?: Wave[]; accent: string };
+
 /**
  * Draw the globe body: a soft glow, the disc edge, and every land dot on the near side. Dots fade and
  * shrink towards the rim, batched into a few alpha bands so each frame is a handful of fills.
@@ -80,6 +89,7 @@ export function drawGlobe(
   land: string,
   dotSize: number,
   glow: string,
+  fx?: GlobeFx,
 ) {
   const { cx, cy, r, yaw, tilt } = view;
 
@@ -104,7 +114,11 @@ export function drawGlobe(
   const ct = Math.cos(tilt);
   const st = Math.sin(tilt);
   const BANDS = 5;
+  const HOT = 3;
   const paths: Path2D[] = Array.from({ length: BANDS }, () => new Path2D());
+  const hot: Path2D[] = Array.from({ length: HOT }, () => new Path2D());
+  const lens = fx?.lens && fx.lens.on > 0.01 ? fx.lens : null;
+  const waves = fx?.waves?.filter((w) => w.amp > 0.01) ?? [];
   for (let i = 0; i < dots.length; i += 3) {
     const x0 = dots[i];
     const y0 = dots[i + 1];
@@ -114,17 +128,49 @@ export function drawGlobe(
     const y = y0 * ct - z1 * st;
     const z = y0 * st + z1 * ct;
     if (z <= 0.02) continue;
-    const band = Math.min(BANDS - 1, Math.floor(z * BANDS));
-    const s = dotSize * (0.55 + 0.45 * z);
-    const px = cx + x * r;
-    const py = cy - y * r;
-    paths[band].moveTo(px + s, py);
-    paths[band].arc(px, py, s, 0, Math.PI * 2);
+    let s = dotSize * (0.55 + 0.45 * z);
+    let px = cx + x * r;
+    let py = cy - y * r;
+    let heat = 0;
+    for (const w of waves) {
+      const ang = Math.acos(Math.max(-1, Math.min(1, x0 * w.v[0] + y0 * w.v[1] + z0 * w.v[2])));
+      const k = (ang - w.front) / 0.06;
+      if (k > 3 || k < -3) continue;
+      const lift = Math.exp(-k * k) * w.amp;
+      px = cx + (px - cx) * (1 + lift * 0.06);
+      py = cy + (py - cy) * (1 + lift * 0.06);
+      s *= 1 + lift * 1.1;
+      heat = Math.max(heat, lift);
+    }
+    if (lens) {
+      const dx = px - lens.x;
+      const dy = py - lens.y;
+      const d = Math.hypot(dx, dy);
+      if (d < lens.reach) {
+        const f = (1 - d / lens.reach) ** 2 * lens.on;
+        if (d > 0.01) {
+          px += (dx / d) * f * 12;
+          py += (dy / d) * f * 12;
+        }
+        s *= 1 + f * 0.9;
+        heat = Math.max(heat, f * 0.85);
+      }
+    }
+    const p = heat > 0.3 ? hot[Math.min(HOT - 1, Math.floor(((heat - 0.3) / 0.7) * HOT))] : paths[Math.min(BANDS - 1, Math.floor(z * BANDS))];
+    p.moveTo(px + s, py);
+    p.arc(px, py, s, 0, Math.PI * 2);
   }
   ctx.fillStyle = land;
   for (let b = 0; b < BANDS; b++) {
     ctx.globalAlpha = 0.22 + (b / (BANDS - 1)) * 0.73;
     ctx.fill(paths[b]);
+  }
+  if (fx) {
+    ctx.fillStyle = fx.accent;
+    for (let b = 0; b < HOT; b++) {
+      ctx.globalAlpha = 0.45 + (b / (HOT - 1)) * 0.5;
+      ctx.fill(hot[b]);
+    }
   }
   ctx.globalAlpha = 1;
 }

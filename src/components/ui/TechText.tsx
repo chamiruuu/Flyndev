@@ -3,7 +3,7 @@
 /**
  * TechText, from React Bits (reactbits.dev), ported to TypeScript and changed to sit inside a heading:
  * the word is real text in the heading's own font, and a canvas draws over it at the same size and on the
- * same baseline. Only the "letter" reveal is kept: the letter under the pointer turns into a dashed outline
+ * same baseline. The canvas covers the whole section around it, so a dragged letter can go anywhere in it. Only the "letter" reveal is kept: the letter under the pointer turns into a dashed outline
  * in a selection frame with blinking specks; letters can be dragged (they spring back) and a click kicks them.
  * While nobody is pointing, the reveal sweeps along the word by itself. Without JavaScript it is plain text.
  */
@@ -13,9 +13,8 @@ import "./TechText.css";
 const LABEL_FONT = "10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const SPRING = 320;
 const KICK_DECAY = 0.62;
-/** Room around the word for the frame, specks, label and dragged letters, in px. */
-const ROOM_X = 90;
-const ROOM_Y = 90;
+/** Space kept clear around the word and frame on each frame (specks and the label), in px. */
+const MARGIN = 48;
 
 type Vec = { x: number; y: number };
 type Box = { x1: number; y1: number; x2: number; y2: number };
@@ -95,6 +94,11 @@ export default function TechText({
     let fontsReady = false;
     let dirty = true;
     let word: Word | null = null;
+    // where the canvas starts, relative to the word's box; the part of it drawn on last frame
+    let ox = 0;
+    let oy = 0;
+    let dirty2: Box | null = null;
+    const area = (root.closest("section") as HTMLElement | null) ?? document.body;
     let glyphs: Glyph[] = [];
     let clock = 0;
     let pulse = 0;
@@ -146,20 +150,24 @@ export default function TechText({
       const size = parseFloat(style.fontSize);
       const rootBox = root.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.ceil(rootBox.width) + ROOM_X * 2;
-      height = Math.ceil(rootBox.height) + ROOM_Y * 2;
+      const areaBox = area.getBoundingClientRect();
+      ox = rootBox.left - areaBox.left;
+      oy = rootBox.top - areaBox.top;
+      width = Math.ceil(areaBox.width);
+      height = Math.ceil(areaBox.height);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      canvas.style.left = `${-ROOM_X}px`;
-      canvas.style.top = `${-ROOM_Y}px`;
+      canvas.style.left = `${-ox}px`;
+      canvas.style.top = `${-oy}px`;
+      dirty2 = null;
       ink = style.color;
       font = `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
       spacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
 
-      const x = wordEl.getBoundingClientRect().left - rootBox.left + ROOM_X;
-      const baseline = baselineEl.getBoundingClientRect().bottom - rootBox.top + ROOM_Y;
+      const x = wordEl.getBoundingClientRect().left - rootBox.left + ox;
+      const baseline = baselineEl.getBoundingClientRect().bottom - rootBox.top + oy;
       setFont(probe);
       const m = probe.measureText(text);
       word = {
@@ -414,9 +422,32 @@ export default function TechText({
         else glyph.outline = target;
       });
 
+      // The canvas is as big as the section, so only the part with something on it is cleared each frame.
+      const box: Box = { x1: view.left, y1: view.top, x2: view.right, y2: view.bottom };
+      for (const glyph of glyphs) {
+        box.x1 = Math.min(box.x1, glyph.box.x1 + Math.min(0, glyph.offset.x));
+        box.y1 = Math.min(box.y1, glyph.box.y1 + Math.min(0, glyph.offset.y));
+        box.x2 = Math.max(box.x2, glyph.box.x2 + Math.max(0, glyph.offset.x));
+        box.y2 = Math.max(box.y2, glyph.box.y2 + Math.max(0, glyph.offset.y));
+      }
+      if (frame.alpha > 0.005) {
+        box.x1 = Math.min(box.x1, frame.x1);
+        box.y1 = Math.min(box.y1, frame.y1);
+        box.x2 = Math.max(box.x2, frame.x2);
+        box.y2 = Math.max(box.y2, frame.y2);
+      }
+      const clear = dirty2
+        ? { x1: Math.min(box.x1, dirty2.x1), y1: Math.min(box.y1, dirty2.y1), x2: Math.max(box.x2, dirty2.x2), y2: Math.max(box.y2, dirty2.y2) }
+        : { x1: 0, y1: 0, x2: width, y2: height };
+      dirty2 = box;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(
+        Math.floor((clear.x1 - MARGIN) * dpr),
+        Math.floor((clear.y1 - MARGIN) * dpr),
+        Math.ceil((clear.x2 - clear.x1 + MARGIN * 2) * dpr),
+        Math.ceil((clear.y2 - clear.y1 + MARGIN * 2) * dpr),
+      );
       for (const glyph of glyphs) {
         const moved = Math.hypot(glyph.offset.x, glyph.offset.y);
         if (moved > 1) {
@@ -453,8 +484,8 @@ export default function TechText({
     };
     const locate = (e: PointerEvent) => {
       const rect = root.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left + ROOM_X;
-      pointer.y = e.clientY - rect.top + ROOM_Y;
+      pointer.x = e.clientX - rect.left + ox;
+      pointer.y = e.clientY - rect.top + oy;
     };
     const onMove = (e: PointerEvent) => {
       locate(e);
@@ -514,6 +545,7 @@ export default function TechText({
     root.addEventListener("pointerleave", onLeave, { passive: true });
     const resizeObserver = new ResizeObserver(relayout);
     resizeObserver.observe(root);
+    resizeObserver.observe(area);
     window.addEventListener("resize", relayout, { passive: true });
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

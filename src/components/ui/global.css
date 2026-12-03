@@ -1,16 +1,16 @@
 /* Route Globe (components/ui/route-globe.tsx). Plain class names so the component stays copy-paste portable. */
 .rg {
   position: relative;
-  overflow: hidden;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
+/* --rg-bleed lets the drawing run past the box, e.g. -25% */
 .rg__canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: var(--rg-bleed, 0);
+  width: calc(100% - 2 * var(--rg-bleed, 0px));
+  height: calc(100% - 2 * var(--rg-bleed, 0px));
   display: block;
   cursor: grab;
 }

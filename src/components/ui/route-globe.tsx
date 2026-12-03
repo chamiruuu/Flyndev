@@ -95,8 +95,9 @@ export function RouteGlobe({ hub = MUSCAT, places = DEST, theme = NIGHT, motion 
 
     const size = () => {
       dpr = Math.min(devicePixelRatio || 1, 2);
-      W = el.clientWidth;
-      Hh = el.clientHeight;
+      // The canvas may be larger than the box (see .rg__canvas), so arcs and labels are not cut off.
+      W = cv.clientWidth;
+      Hh = cv.clientHeight;
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(Hh * dpr);
     };
@@ -108,7 +109,7 @@ export function RouteGlobe({ hub = MUSCAT, places = DEST, theme = NIGHT, motion 
     const draw = (now: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, Hh);
-      const r = Math.min(W, Hh) * 0.4,
+      const r = Math.min(el.clientWidth, el.clientHeight) * 0.4,
         cx = W / 2,
         cy = Hh / 2;
       drawGlobe(ctx, dots, { cx, cy, r, yaw: st.yaw, tilt: st.tilt }, theme.land, Math.max(1.4, r / 150), theme.glow);
@@ -236,7 +237,7 @@ export function RouteGlobe({ hub = MUSCAT, places = DEST, theme = NIGHT, motion 
     };
     const onMove = (e: PointerEvent) => {
       if (st.drag) {
-        const r = Math.min(W, Hh) * 0.4;
+        const r = Math.min(el.clientWidth, el.clientHeight) * 0.4;
         const dx = e.clientX - st.px,
           dy = e.clientY - st.py;
         st.px = e.clientX;
@@ -257,7 +258,7 @@ export function RouteGlobe({ hub = MUSCAT, places = DEST, theme = NIGHT, motion 
         .filter((p) => p.front)
         .map((p) => ({ ...p, d: Math.hypot(p.x - x, p.y - y) }))
         .sort((a, b2) => a.d - b2.d)[0];
-      setHover(near && near.d < 18 ? { p: near.p, x: near.x, y: near.y } : null);
+      setHover(near && near.d < 18 ? { p: near.p, x: near.x + cv.offsetLeft, y: near.y + cv.offsetTop } : null);
     };
     const onUp = () => {
       st.drag = false;

@@ -50,6 +50,21 @@ body {
   overflow-x: hidden;
 }
 
+/* A grey section band painted under the site grid (SiteGrid sits at z-index -1, this at -2), so the grid
+   shows on grey sections too. The element must not make its own stacking context (no z-index, transform
+   or opacity on it), or the grey would cover the grid. */
+.band {
+  position: relative;
+}
+.band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--c-canvas);
+  pointer-events: none;
+}
+
 ::selection {
   background: rgb(244 81 30 / 0.18);
 }

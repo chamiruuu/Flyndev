@@ -14,7 +14,6 @@
   position: relative;
   padding-top: 88px;
   overflow: hidden;
-  background: var(--bg);
   color: var(--ink);
 }
 .root a:focus-visible,

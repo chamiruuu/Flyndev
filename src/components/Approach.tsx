@@ -11,7 +11,7 @@ export default function Approach() {
   const { checked, flash, toggle, panelRef } = usePreflightChecklist(checklist.length);
 
   return (
-    <section id="about" className="section bg-canvas">
+    <section id="about" className="section band">
       <span id="why" className="absolute top-0" aria-hidden="true" />
       <div className="wrap grid items-center gap-12 lg:grid-cols-2 xl:gap-20">
         <div>

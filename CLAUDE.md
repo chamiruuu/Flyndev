@@ -80,6 +80,10 @@ It replaces the coming-soon code on this branch only. The sections below about t
   - `SiteCursor.tsx` + `ui/TargetCursor.tsx`: mouse only; ink, orange when locked on. It locks onto every link and
     button; add `cursor-target` for anything else and `data-cursor-label` for a label.
   Playwright's screenshot call makes the cursor let go for a moment; check its position with numbers instead.
+- Site background (owner's pick, 2026-12-03): `SiteGrid.tsx`, the "approach grid", one fixed canvas at z-index -1 behind every
+  page (dots bend and turn orange near the mouse, glide when idle, scroll with the page). Content always sits in front. Grey
+  section bands use `.band` (grey painted at z-index -2, under the grid), never an opaque `bg-canvas` on a whole section, and a
+  band must not make its own stacking context. The grid leaves a clear disc behind the globe (`.rg`) so the globe reads in front.
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route

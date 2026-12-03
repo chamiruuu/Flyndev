@@ -1,0 +1,23 @@
+.tech-text {
+  position: relative;
+  display: inline-block;
+  line-height: 0.8;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Once the canvas has drawn the word, the real letters underneath go clear (they stay for screen readers). */
+.tech-text[data-ready] .tech-text__word {
+  -webkit-text-fill-color: transparent;
+}
+.tech-text__baseline {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+.tech-text__canvas {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}

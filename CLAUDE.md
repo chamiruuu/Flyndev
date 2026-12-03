@@ -45,20 +45,20 @@ It replaces the coming-soon code on this branch only. The sections below about t
 - Pages: `/` (home), `/flights` (every project as a boarding-pass card; each home pass links to its card),
   `/contact` (flight plan form; with no form backend yet it opens the visitor's email app with the plan
   written out). Nav is Home, Services (`/#services`), Flights (`/flights`), About (`/#about`), Radio us (`/contact`).
-- Type direction (owner's pick, 2026-12-03): Syne bold for headings (`--font-display`), sentence case, tracked -0.04em,
-  always with `lining-nums` (Syne's default digits are old-style); Manrope for everything you read, buttons and nav
-  (15px, sentence case); the hero word "takeoff." alone is dot-matrix Doto (`.dots`). No italics, no wide caps.
-  Accent words are orange only in the hero and footer. `.wide` gives the heading face to short codes and numbers.
+- Type direction (owner's pick, 2026-12-03, from the Figma): Baloo Bhaijaan 2 medium for headings (`--font-display`,
+  sentence case, tracked -0.05em) with the accent word in Labrada italic (`--font-accent`, `.accent`); Manrope for
+  everything you read, buttons and nav (15px, sentence case). Accent words are orange only in the hero and footer.
+  `.wide` gives the heading face to short codes and numbers. No wide caps.
   Mono is for codes, times, gates, coordinates and flight data; worded labels are Manrope 13px, sentence case.
   Pills are for controls; tags and statuses use 6px corners.
-  Already rejected by the owner: Archivo wide, Bricolage, Funnel, Unbounded, Big Shoulders.
+  Already tried and dropped by the owner: Archivo wide, Bricolage, Funnel, Unbounded, Big Shoulders, Syne, Doto.
   Section headers for Flights, Process and Flight experiences use `SectionHead` in `components/ui`.
 - Design system (use it, don't add one-off values):
   - Colours: Tailwind theme + matching `--c-*` variables in `globals.css` (ink, paper, canvas, cream, line,
     line-strong, muted, faint, orange #F4511E, orange-ink for small orange text, ok). Text on an orange fill is
     ink, never white; white is allowed only for icons on orange.
   - Type: `.h-section` is the one section-heading size; `.lede` for intros; `.label` (Manrope 13px) for words, `text-label` (11.5px)
-    and `text-micro` (10.5px) for flight-data mono. Fonts: Syne, Manrope, Doto (one word), Geist Mono (flight data),
+    and `text-micro` (10.5px) for flight-data mono. Fonts: Baloo Bhaijaan 2, Labrada italic, Manrope, Geist Mono (flight data),
     Michroma (boarding-pass codes only).
   - Spacing: `.wrap` gutters 20/32/48/72px; `.section` gives one-screen sections with `--nav-clear` top padding.
     Greys are cool (aircraft paint), not cream. Vertical rhythm on the 4px scale: label → heading 32px, heading → text 24px, text → actions 40px,
@@ -69,10 +69,17 @@ It replaces the coming-soon code on this branch only. The sections below about t
     `btnGhost` from `components/ui`.
 - Section labels are a chart reporting point (number, dashed leg, open orange triangle, name): no black boxes, and no
   counts or "how to" hints beside them (owner removed those). Split-flap tiles are `ui/flap.tsx` (light only).
-- Owner's choices from the Vercel comments: logo scrolls away and only the menu capsule stays (`Nav.tsx`); hero gate
-  display is `HeroBoard.tsx` (shows WWW when the visitor is in Colombo); Services always shows one service and the
+- Owner's choices from the Vercel comments: logo scrolls away and only the menu capsule stays (`Nav.tsx`); hero flight
+  row is `HeroBoard.tsx`: bare split-flap tiles, no titles or box (shows WWW when the visitor is in Colombo); Services always shows one service and the
   timer resumes from the last hovered one; Hangar doors open before its cards pop in; Flight experiences has no black
   and uses `RadioTuner.tsx`; the footer has no "Next departure" band and the email is a plain link.
+- React Bits effects the owner asked for, adapted to this site:
+  - `ui/TechText.tsx` on the hero word "takeoff." only: a canvas over the real text, in the heading's own font.
+  - `selected-work/HoloFoil.tsx`: HoloCard's foil drawn between a ticket's paper and its text (front ticket only),
+    and it drives the ticket's tilt. The text must stay readable, so keep the foil under it.
+  - `SiteCursor.tsx` + `ui/TargetCursor.tsx`: mouse only; ink, orange when locked on. It locks onto every link and
+    button; add `cursor-target` for anything else and `data-cursor-label` for a label.
+  Playwright's screenshot call makes the cursor let go for a moment; check its position with numbers instead.
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route
@@ -82,8 +89,7 @@ It replaces the coming-soon code on this branch only. The sections below about t
   `why/PreflightChecklist` + `why/PreflightStatus` (one `usePreflightChecklist` hook drives both),
   `route/RouteMap` (pinned, scroll-scrubbed flight; vertical route ≤700px; static version for reduced motion /
   no JS), `hangar/Hangar`, `footer/Footer`. Section headings keep the Figma's fonts and copy.
-- Design tokens: `tailwind.config.ts` (ink #141414, orange #F4511E, line #EBE6E1, muted #5F5853) and
-  fonts in `src/app/layout.tsx` (Baloo Bhaijaan 2 headings, Labrada italic accent word, Geist, Geist Mono).
+- Design tokens: `tailwind.config.ts` and `globals.css`; fonts in `src/app/layout.tsx`.
 - Placeholders still to replace: contact email in `Footer.tsx`, the two "Sample" boarding passes in
   `Projects.tsx`, and the testimonial voice notes in `Testimonials.tsx`.
 

@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Doto, Geist_Mono, Manrope, Michroma, Syne } from "next/font/google";
+import { Baloo_Bhaijaan_2, Geist_Mono, Labrada, Manrope, Michroma } from "next/font/google";
+import SiteCursor from "@/components/SiteCursor";
 import "./globals.css";
 
 /*
- * The owner's pick: Syne for headings, Manrope for everything you read, and the dot-matrix Doto for the
- * one word "takeoff." in the hero. next/font downloads them at build time and serves them from this site.
+ * The owner's pick, from the Figma: Baloo Bhaijaan 2 for headings with Labrada italic for the accent word,
+ * and Manrope for everything you read. next/font downloads them at build time and serves them from this site.
  */
 const manrope = Manrope({ variable: "--font-body", subsets: ["latin"] });
-const syne = Syne({ variable: "--font-display", subsets: ["latin"] });
-const doto = Doto({ variable: "--font-dots", subsets: ["latin"], weight: "900" });
+const baloo = Baloo_Bhaijaan_2({ variable: "--font-display", subsets: ["latin"], weight: ["500"] });
+const labrada = Labrada({ variable: "--font-accent", subsets: ["latin"], weight: ["400"], style: ["italic"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 // Michroma: the airport codes on the boarding passes only.
 const michroma = Michroma({ variable: "--font-michroma", subsets: ["latin"], weight: ["400"] });
@@ -30,9 +31,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body
-        className={`${manrope.variable} ${syne.variable} ${doto.variable} ${geistMono.variable} ${michroma.variable}`}
+        className={`${manrope.variable} ${baloo.variable} ${labrada.variable} ${geistMono.variable} ${michroma.variable}`}
       >
         {children}
+        <SiteCursor />
       </body>
     </html>
   );

@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { RouteGlobe, type GlobeTheme, type Place } from "./ui/route-globe";
 import HeroBoard from "./HeroBoard";
+import TechText from "./ui/TechText";
 import { Button, Eyebrow } from "./ui";
 import { HQ, distanceKm, useVisitor } from "@/lib/visitor";
 
@@ -42,17 +43,20 @@ export default function Hero() {
 
   return (
     <section id="top" className="relative flex flex-col justify-center overflow-hidden pb-12 pt-[104px] lg:min-h-[calc(100svh-50px)] lg:pb-12 lg:pt-[var(--nav-clear)]">
-      <div className="wrap grid items-center gap-y-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-x-10">
+      <div className="wrap grid items-center gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-x-10">
         <div className="relative z-10">
           <Eyebrow label="Software development studio" from="Colombo" to="Worldwide" />
-          {/* Four lines. The widest is about 6.3x the font size, so every line fits its column from 360px
-              to 1920px, and the height limit keeps the hero on one laptop screen (measured). */}
-          <h1 className="h-display mt-8 text-[clamp(40px,12vw,76px)] lg:text-[clamp(50px,min(5.2vw,8.2svh),88px)] lg:[@media(max-height:860px)]:text-[clamp(50px,min(5.2vw,7.4svh),88px)]">
-            <span className="block">Your next</span>
-            <span className="block">digital move</span>
-            <span className="block">is cleared</span>
+          {/* Two lines, as in the Figma; phones break each line in two. The widest line is measured to fit
+              its column at every size, and the height limit keeps the hero on one laptop screen. */}
+          <h1 className="h-display mt-8 text-[clamp(46px,14.4vw,60px)] sm:text-[clamp(56px,8.6vw,84px)] lg:text-[clamp(44px,5.2vw,86px)]">
             <span className="block">
-              for <span className="accent dots">takeoff.</span>
+              Your next <span className="max-sm:block">digital move</span>
+            </span>
+            <span className="block">
+              is cleared for{" "}
+              <span className="max-sm:block">
+                <TechText text="takeoff." className="accent" dashLength={4} dashGap={2} specks={15} clickKick />
+              </span>
             </span>
           </h1>
           <p className="lede mt-8 !max-w-[32rem] lg:[@media(max-height:860px)]:mt-6">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Project } from "@/lib/site";
+import HoloFoil from "./HoloFoil";
 import { MOCK } from "./mocks";
 import s from "./BoardingPassStack.module.css";
 
@@ -96,22 +97,6 @@ export default function BoardingPassStack({ projects }: { projects: Project[] })
     );
   };
 
-  const onTilt = (e: React.PointerEvent<HTMLDivElement>, front: boolean) => {
-    if (reduce.current || !front || e.pointerType === "touch") return;
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    const paper = el.firstElementChild as HTMLElement | null;
-    paper?.style.setProperty("--ry", `${(x * 4).toFixed(2)}deg`);
-    paper?.style.setProperty("--rx", `${(-y * 3).toFixed(2)}deg`);
-  };
-  const resetTilt = (e: React.PointerEvent<HTMLDivElement>) => {
-    const paper = e.currentTarget.firstElementChild as HTMLElement | null;
-    paper?.style.setProperty("--rx", "0deg");
-    paper?.style.setProperty("--ry", "0deg");
-  };
-
   const note =
     torn !== null ? (
       <>
@@ -157,10 +142,9 @@ export default function BoardingPassStack({ projects }: { projects: Project[] })
                   select(i);
                 }
               }}
-              onPointerMove={(e) => onTilt(e, front)}
-              onPointerLeave={resetTilt}
             >
               <div className={s.paper}>
+                <HoloFoil active={front} className={s.foil} />
                 <div className={s.band}>
                   <div className={s.bandL}>
                     <span>FLYNDEV · BOARDING PASS</span>

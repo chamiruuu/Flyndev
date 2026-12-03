@@ -147,7 +147,7 @@ export default function Testimonials() {
                   </div>
                 </div>
                 <span className="hidden rounded-lg border border-line bg-paper px-3 py-2 text-right font-mono text-micro text-muted sm:block">
-                  GATE <b className="wide block text-[22px] font-bold tracking-normal text-ink">{note.gate}</b>
+                  GATE <b className="wide block text-[22px] tracking-normal text-ink">{note.gate}</b>
                 </span>
               </div>
 

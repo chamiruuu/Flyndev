@@ -88,12 +88,11 @@ body {
     }
   }
 
-  /* Type: Syne bold, sentence case, set tight. */
+  /* Type: Baloo Bhaijaan 2 medium, sentence case, set tight, with Labrada italic for the accent word. */
   .h-display {
-    @apply font-display font-bold text-ink;
-    font-variant-numeric: lining-nums;
-    letter-spacing: -0.04em;
-    line-height: 1;
+    @apply font-display font-medium text-ink;
+    letter-spacing: -0.05em;
+    line-height: 0.98;
     text-wrap: balance;
   }
   /* every section heading on the site uses this one size */
@@ -102,6 +101,10 @@ body {
   }
   .accent {
     @apply text-orange;
+    font-family: var(--font-accent), Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
   /* orange is kept for the hero and the footer; section headings stay all ink */
   .h-section .accent {
@@ -109,13 +112,7 @@ body {
   }
   /* the heading face for short display text outside headings (codes, numbers) */
   .wide {
-    @apply font-display;
-    font-variant-numeric: lining-nums;
-  }
-  /* the dot-matrix word in the hero */
-  .dots {
-    font-family: var(--font-dots), monospace;
-    font-weight: 900;
+    @apply font-display font-medium;
   }
   .label {
     @apply font-sans text-[13px] font-medium leading-[1.4] tracking-normal text-muted;

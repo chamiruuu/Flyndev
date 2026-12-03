@@ -1,61 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Plane } from "./ui";
 import FlapText from "./ui/flap";
 import { HQ, distanceKm, formatCoords, useVisitor } from "@/lib/visitor";
 
-/* The remarks column: what the gate has to say, one line at a time. 14 characters at most. */
-const REMARKS = ["NOW BOARDING", "CLEAR SKIES", "WINDOW SEAT", "BAGS OF IDEAS", "ENGINES WARM"];
-const REMARK_TILES = 13;
-
-/** This visit as a flight, on a small split-flap gate display: Colombo to the visitor, or WWW (worldwide) when they are in Colombo. */
+/**
+ * This visit as a flight, on split-flap tiles with no titles: flight number, Colombo to the visitor (or WWW,
+ * worldwide, when they are in Colombo), the visitor's rough coordinates, and Colombo time to the hundredth.
+ */
 export default function HeroBoard() {
   const visitor = useVisitor();
   const atHq = visitor ? distanceKm(HQ, visitor) < 60 : false;
-  const [time, setTime] = useState("--:--");
-  const [remark, setRemark] = useState(0);
+  const [time, setTime] = useState("··:··:··");
+  const hundredths = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-    const tick = () => setTime(fmt.format(new Date()));
-    tick();
-    const clock = setInterval(tick, 1000);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const words = reduce ? undefined : setInterval(() => !document.hidden && setRemark((r) => (r + 1) % REMARKS.length), 4000);
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Colombo",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let second = -1;
+    const tick = () => {
+      const d = new Date();
+      if (d.getSeconds() !== second) {
+        second = d.getSeconds();
+        setTime(fmt.format(d));
+      }
+      if (still) {
+        timer = setTimeout(tick, 1000 - d.getMilliseconds());
+        return;
+      }
+      // The hundredths are too fast to flap, so they are written straight into their tile.
+      if (hundredths.current) hundredths.current.textContent = String(Math.floor(d.getMilliseconds() / 10)).padStart(2, "0");
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
     return () => {
-      clearInterval(clock);
-      clearInterval(words);
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
     };
   }, []);
 
   const to = visitor ? (atHq ? "WWW" : visitor.code) : "···";
-  const cells = [
-    { label: "Flight", text: "FD001", pad: 5 },
-    { label: "From", text: "CMB", pad: 3 },
-    { label: "To", text: to, pad: 3 },
-    { label: "Colombo", text: time, pad: 5 },
-  ];
+  const coords = visitor ? formatCoords(visitor.lat, visitor.lon) : "··.·°· ··.·°·";
 
   return (
-    <div className="mt-8 inline-block max-w-full lg:[@media(max-height:860px)]:mt-6 rounded-2xl border border-line bg-paper px-4 py-3 shadow-float">
+    <div className="mt-8 lg:[@media(max-height:860px)]:mt-6">
       <p className="sr-only">
-        Flight FD-001, from Colombo to {visitor ? (atHq ? "worldwide" : visitor.city) : "you"}. Now boarding.
+        Flight FD-001, from Colombo to {visitor ? (atHq ? "worldwide" : visitor.city) : "you"}.
       </p>
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-3" aria-hidden title={visitor ? `Approximate location: ${visitor.city}, ${formatCoords(visitor.lat, visitor.lon)}` : undefined}>
-        {cells.map((c) => (
-          <span key={c.label} className={`flex flex-col gap-1.5 ${c.label === "Flight" ? "xl:max-[1399px]:hidden" : ""}`}>
-            <span className="text-[11px] font-medium leading-none text-faint">{c.label}</span>
-            <FlapText text={c.text} pad={c.pad} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2" aria-hidden>
+        <FlapText slim text="FD-001" />
+        <span className="flex items-center gap-2">
+          <FlapText slim text="CMB" />
+          <Plane className="size-[13px] rotate-90 text-orange" />
+          <FlapText slim text={to} pad={3} />
+        </span>
+        <span className="flex" title={visitor ? `Approximate location: ${visitor.city}` : undefined}>
+          <FlapText slim text={coords} />
+        </span>
+        <span className="flex items-center">
+          <FlapText slim text={time} />
+          <span className="w-[7px] text-center font-mono text-[12.5px] leading-none text-faint motion-reduce:hidden">:</span>
+          <span
+            ref={hundredths}
+            className="grid h-[24px] w-[26px] place-items-center rounded-[3px] bg-gradient-to-b from-[#f4f6f6] from-50% to-[#e6e9eb] to-50% font-mono text-[12.5px] font-medium tabular-nums leading-none text-orange-ink motion-reduce:hidden"
+          >
+            ··
           </span>
-        ))}
-        <span className="flex flex-col gap-1.5">
-          <span className="flex items-center gap-1.5 text-[11px] font-medium leading-none text-faint">
-            <span className="relative size-[6px] rounded-full bg-orange">
-              <span className="absolute inset-0 rounded-full bg-orange motion-safe:animate-ping2" />
-            </span>
-            Remarks
-          </span>
-          <FlapText text={REMARKS[remark]} pad={REMARK_TILES} />
         </span>
       </div>
     </div>

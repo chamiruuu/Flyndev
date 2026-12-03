@@ -45,18 +45,20 @@ It replaces the coming-soon code on this branch only. The sections below about t
 - Pages: `/` (home), `/flights` (every project as a boarding-pass card; each home pass links to its card),
   `/contact` (flight plan form; with no form backend yet it opens the visitor's email app with the plan
   written out). Nav is Home, Services (`/#services`), Flights (`/flights`), About (`/#about`), Radio us (`/contact`).
-- Type direction ("livery"): one family, Archivo (variable, width 62-125%, bundled from
-  `@fontsource-variable/archivo` via `next/font/local`). Headings are Archivo at 125% width, bold, uppercase,
-  tight, with an accent word in the wide italic: orange only in the hero and footer, ink in section headings. Mono is for codes, times, gates, coordinates and flight data; worded labels are Archivo 13px, sentence case, untracked. Pills are for controls; tags and statuses use 6px corners. Interface chrome (buttons, nav links, gate-sign
-  section labels) uses the wide caps at 12-13px; reading text stays normal width. The `.wide` class gives the
-  125% cut. Wide caps are very wide (about 0.75em a letter): measure before sizing a heading into a column.
+- Type direction (owner's pick, 2026-12-03): Syne bold for headings (`--font-display`), sentence case, tracked -0.04em,
+  always with `lining-nums` (Syne's default digits are old-style); Manrope for everything you read, buttons and nav
+  (15px, sentence case); the hero word "takeoff." alone is dot-matrix Doto (`.dots`). No italics, no wide caps.
+  Accent words are orange only in the hero and footer. `.wide` gives the heading face to short codes and numbers.
+  Mono is for codes, times, gates, coordinates and flight data; worded labels are Manrope 13px, sentence case.
+  Pills are for controls; tags and statuses use 6px corners.
+  Already rejected by the owner: Archivo wide, Bricolage, Funnel, Unbounded, Big Shoulders.
   Section headers for Flights, Process and Flight experiences use `SectionHead` in `components/ui`.
 - Design system (use it, don't add one-off values):
   - Colours: Tailwind theme + matching `--c-*` variables in `globals.css` (ink, paper, canvas, cream, line,
     line-strong, muted, faint, orange #F4511E, orange-ink for small orange text, ok). Text on an orange fill is
     ink, never white; white is allowed only for icons on orange.
-  - Type: `.h-section` is the one section-heading size; `.lede` for intros; `.label` (Archivo 13px) for words, `text-label` (11.5px)
-    and `text-micro` (10.5px) for flight-data mono. Fonts: Archivo (everything), Geist Mono (labels),
+  - Type: `.h-section` is the one section-heading size; `.lede` for intros; `.label` (Manrope 13px) for words, `text-label` (11.5px)
+    and `text-micro` (10.5px) for flight-data mono. Fonts: Syne, Manrope, Doto (one word), Geist Mono (flight data),
     Michroma (boarding-pass codes only).
   - Spacing: `.wrap` gutters 20/32/48/72px; `.section` gives one-screen sections with `--nav-clear` top padding.
     Greys are cool (aircraft paint), not cream. Vertical rhythm on the 4px scale: label → heading 32px, heading → text 24px, text → actions 40px,

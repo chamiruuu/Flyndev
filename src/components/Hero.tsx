@@ -45,22 +45,22 @@ export default function Hero() {
       <div className="wrap grid items-center gap-y-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-x-10">
         <div className="relative z-10">
           <Eyebrow label="Software development studio" from="Colombo" to="Worldwide" />
-          {/* A four-line livery stack. The longest line ("FOR TAKEOFF.") is 9.1x the font size wide,
-              so these sizes keep every line inside its column from 360px to 1920px (measured). */}
-          <h1 className="h-display mt-8 text-[clamp(33px,9.4vw,72px)] lg:text-[clamp(48px,4.75vw,78px)]">
+          {/* Four lines. The widest is about 6.3x the font size, so every line fits its column from 360px
+              to 1920px, and the height limit keeps the hero on one laptop screen (measured). */}
+          <h1 className="h-display mt-8 text-[clamp(40px,12vw,76px)] lg:text-[clamp(50px,min(5.2vw,8.2svh),88px)] lg:[@media(max-height:860px)]:text-[clamp(50px,min(5.2vw,7.4svh),88px)]">
             <span className="block">Your next</span>
             <span className="block">digital move</span>
             <span className="block">is cleared</span>
             <span className="block">
-              for <span className="accent">takeoff.</span>
+              for <span className="accent dots">takeoff.</span>
             </span>
           </h1>
-          <p className="lede mt-8 !max-w-[32rem] lg:max-xl:mt-6">
+          <p className="lede mt-8 !max-w-[32rem] lg:[@media(max-height:860px)]:mt-6">
             Every business has its own way of operating, its own challenges and its own opportunities. We take the time
             to understand what makes yours work, find where it can improve, and engineer software that makes a real
             difference.
           </p>
-          <div className="mt-10 flex flex-wrap gap-3 lg:max-xl:mt-6 lg:max-xl:gap-y-0">
+          <div className="mt-10 flex flex-wrap gap-3 lg:[@media(max-height:860px)]:mt-6 lg:max-xl:gap-y-0">
             <Button href="/contact" label="Start your flight" />
             <Button href="/#route" label="See the flight path" variant="ghost" className="lg:max-xl:!px-0" />
           </div>

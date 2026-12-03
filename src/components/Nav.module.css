@@ -85,11 +85,8 @@
   height: 40px;
   padding: 0 14px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
-  font-stretch: 125%;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: #2b2623;
   transition:
     background 0.25s var(--ease),
@@ -159,11 +156,8 @@
   border-radius: 999px;
   background: #141414;
   color: #f7f8f8;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
-  font-stretch: 125%;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   white-space: nowrap;
   transition: background 0.3s var(--ease);
 }

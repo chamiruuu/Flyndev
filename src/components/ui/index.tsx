@@ -19,11 +19,11 @@ export function Plane({ className = "size-[14px]" }: { className?: string }) {
 /* Buttons: one height (52px), one radius (pill), one type size. Primary is ink with the orange arrow
    disc (the arrow is an icon, so white on orange meets the 3:1 icon contrast); ghost is plain text with a
    2px underline. Exported as class strings so form buttons can match exactly. */
-// Labels are set in the wide caps, like the rest of the interface chrome (nav, signs).
+// Labels are Manrope, sentence case, like the nav.
 export const btnPrimary =
-  "wide group inline-flex shrink-0 whitespace-nowrap min-h-[52px] items-center gap-4 rounded-full bg-ink pl-6 pr-[11px] text-[13px] font-semibold uppercase tracking-[0.04em] text-paper transition-colors duration-200 hover:bg-ink-2 active:scale-[0.98]";
+  "group inline-flex shrink-0 whitespace-nowrap min-h-[52px] items-center gap-4 rounded-full bg-ink pl-6 pr-[11px] text-[15px] font-semibold text-paper transition-colors duration-200 hover:bg-ink-2 active:scale-[0.98]";
 export const btnGhost =
-  "wide inline-flex shrink-0 whitespace-nowrap min-h-[52px] items-center rounded-md px-0 sm:px-3 text-[13px] font-semibold uppercase tracking-[0.04em] text-ink underline decoration-ink decoration-2 underline-offset-[7px] transition-colors duration-200 hover:decoration-orange active:scale-[0.98]";
+  "inline-flex shrink-0 whitespace-nowrap min-h-[52px] items-center rounded-md px-0 sm:px-3 text-[15px] font-semibold text-ink underline decoration-ink decoration-2 underline-offset-[7px] transition-colors duration-200 hover:decoration-orange active:scale-[0.98]";
 
 export function ArrowDisc() {
   return (
@@ -136,7 +136,7 @@ export function SectionHead({
   );
 }
 
-/** Section heading: display text with one italic serif accent word. */
+/** Section heading: display text with one accent word. */
 export function Heading({
   pre,
   accent,

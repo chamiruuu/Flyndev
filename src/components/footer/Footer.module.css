@@ -77,16 +77,14 @@
   }
 }
 .leadTitle {
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-stretch: 125%;
+  font-family: var(--font-display), system-ui, sans-serif;
   font-size: clamp(28px, 2.4vw, 42px);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.015em;
-  line-height: 0.95;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 .leadTitle em {
-  font-style: italic;
+  font-style: normal;
   color: var(--accent);
 }
 .leadText {

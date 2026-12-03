@@ -37,13 +37,13 @@ export default function HeroBoard() {
   ];
 
   return (
-    <div className="mt-10 inline-block max-w-full lg:max-xl:mt-6 rounded-2xl border border-line bg-paper px-4 py-3 shadow-float">
+    <div className="mt-8 inline-block max-w-full lg:[@media(max-height:860px)]:mt-6 rounded-2xl border border-line bg-paper px-4 py-3 shadow-float">
       <p className="sr-only">
         Flight FD-001, from Colombo to {visitor ? (atHq ? "worldwide" : visitor.city) : "you"}. Now boarding.
       </p>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3" aria-hidden title={visitor ? `Approximate location: ${visitor.city}, ${formatCoords(visitor.lat, visitor.lon)}` : undefined}>
         {cells.map((c) => (
-          <span key={c.label} className="flex flex-col gap-1.5">
+          <span key={c.label} className={`flex flex-col gap-1.5 ${c.label === "Flight" ? "xl:max-[1399px]:hidden" : ""}`}>
             <span className="text-[11px] font-medium leading-none text-faint">{c.label}</span>
             <FlapText text={c.text} pad={c.pad} />
           </span>

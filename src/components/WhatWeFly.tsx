@@ -347,7 +347,7 @@ function Readout({
               aria-hidden={!on}
             >
               <div className="flex items-baseline gap-3">
-                <span className="wide text-[24px] font-bold italic leading-none text-orange">{s.no}</span>
+                <span className="wide text-[24px] font-bold leading-none text-orange">{s.no}</span>
                 <h3 className="text-[23px] font-semibold leading-tight tracking-[-0.015em] text-ink">{s.title}</h3>
               </div>
               <p className="mt-3 max-w-prose text-[16px] leading-[1.6] text-muted">{s.description}</p>

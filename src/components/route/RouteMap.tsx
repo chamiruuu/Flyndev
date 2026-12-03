@@ -448,7 +448,7 @@ function DeskRoute() {
                 </button>
                 <button
                   type="button"
-                  className="cursor-target group flex h-[52px] flex-1 items-center justify-between rounded-full bg-ink pl-6 pr-2 wide text-[12.5px] font-semibold uppercase tracking-[0.04em] text-white"
+                  className="cursor-target group flex h-[52px] flex-1 items-center justify-between rounded-full bg-ink pl-6 pr-2 text-[15px] font-semibold text-white"
                   onClick={() => goTo((step + 1) % N)}
                 >
                   Next waypoint

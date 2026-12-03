@@ -15,7 +15,7 @@ export default {
         "line-strong": "#cbd0d3", // control borders, dashed rules
         muted: "#555b60", // secondary text (6.9:1 on white)
         faint: "#6b7276", // tertiary labels only (4.9:1 on white)
-        orange: "#f4511e", // brand accent: fills, icons, large italic words
+        orange: "#f4511e", // brand accent: fills, icons, large accent words
         "orange-ink": "#c2410c", // accent as small text on light backgrounds (5.2:1)
         "orange-soft": "#fff1eb", // accent tint for pills
         ok: "#166534",
@@ -26,8 +26,8 @@ export default {
       fontFamily: {
         sans: ["var(--font-body)", "system-ui", "sans-serif"],
         mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
-        display: ["var(--font-body)", "system-ui", "sans-serif"],
-        serif: ["var(--font-body)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        serif: ["var(--font-display)", "system-ui", "sans-serif"],
       },
       /* Type scale for the small mono labels, which had drifted across 9.5-12px and 0.06-0.16em. */
       fontSize: {

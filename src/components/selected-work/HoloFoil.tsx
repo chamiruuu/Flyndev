@@ -2,9 +2,10 @@
 
 /**
  * The HoloCard effect from React Bits (reactbits.dev), changed for our tickets. The original paints a picture
- * of a card; our tickets are live text and links, so this draws only the foil ("bursts" rings, the sparkling
- * silver edge and the light) on a canvas between the ticket's paper and its print. The text stays sharp on top.
- * It also drives the ticket's tilt (--rx, --ry, --lift on the parent). Only the front ticket is ever drawn.
+ * of a card; our tickets are live text and links, so this draws only the foil ("shards", cracked ice, with the
+ * sparkling silver edge and the light) on a canvas between the ticket's paper and its print. The text stays sharp on top.
+ * It also drives the ticket's tilt (--rx, --ry, --lift on the parent). Only the front ticket is ever drawn,
+ * and it holds still until a mouse or finger moves over it.
  */
 import { useEffect, useRef } from "react";
 
@@ -23,7 +24,8 @@ uniform float uIntensity;
 uniform float uFrame;   // silver edge, px
 uniform float uRadius;  // px
 uniform float uBand;    // height of the orange band, px
-uniform float uPitch;   // size of one burst, px
+uniform float uPitch;   // size of one shard, px
+uniform float uGlare;
 out vec4 outColor;
 
 const float TAU = 6.28318530718;
@@ -44,27 +46,30 @@ vec3 hue(float t) {
   return mix(c, vec3(0.95, 0.12, 0.3), smoothstep(0.85, 1.0, t));
 }
 
-// x: how much foil, y: which way it faces
-vec2 bursts(vec2 px) {
-  vec2 q = mat2(0.7071068, 0.7071068, -0.7071068, 0.7071068) * (px - uSize * 0.5) / uPitch;
-  vec2 d = fract(q) - 0.5;
-  float u = length(d) / 0.49;
-  float angle = atan(d.y, d.x);
-  if (u < 0.12) {
-    float ring = min(floor(u / 0.045 + 0.5), 2.0);
-    float count = max(1.0, ring * 6.0);
-    float spot = (floor(angle / TAU * count) + 0.5) / count * TAU;
-    vec2 dot = vec2(cos(spot), sin(spot)) * ring * 0.045;
-    return vec2(smoothstep(0.024, 0.012, length(d / 0.49 - dot)), angle);
+struct Foil { float mask; float crack; float angle; float jitter; vec2 facet; };
+
+Foil shards(vec2 px) {
+  vec2 g = px / uPitch;
+  vec2 base = floor(g);
+  float best = 9.0;
+  float second = 9.0;
+  vec2 id = base;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 cell = base + vec2(float(i), float(j));
+      float d = length(cell + 0.08 + hash2(cell) * 0.84 - g);
+      if (d < best) {
+        second = best;
+        best = d;
+        id = cell;
+      } else if (d < second) {
+        second = d;
+      }
+    }
   }
-  bool inner = u < 0.66;
-  float slot = angle / TAU * (inner ? 56.0 : 72.0);
-  bool shifted = mod(floor(slot), 2.0) > 0.5;
-  vec2 band = inner ? (shifted ? vec2(0.45, 0.61) : vec2(0.33, 0.49)) : (shifted ? vec2(0.84, 0.99) : vec2(0.7, 0.85));
-  float across = abs(u - (band.x + band.y) * 0.5) / ((band.y - band.x) * 0.5);
-  float along = abs(fract(slot) - 0.5) * 2.0;
-  float width = inner ? 0.72 : 0.6;
-  return vec2(smoothstep(1.0, 0.78, across) * smoothstep(width, width - 0.2, along), angle);
+  float crack = smoothstep(0.015, 0.07, second - best);
+  float shine = 0.25 + 0.75 * pow(hash(id + 7.7), 2.0);
+  return Foil((0.2 + 0.8 * crack) * shine, crack, hash(id + 3.17) * TAU, hash(id + 11.73), (hash2(id + 5.0) - 0.5) * 0.5);
 }
 
 vec3 sparkles(vec2 px, vec3 halfway, vec2 sweep, float awake) {
@@ -111,12 +116,22 @@ void main() {
   float sheen = pow(max(halfway.z, 0.0), 10.0);
   float edge = 1.0 - smoothstep(uFrame - pixel, uFrame + pixel, -outside);
 
-  vec2 f = bursts(px);
-  float phase = dot(sweep, vec2(cos(f.y), sin(f.y))) * 0.25 + dot(sweep, vec2(0.8, 0.6)) * 1.9 + 0.06;
-  vec3 foil = mix(hue(phase), vec3(1.0), 0.12) * (1.15 + 0.3 * sheen);
+  Foil f = shards(px);
+  float phase = dot(sweep, vec2(cos(f.angle), sin(f.angle))) * 0.9 + dot(sweep, vec2(0.8, 0.6)) * 0.9 + f.jitter * 0.6;
+  float glint = pow(max(dot(normalize(vec3(f.facet, 1.0)), halfway), 0.0), 24.0);
   float tilted = smoothstep(0.02, 0.21, length(sin(uTilt)));
-  float strength = uIntensity * f.x * (1.0 - edge) * mix(0.35, 1.0, tilted);
-  vec3 color = mix(art, foil, clamp(strength, 0.0, 1.0));
+  float strength = uIntensity * f.mask * (1.0 - edge) * mix(0.45, 1.0, tilted);
+  float lit = 0.25 + 0.75 * smoothstep(0.3, 0.95, 0.5 + 0.5 * cos(phase * TAU * 0.5 + 1.3));
+  // The original adds the foil's light to the print, which cannot show on white. So the white paper is
+  // tinted with the foil colour instead, and the orange band keeps the original blend.
+  vec3 tint = hue(phase);
+  // Every shard keeps some colour there, or the cracks between them would not read.
+  float cover = uIntensity * (0.45 + 0.55 * sqrt(f.mask)) * f.crack * (0.45 + 0.55 * lit) * (1.0 - edge) * mix(0.55, 1.0, tilted);
+  vec3 paper = mix(art, mix(tint, vec3(1.0), 0.12), clamp(0.72 * cover, 0.0, 1.0));
+  vec3 foil = tint * (1.15 + 0.3 * sheen) + vec3(glint * 1.2);
+  vec3 ribbon = 1.0 - (1.0 - art) * (1.0 - clamp(foil * 0.5 * lit * strength, 0.0, 1.0));
+  vec3 color = mix(ribbon, paper, step(uBand, px.y));
+  color += vec3(sheen * 0.07 + pow(max(halfway.z, 0.0), 80.0) * 0.3) * uGlare * mix(1.0, 0.4, step(uBand, px.y));
 
   vec3 silver = vec3(0.50, 0.53, 0.58) * (0.75 + 0.5 * sheen) + sparkles(px, halfway, sweep, mix(0.55, 1.0, tilted)) * 0.8;
   color = mix(color, silver, edge);
@@ -125,7 +140,7 @@ void main() {
 }
 `;
 
-const UNIFORMS = ["uSize", "uDpr", "uTilt", "uLight", "uIntensity", "uFrame", "uRadius", "uBand", "uPitch"] as const;
+const UNIFORMS = ["uSize", "uDpr", "uTilt", "uLight", "uIntensity", "uFrame", "uRadius", "uBand", "uPitch", "uGlare"] as const;
 /** Largest tilt of the ticket in degrees; the shader is told a larger one so the foil still catches the light. */
 const TILT_X = 6;
 const TILT_Y = 7;
@@ -181,7 +196,6 @@ export default function HoloFoil({ active, className }: { active: boolean; class
     const lightY = [0.26, 0];
     const lift = [1, 0];
     const pointer = { x: 0.5, y: 0.5, inside: false };
-    let clock = 0;
     let raf = 0;
     let last = 0;
     let visible = false;
@@ -200,11 +214,12 @@ export default function HoloFoil({ active, className }: { active: boolean; class
       const deg = Math.PI / 180;
       gl.uniform2f(at.uTilt!, tiltX[0] * FOIL_TILT * deg, tiltY[0] * FOIL_TILT * deg);
       gl.uniform2f(at.uLight!, lightX[0], lightY[0]);
-      gl.uniform1f(at.uIntensity!, 0.65);
+      gl.uniform1f(at.uIntensity!, 0.7);
       gl.uniform1f(at.uFrame!, 5);
       gl.uniform1f(at.uRadius!, 16);
       gl.uniform1f(at.uBand!, band);
-      gl.uniform1f(at.uPitch!, 150);
+      gl.uniform1f(at.uPitch!, 34);
+      gl.uniform1f(at.uGlare!, 0.35);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       canvas.dataset.on = "";
     };
@@ -218,18 +233,9 @@ export default function HoloFoil({ active, className }: { active: boolean; class
       raf = 0;
       const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
       last = now;
-      const drifting = !pointer.inside;
-      let goal = { x: (0.5 - pointer.y) * 2, y: (pointer.x - 0.5) * 2, lx: pointer.x, ly: pointer.y, lift: LIFT };
-      if (drifting) {
-        clock += dt;
-        goal = {
-          x: Math.sin(clock * 0.7) * 0.28,
-          y: Math.sin(clock * 0.53 + 1.2) * 0.4,
-          lx: 0.5 + Math.sin(clock * 0.41) * 0.42,
-          ly: 0.38 + Math.sin(clock * 0.33 + 0.6) * 0.3,
-          lift: 1,
-        };
-      }
+      const goal = pointer.inside
+        ? { x: (0.5 - pointer.y) * 2, y: (pointer.x - 0.5) * 2, lx: pointer.x, ly: pointer.y, lift: LIFT }
+        : { x: 0, y: 0, lx: 0.36, ly: 0.26, lift: 1 };
       for (let i = 0; i < 4; i++) {
         spring(tiltX, goal.x, 150, 16, dt / 4);
         spring(tiltY, goal.y, 150, 16, dt / 4);
@@ -237,16 +243,13 @@ export default function HoloFoil({ active, className }: { active: boolean; class
         spring(lightY, goal.ly, 220, 30, dt / 4);
         spring(lift, goal.lift, 320, 30, dt / 4);
       }
-      // While drifting the paper barely moves, so the text is easy to read; the foil still shimmers.
-      const hover = Math.min(1, Math.max(0, (lift[0] - 1) / (LIFT - 1)));
-      const amount = 0.35 + 0.65 * hover;
-      paper.style.setProperty("--rx", `${(tiltX[0] * TILT_X * amount).toFixed(2)}deg`);
-      paper.style.setProperty("--ry", `${(tiltY[0] * TILT_Y * amount).toFixed(2)}deg`);
+      paper.style.setProperty("--rx", `${(tiltX[0] * TILT_X).toFixed(2)}deg`);
+      paper.style.setProperty("--ry", `${(tiltY[0] * TILT_Y).toFixed(2)}deg`);
       paper.style.setProperty("--lift", lift[0].toFixed(4));
       draw();
       const motion = Math.abs(tiltX[1]) + Math.abs(tiltY[1]) + Math.abs(lightX[1]) + Math.abs(lightY[1]) + Math.abs(lift[1]) * 20;
       calm = motion > 0.002 ? 0 : calm + dt;
-      if (visible && (drifting || calm < 0.3)) raf = requestAnimationFrame(tick);
+      if (visible && calm < 0.3) raf = requestAnimationFrame(tick);
     };
     const wake = () => {
       if (raf || !visible || reduce) return;
@@ -268,7 +271,6 @@ export default function HoloFoil({ active, className }: { active: boolean; class
 
     // The pass itself does not tilt, so its box is steady to measure against.
     const track = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
       const rect = pass.getBoundingClientRect();
       pointer.x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
       pointer.y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
@@ -281,6 +283,7 @@ export default function HoloFoil({ active, className }: { active: boolean; class
     };
     pass.addEventListener("pointermove", track, { passive: true });
     pass.addEventListener("pointerleave", leave, { passive: true });
+    pass.addEventListener("pointercancel", leave, { passive: true });
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
     const visibility = new IntersectionObserver(([entry]) => {
@@ -293,6 +296,7 @@ export default function HoloFoil({ active, className }: { active: boolean; class
       cancelAnimationFrame(raf);
       pass.removeEventListener("pointermove", track);
       pass.removeEventListener("pointerleave", leave);
+      pass.removeEventListener("pointercancel", leave);
       resizeObserver.disconnect();
       visibility.disconnect();
       delete canvas.dataset.on;

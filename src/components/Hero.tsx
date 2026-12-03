@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { RouteGlobe, type GlobeTheme, type Place } from "./ui/route-globe";
+import HeroBackground from "./HeroBackground";
 import HeroBoard from "./HeroBoard";
 import TechText from "./ui/TechText";
 import { Button, Eyebrow } from "./ui";
@@ -43,6 +44,7 @@ export default function Hero() {
 
   return (
     <section id="top" className="relative flex flex-col justify-center overflow-hidden pb-12 pt-[104px] lg:min-h-[calc(100svh-50px)] lg:pb-12 lg:pt-[var(--nav-clear)]">
+      <HeroBackground />
       <div className="wrap grid items-center gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-x-10">
         <div className="relative z-10">
           <Eyebrow label="Software development studio" from="Colombo" to="Worldwide" />
@@ -74,7 +76,7 @@ export default function Hero() {
 
         {/* Route globe: drag to spin; it turns slowly on its own. */}
         <div className="relative mx-auto aspect-square w-[min(100%,520px)] lg:mr-[-4%] lg:w-[min(100%,calc(100svh-160px),760px)]">
-          <RouteGlobe hub={HUB} places={places} theme={PAPER} className="!absolute inset-0 [--rg-bleed:-22%]" />
+          <RouteGlobe hub={HUB} places={places} theme={PAPER} className="!absolute inset-0 [--rg-bleed:-22%]" style={{ background: "transparent" }} />
         </div>
       </div>
     </section>

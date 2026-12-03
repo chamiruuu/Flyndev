@@ -74,7 +74,7 @@ export default function Hero() {
 
         {/* Route globe: drag to spin; it turns slowly on its own. */}
         <div className="relative mx-auto aspect-square w-[min(100%,520px)] lg:mr-[-4%] lg:w-[min(100%,calc(100svh-160px),760px)]">
-          <RouteGlobe hub={HUB} places={places} theme={PAPER} className="!absolute inset-0 [--rg-bleed:-22%]" style={{ background: "transparent" }} />
+          <RouteGlobe hub={HUB} places={places} theme={PAPER} veil className="!absolute inset-0 [--rg-bleed:-22%]" style={{ background: "transparent" }} />
         </div>
       </div>
     </section>

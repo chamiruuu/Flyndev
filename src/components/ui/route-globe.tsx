@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import GlobeVeil from "./GlobeVeil";
 import { drawGlobe, landDots, rotate, slerp, toVec, type Vec3 } from "./route-globe-utils/globe";
 import "./global.css";
 
@@ -44,6 +45,8 @@ type Props = {
   places?: Place[];
   theme?: GlobeTheme;
   motion?: "full" | "reduced";
+  /** draw the globe through the dithered veil (GlobeVeil); the pointer reveals the normal globe */
+  veil?: boolean;
   className?: string;
   style?: CSSProperties;
 };
@@ -57,7 +60,7 @@ const NIGHT: GlobeTheme = {
   muted: "#7c8aa5",
 };
 
-export function RouteGlobe({ hub = MUSCAT, places = DEST, theme = NIGHT, motion = "full", className = "", style }: Props) {
+export function RouteGlobe({ hub = MUSCAT, places = DEST, theme = NIGHT, motion = "full", veil = false, className = "", style }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [hover, setHover] = useState<{ p: Place; x: number; y: number } | null>(null);
@@ -318,6 +321,7 @@ export function RouteGlobe({ hub = MUSCAT, places = DEST, theme = NIGHT, motion 
         role="img"
         aria-label={`A globe with ${places.length} flight routes from ${hub.name}`}
       />
+      {veil && <GlobeVeil source={canvas} host={host} />}
       {hover && (
         <div className="rg__tip" style={{ left: hover.x, top: hover.y }} aria-hidden="true">
           <strong>{hover.p.name}</strong>

@@ -224,7 +224,7 @@ export default function WhatWeFly() {
                       />
                       {/* lock brackets */}
                       <span
-                        className={`absolute inset-[-9px] transition-all duration-300 ${on ? "scale-100 opacity-100" : "scale-150 opacity-0"}`}
+                        className={`absolute inset-[-9px] transition-[transform,opacity] duration-300 ${on ? "scale-100 opacity-100" : "scale-150 opacity-0"}`}
                         aria-hidden
                       >
                         {["left-0 top-0 border-l border-t", "right-0 top-0 border-r border-t", "left-0 bottom-0 border-l border-b", "right-0 bottom-0 border-r border-b"].map((c) => (
@@ -243,7 +243,7 @@ export default function WhatWeFly() {
                     </span>
                     {/* data tag */}
                     <span
-                      className={`pointer-events-none absolute left-[calc(100%-4px)] top-[2px] whitespace-nowrap rounded-[4px] px-[6px] py-[3px] text-left font-mono text-[10.5px] leading-[1.25] tracking-[0.08em] transition-colors ${
+                      className={`pointer-events-none absolute left-[calc(100%-4px)] top-[2px] whitespace-nowrap rounded-[4px] px-[6px] py-1 text-left font-mono text-[10.5px] leading-[1.25] tracking-[0.08em] transition-colors ${
                         on ? "bg-ink text-paper" : "hidden bg-paper/80 text-ink sm:block"
                       }`}
                     >
@@ -273,9 +273,7 @@ function ScopeChrome() {
         <span className="text-ink">APP 118.70</span>
       </div>
       <div className="absolute right-4 top-4 flex items-center gap-2 font-mono text-micro text-muted sm:right-5 sm:top-5" aria-hidden>
-        <span className="relative size-[6px] rounded-full bg-orange">
-          <span className="absolute inset-0 rounded-full bg-orange motion-safe:animate-ping2" />
-        </span>
+        <span className="size-[6px] rounded-full bg-orange" />
         LIVE · 06 CONTACTS
       </div>
       <div className="absolute bottom-4 left-4 font-mono text-micro text-muted sm:bottom-5 sm:left-5" aria-hidden>

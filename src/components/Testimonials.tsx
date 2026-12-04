@@ -120,7 +120,7 @@ export default function Testimonials() {
                           </span>
                         </span>
                         <span
-                          className={`rounded-md px-2 py-[3px] font-mono text-micro ${
+                          className={`rounded-md px-2 py-1 font-mono text-micro ${
                             on && playing ? "bg-orange text-ink" : "bg-ok-soft text-ok"
                           }`}
                         >

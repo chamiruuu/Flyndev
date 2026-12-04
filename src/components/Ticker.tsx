@@ -30,14 +30,14 @@ export default function Ticker() {
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-paper to-transparent" aria-hidden />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-paper to-transparent" aria-hidden />
 
-      <div className="flex w-max py-[14px] motion-safe:animate-marquee group-hover:[animation-play-state:paused]" style={{ animationDuration: "70s" }} aria-hidden>
+      <div className="flex w-max py-4 motion-safe:animate-marquee group-hover:[animation-play-state:paused]" style={{ animationDuration: "70s" }} aria-hidden>
         {[0, 1].map((k) => (
           <ul key={k} className="flex shrink-0">
             {flights.map((f) => (
-              <li key={f.no} className="flex items-center gap-3 pr-10 font-mono text-label uppercase text-ink">
-                <span className="text-muted">{f.no}</span>
-                <span className="whitespace-nowrap">{f.text}</span>
-                <span className={`rounded-md px-2 py-[3px] text-micro ${TONE[f.st]}`}>{f.st}</span>
+              <li key={f.no} className="flex items-center gap-3 pr-10 text-ink">
+                <span className="font-mono text-label text-muted">{f.no}</span>
+                <span className="whitespace-nowrap text-[13px] font-medium">{f.text}</span>
+                <span className={`rounded-md px-2 py-1 text-[12px] font-medium ${TONE[f.st]}`}>{f.st}</span>
                 <Plane className="ml-4 size-[12px] rotate-90 text-orange/70" />
               </li>
             ))}

@@ -45,14 +45,12 @@ export default {
       keyframes: {
         marquee: { from: { transform: "translateX(0)" }, to: { transform: "translateX(-50%)" } },
         sweep: { from: { transform: "rotate(0deg)" }, to: { transform: "rotate(360deg)" } },
-        ping2: { "0%": { transform: "scale(1)", opacity: "0.6" }, "100%": { transform: "scale(3)", opacity: "0" } },
         dash: { to: { strokeDashoffset: "-40" } },
         float: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-8px)" } },
       },
       animation: {
         marquee: "marquee 40s linear infinite",
         sweep: "sweep 6s linear infinite",
-        ping2: "ping2 2s ease-out infinite",
         dash: "dash 1.6s linear infinite",
         float: "float 6s ease-in-out infinite",
       },

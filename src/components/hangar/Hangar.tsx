@@ -31,7 +31,7 @@ function ProgressCard({ stage }: { stage: Stage }) {
     <>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className={s.hSmall}>FD-118 · [Client name]</div>
+          <div className={s.hSmall}>FD-118 · Harbor Coffee</div>
           <div className="mt-1 text-[20px] font-medium tracking-[-0.03em]">Online store</div>
         </div>
         <span className={s.status}>
@@ -489,7 +489,7 @@ export default function Hangar() {
                         transition={env.reduce ? { duration: 0 } : SPRING}
                       >
                         <div
-                          className={`${s.card} ${f.card === "invoice" ? s.dark : ""} ${f.card === "update" ? s.pill : ""} ${f.card === "progress" ? "gap-[18px] px-6 py-[22px]" : ""} ${on ? s.cardOn : ""} cursor-target`}
+                          className={`${s.card} ${f.card === "invoice" ? s.dark : ""} ${f.card === "update" ? s.pill : ""} ${f.card === "progress" ? "gap-5 px-6 py-6" : ""} ${on ? s.cardOn : ""} cursor-target`}
                           aria-hidden={isApproval ? undefined : true}
                           onClick={() => pick(i, "card")}
                         >

@@ -155,7 +155,7 @@ export default function Nav() {
                   href={l.href}
                   tabIndex={sheet ? undefined : -1}
                   onClick={() => setSheet(false)}
-                  className="flex items-baseline justify-between py-[18px]"
+                  className="flex items-baseline justify-between py-5"
                 >
                   <span className="h-display text-[38px]">{l.label}</span>
                   <span className="font-mono text-label text-muted">GATE 0{i + 1}</span>

@@ -88,6 +88,10 @@ It replaces the coming-soon code on this branch only. The sections below about t
   page (dots bend and turn orange near the mouse, glide when idle, scroll with the page). Content always sits in front. Grey
   section bands use `.band` (grey painted at z-index -2, under the grid), never an opaque `bg-canvas` on a whole section, and a
   band must not make its own stacking context. The grid leaves a clear disc behind the globe (`.rg`) so the globe reads in front.
+- Owner picks (2026-12-05): `FlightProgress.tsx` (home only, lg+): dashed route on the right edge, one waypoint per section id,
+  a plane that sits on a waypoint when its section reaches the top; waypoints are links. `Takeoff.tsx` (root layout): any link to
+  /contact plays a ~1 s takeoff (plane + contrail from the clicked button, page fades to paper), then navigates; skipped with reduced
+  motion and modifier clicks. Boarding passes: the front pass gets an inked "CLEARED" stamp (`.stamp` in BoardingPassStack.module.css).
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route

@@ -8,6 +8,7 @@ import Hangar from "@/components/hangar/Hangar";
 import Approach from "@/components/Approach";
 import Testimonials from "@/components/Testimonials";
 import Footer from "@/components/footer/Footer";
+import FlightProgress from "@/components/FlightProgress";
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
         <Testimonials />
       </main>
       <Footer />
+      <FlightProgress />
     </>
   );
 }

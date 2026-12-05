@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_Bhaijaan_2, Geist_Mono, Labrada, Manrope, Michroma } from "next/font/google";
 import SiteCursor from "@/components/SiteCursor";
+import Takeoff from "@/components/Takeoff";
 import SiteGrid from "@/components/SiteGrid";
 import "./globals.css";
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteGrid />
         {children}
         <SiteCursor />
+        <Takeoff />
       </body>
     </html>
   );

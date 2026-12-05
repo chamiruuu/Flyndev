@@ -197,6 +197,12 @@ export default function BoardingPassStack({ projects }: { projects: Project[] })
                       </div>
                     </div>
                     <p className={s.brief}>{p.brief}</p>
+                    {front && (
+                      <span key={`stamp-${active}`} className={s.stamp} aria-hidden="true">
+                        <b>CLEARED</b>
+                        <small>{p.no} · CMB</small>
+                      </span>
+                    )}
                     <ul className={s.cargo}>
                       {p.cargo.map((c) => (
                         <li key={c}>{c}</li>

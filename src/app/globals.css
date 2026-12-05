@@ -242,15 +242,3 @@ html.pre:not(.lift) .hi {
   opacity: 0;
   transform: translateY(22px);
 }
-
-/* Section entrance (components/SectionEntrance.tsx): each heading word rises out of its own mask. The mask
-   reaches a little past the word so italic overhangs and descenders are never cut. */
-.wm {
-  display: inline-block;
-  vertical-align: top;
-  clip-path: inset(-0.35em -0.4em -0.12em -0.4em);
-}
-.wi {
-  display: inline-block;
-  transform-origin: 0 100%;
-}

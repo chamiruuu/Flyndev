@@ -101,9 +101,10 @@ It replaces the coming-soon code on this branch only. The sections below about t
   The hero waits for it: `.hi` items (stagger via `--i`) are held only while `html.pre:not(.lift)`; the loader adds `lift` and fires
   `fd:loaded` as the paper starts to lift. Anything else that should wait uses `onLoaderDone()` from `lib/preloader.ts`.
 - Section entrance (2026-12-05): `SectionEntrance.tsx` on the home page. On first view each section's pieces arrive in order:
-  heading words rise out of a mask from a blur, short text lifts from a blur, cards pop (scale up, tiny overshoot), list rows glide in.
+  the heading rises as one piece from a blur (never split into words: owner saw words arrive separately and snap), text lifts,
+  cards pop (scale up, tiny overshoot), list rows glide in.
   Web Animations only, cleaned up after. The owner rejected a scan-line + glyph-scramble version as ugly: keep it to clean
-  fade/pop-style motion. Headings keep real text until they animate; the same React text nodes are put back. Off with reduced motion.
+  fade/pop-style motion. The DOM is never rewritten. Off with reduced motion.
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route

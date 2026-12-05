@@ -14,7 +14,7 @@ import { HQ, getVisitor, type Visitor } from "@/lib/visitor";
  *  4. Wrap: the flat map curls up into a sphere that lands exactly on the hero globe, while the paper
  *     fades, so the loader hands over to the real globe in one move.
  *
- * Once per browser session, 1.1 s minimum and 3 s maximum before touchdown. The inline script in the root
+ * Once per browser session; about 6 s in all when the page is already loaded (owner: v2 was too fast). The inline script in the root
  * layout adds `pre` to <html> before paint; without it (JS off, reduced motion, already seen) CSS hides this.
  */
 const PLANE_D = "M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z";
@@ -22,11 +22,11 @@ const RAD = Math.PI / 180;
 const LAT_N = 78;
 const LAT_S = -58;
 const STEP = 2;
-const MIN_S = 1.5;
-const BURST = 0.75; // the map forms before the plane leaves
-const MAX_S = 3;
-const HOLD = 0.35; // seconds between touchdown and the wrap
-const WRAP = 0.9; // seconds the map takes to become the globe
+const BURST = 1.2; // the map forms before the plane leaves
+const FLIGHT = 2.8; // seconds from takeoff to touchdown when the page is already loaded
+const MAX_S = 7; // give up waiting for the load event after this
+const HOLD = 0.8; // seconds between touchdown and the wrap
+const WRAP = 1.6; // seconds the map takes to become the globe
 const FALLBACK = { city: "Singapore", code: "SIN", lat: 1.35, lon: 103.82 };
 const INK = "20, 20, 20";
 const OR = "244, 81, 30";
@@ -120,7 +120,7 @@ export default function Preloader() {
             fy: f.y,
             sx: prev ? prev.sx : W / 2 + Math.cos(ang) * far,
             sy: prev ? prev.sy : H / 2 + Math.sin(ang) * far,
-            delay: prev ? prev.delay : ((lon + 180) / 360) * 0.3 + Math.random() * 0.1,
+            delay: prev ? prev.delay : 0.05 + ((lon + 180) / 360) * 0.25 + Math.random() * 0.1,
             wd: prev ? prev.wd : ((lon + 180) / 360) * 0.22 + Math.random() * 0.06,
           });
           k++;
@@ -192,9 +192,12 @@ export default function Preloader() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (e > MAX_S) ready = true;
-      const target = ready && e > MIN_S ? 100 : 90 * (1 - Math.exp(-Math.max(0, e - BURST) / 0.8));
-      v += (target - v) * Math.min(1, dt * (ready ? 6 : 4));
-      if (ready && e > MIN_S && v > 99.4) v = 100;
+      // a steady flight; if the page is still loading, the plane holds short of the runway at 92
+      const tp = clamp((e - BURST) / FLIGHT);
+      const curve = 100 * (tp * tp * (3 - 2 * tp));
+      const target = ready ? curve : Math.min(curve, 92);
+      v += (target - v) * Math.min(1, dt * 8);
+      if (ready && tp >= 1 && v > 99.5) v = 100;
       if (v === 100 && !landedAt) {
         landedAt = now;
         globe = globeTarget();
@@ -211,14 +214,14 @@ export default function Preloader() {
       const plane = pts.length ? at(u) : { ...proj(HQ.lon, HQ.lat), i: 0 };
       const lensR = Math.max(36, map.w * 0.09);
       const dst = d && !d.local ? proj(d.lon, d.lat) : proj(HQ.lon, HQ.lat);
-      const shockR = landedAt ? since * Math.max(W, H) * 1.1 : -1;
+      const shockR = landedAt ? since * Math.max(W, H) * 0.7 : -1;
       const dotR = Math.max(0.7, Math.min(1.25, map.w / 1000));
 
       // the dots: burst in, bend around the plane, ride the shockwave, then wrap into the globe
       ctx.fillStyle = `rgba(${INK}, 0.26)`;
       const hot: { x: number; y: number; s: number; a: number }[] = [];
       for (const p of dots) {
-        const a = outCubic(clamp((e - p.delay) / 0.5));
+        const a = outCubic(clamp((e - p.delay) / 0.85));
         if (a <= 0) continue;
         let x = p.sx + (p.fx - p.sx) * a;
         let y = p.sy + (p.fy - p.sy) * a;

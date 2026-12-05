@@ -95,7 +95,7 @@ It replaces the coming-soon code on this branch only. The sections below about t
 - Preloader (owner pick, 2026-12-05): `Preloader.tsx`, mounted first in the root layout. A flat dot map (same land mask as the
   globe), a plane flying from Colombo to the visitor's city (a loop for Colombo visitors, Singapore if the lookup is slow), and a
   0-100 count bottom right tied to fonts + window load; dots burst in, a shockwave on touchdown, then the map wraps onto the
-  hero globe (same yaw/tilt) as the paper fades. Once per session (sessionStorage `fd-pre`), about 3-4 s in all. An
+  hero globe (same yaw/tilt) as the paper fades. Once per session (sessionStorage `fd-pre`), about 6.5 s in all (owner found 4 s too fast, 2026-12-05). An
   inline script in layout.tsx adds `html.pre` before paint; without it (JS off, reduced motion, already seen) CSS hides it.
   Never use browser-only APIs (Path2D etc.) at module level in client components: it breaks the server render.
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.

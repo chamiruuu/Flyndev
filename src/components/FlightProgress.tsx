@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Owner's pick (2026-12-05): the home page as one flight. A thin dashed route on the right edge with one
  * waypoint per section; a small plane rides it with the scroll and sits exactly on a waypoint when that
- * section reaches the top. Waypoints are links, so the route doubles as section navigation.
+ * section reaches the top. Decorative only (owner, 2026-12-05): the dots are not links, and the plane shows
+ * only while the page is scrolling.
  * Desktop only (lg+); phones keep the page clean. Scroll-tied, so it moves only when the visitor moves.
  */
 const STOPS = [
@@ -50,22 +51,31 @@ export default function FlightProgress() {
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
+    // the plane only shows while the page is moving, then fades out
+    let hide = 0;
+    const onScroll = () => {
+      kick();
+      planeRef.current?.style.setProperty("opacity", "1");
+      window.clearTimeout(hide);
+      hide = window.setTimeout(() => planeRef.current?.style.setProperty("opacity", "0"), 900);
+    };
     update();
-    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", kick);
     const ro = new ResizeObserver(kick);
     ro.observe(document.body);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", kick);
+      window.clearTimeout(hide);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", kick);
       ro.disconnect();
     };
   }, []);
 
   return (
-    <nav
-      aria-label="Page sections"
+    <div
+      aria-hidden
       className="pointer-events-none fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 lg:block xl:right-7"
       style={{ "--fp-h": "min(46vh, 420px)" } as React.CSSProperties}
     >
@@ -77,37 +87,21 @@ export default function FlightProgress() {
           style={{ transform: "scaleY(0)" }}
           aria-hidden
         />
-        <ol>
-          {STOPS.map((st, i) => {
-            const passed = i <= at;
-            return (
-              <li key={st.id} className="absolute left-1/2" style={{ top: `${(i / (STOPS.length - 1)) * 100}%` }}>
-                <a
-                  href={`/#${st.id}`}
-                  aria-label={`${st.name}`}
-                  aria-current={i === at ? "location" : undefined}
-                  className="cursor-target group pointer-events-auto absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange"
-                >
-                  <span
-                    className={`block size-[7px] rounded-full border transition-colors duration-300 ${
-                      passed ? "border-ink bg-ink" : "border-line-strong bg-paper group-hover:border-ink"
-                    }`}
-                  />
-                  <span className="pointer-events-none absolute right-6 top-1/2 flex -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-md bg-paper/90 px-2 py-1 opacity-0 shadow-float transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                    <span className="font-mono text-micro text-muted">{st.code}</span>
-                    <span className="text-[13px] font-medium text-ink">{st.name}</span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-        <span ref={planeRef} className="absolute left-1/2 top-0" style={{ transform: "translate(-50%, -50%)" }} aria-hidden>
+        {STOPS.map((st, i) => (
+          <span
+            key={st.id}
+            className={`absolute left-1/2 block size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full border transition-colors duration-300 ${
+              i <= at ? "border-ink bg-ink" : "border-line-strong bg-paper"
+            }`}
+            style={{ top: `${(i / (STOPS.length - 1)) * 100}%` }}
+          />
+        ))}
+        <span ref={planeRef} className="absolute left-1/2 top-0 transition-opacity duration-300" style={{ transform: "translate(-50%, -50%)", opacity: 0 }}>
           <svg viewBox="0 0 24 24" className="block size-[14px] rotate-180 text-orange" fill="currentColor">
             <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
           </svg>
         </span>
       </div>
-    </nav>
+    </div>
   );
 }

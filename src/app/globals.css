@@ -242,3 +242,42 @@ html.pre:not(.lift) .hi {
   opacity: 0;
   transform: translateY(22px);
 }
+
+/* Section entrance, "scan to clear" (components/SectionEntrance.tsx): the gate line, its wash and readout */
+.sc {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  z-index: 30;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease);
+}
+.sc-line {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-orange) 10%, var(--c-orange) 90%, transparent);
+}
+.sc-wash {
+  position: absolute;
+  inset: auto 0 1px;
+  height: 120px;
+  background: linear-gradient(to bottom, rgb(244 81 30 / 0), rgb(244 81 30 / 0.08));
+}
+.sc-tag {
+  position: absolute;
+  right: clamp(20px, 5vw, 72px);
+  bottom: 10px;
+  font: 500 10.5px/1 var(--font-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: var(--c-orange-ink);
+  font-variant-numeric: tabular-nums;
+}
+.fw {
+  white-space: nowrap;
+}
+.fl {
+  display: inline-block;
+  text-align: center;
+  transform-origin: 50% 55%;
+}

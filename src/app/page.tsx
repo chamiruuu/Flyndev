@@ -9,6 +9,7 @@ import Approach from "@/components/Approach";
 import Testimonials from "@/components/Testimonials";
 import Footer from "@/components/footer/Footer";
 import FlightProgress from "@/components/FlightProgress";
+import SectionEntrance from "@/components/SectionEntrance";
 
 export default function Home() {
   return (
@@ -26,6 +27,7 @@ export default function Home() {
       </main>
       <Footer />
       <FlightProgress />
+      <SectionEntrance />
     </>
   );
 }

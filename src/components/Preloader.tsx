@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isLand, rotate, toVec } from "@/components/ui/route-globe-utils/globe";
 import { HQ, getVisitor, type Visitor } from "@/lib/visitor";
+import { LOADED_EVENT } from "@/lib/preloader";
 
 /**
  * The loading screen (owner pick 2026-12-05, then "make it crazy"): one continuous flight in four acts.
@@ -77,6 +78,7 @@ export default function Preloader() {
     const PLANE = new Path2D(PLANE_D); // browser only
 
     let ready = false;
+    let lifted = false;
     Promise.all([
       document.fonts?.ready ?? Promise.resolve(),
       new Promise<void>((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", () => r(), { once: true }))),
@@ -351,11 +353,18 @@ export default function Preloader() {
       if (countRef.current) countRef.current.textContent = String(Math.floor(v)).padStart(3, "0");
       if (statusRef.current) statusRef.current.textContent = status(v);
 
+      // the hero starts its entrance as the paper begins to lift
+      if (!lifted && wrap > 0.4) {
+        lifted = true;
+        html.classList.add("lift");
+        window.dispatchEvent(new Event(LOADED_EVENT));
+      }
+
       if (wrap >= 1) {
         try {
           sessionStorage.setItem("fd-pre", "1");
         } catch {}
-        html.classList.remove("pre");
+        html.classList.remove("pre", "lift");
         setGone(true);
         return;
       }

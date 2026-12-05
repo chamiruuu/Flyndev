@@ -45,31 +45,34 @@ export default function Hero() {
     <section id="top" className="relative flex flex-col justify-center overflow-hidden pb-12 pt-[104px] lg:min-h-[calc(100svh-50px)] lg:pb-12 lg:pt-[var(--nav-clear)]">
       <div className="wrap grid items-center gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-x-10">
         <div className="relative z-10">
-          <Eyebrow label="Software development studio" from="Colombo" to="Worldwide" />
+          {/* `hi` items rise in, one after another, once the preloader lifts (globals.css) */}
+          <Eyebrow label="Software development studio" from="Colombo" to="Worldwide" className="hi" />
           {/* Two lines, as in the Figma; phones break each line in two. The widest line is measured to fit
               its column at every size, and the height limit keeps the hero on one laptop screen. */}
           <h1 className="h-display mt-8 text-[clamp(46px,14.4vw,60px)] sm:text-[clamp(56px,8.6vw,84px)] lg:text-[clamp(44px,5.2vw,86px)]">
-            <span className="block">
+            <span className="hi block [--i:1]">
               Your next <span className="max-sm:block">digital move</span>
             </span>
-            <span className="block">
+            <span className="hi block [--i:2]">
               is cleared for{" "}
               <span className="max-sm:block">
                 <TechText text="takeoff." className="accent" dashLength={4} dashGap={2} specks={15} clickKick />
               </span>
             </span>
           </h1>
-          <p className="lede mt-8 !max-w-[32rem] lg:[@media(max-height:860px)]:mt-6">
+          <p className="hi lede mt-8 !max-w-[32rem] [--i:3] lg:[@media(max-height:860px)]:mt-6">
             Every business has its own way of operating, its own challenges and its own opportunities. We take the time
             to understand what makes yours work, find where it can improve, and engineer software that makes a real
             difference.
           </p>
-          <div className="mt-10 flex flex-wrap gap-3 lg:[@media(max-height:860px)]:mt-6 lg:max-xl:gap-y-0">
+          <div className="hi mt-10 flex flex-wrap gap-3 [--i:4] lg:[@media(max-height:860px)]:mt-6 lg:max-xl:gap-y-0">
             <Button href="/contact" label="Start your flight" />
             <Button href="/#route" label="See the flight path" variant="ghost" className="lg:max-xl:!px-0" />
           </div>
 
-          <HeroBoard />
+          <div className="hi [--i:5]">
+            <HeroBoard />
+          </div>
         </div>
 
         {/* Route globe: drag to spin; it turns slowly on its own. */}

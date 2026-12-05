@@ -133,7 +133,7 @@ body {
     @apply font-sans text-[13px] font-medium leading-[1.4] tracking-normal text-muted;
   }
   .lede {
-    @apply max-w-prose text-[17px] leading-[1.6] text-muted sm:text-[18px];
+    @apply max-w-prose text-[16px] leading-[1.6] text-muted sm:text-[17px];
     text-wrap: pretty;
   }
 
@@ -230,4 +230,15 @@ html.pre #pre {
 }
 html.pre {
   overflow: hidden;
+}
+/* Hero entrance: only while the preloader is up are the hero lines held back; they rise in one after another
+   (--i is the order) when it adds `lift`. Without the preloader they are simply there. */
+.hi {
+  transition:
+    opacity 0.8s var(--ease) calc(var(--i, 0) * 90ms),
+    transform 0.9s var(--ease) calc(var(--i, 0) * 90ms);
+}
+html.pre:not(.lift) .hi {
+  opacity: 0;
+  transform: translateY(22px);
 }

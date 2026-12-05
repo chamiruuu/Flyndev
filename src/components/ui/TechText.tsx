@@ -8,6 +8,7 @@
  * While nobody is pointing, the reveal sweeps along the word by itself. Without JavaScript it is plain text.
  */
 import { useEffect, useRef } from "react";
+import { onLoaderDone } from "@/lib/preloader";
 import "./TechText.css";
 
 const LABEL_FONT = "10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -101,6 +102,7 @@ export default function TechText({
     const area = (root.closest("section") as HTMLElement | null) ?? document.body;
     let glyphs: Glyph[] = [];
     let clock = 0;
+    let cleared = false; // the self-sweep waits for the preloader to lift
     let pulse = 0;
     let placed = false;
     let dragging = -1;
@@ -356,7 +358,7 @@ export default function TechText({
       last = now;
       pulse += dt;
 
-      const sweeping = sweep && !reducedMotion && !pointer.inside && dragging < 0;
+      const sweeping = sweep && cleared && !reducedMotion && !pointer.inside && dragging < 0;
       if (sweeping) clock += dt * speed;
       const active = pointer.inside || sweeping || dragging >= 0;
       let targetX = pointer.x;
@@ -557,9 +559,15 @@ export default function TechText({
       relayout();
     };
     document.fonts.ready.then(ready, ready);
+    const stopWaiting = onLoaderDone(() => {
+      cleared = true;
+      clock = 0;
+      wake();
+    });
 
     return () => {
       alive = false;
+      stopWaiting();
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();

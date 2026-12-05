@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Plane } from "./ui";
 import FlapText from "./ui/flap";
 import { HQ, distanceKm, formatCoords, useVisitor } from "@/lib/visitor";
+import { onLoaderDone } from "@/lib/preloader";
 
 /**
  * This visit as a flight, on split-flap tiles with no titles: flight number, Colombo to the visitor (or WWW,
@@ -41,8 +42,12 @@ export default function HeroBoard() {
       if (hundredths.current) hundredths.current.textContent = String(Math.floor(d.getMilliseconds() / 10)).padStart(2, "0");
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    // the tiles flap in once the preloader lifts, so the flip is seen
+    const stopWaiting = onLoaderDone(() => {
+      raf = requestAnimationFrame(tick);
+    });
     return () => {
+      stopWaiting();
       cancelAnimationFrame(raf);
       clearTimeout(timer);
     };

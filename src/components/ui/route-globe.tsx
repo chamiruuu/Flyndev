@@ -14,7 +14,7 @@ import "./global.css";
  * beside its pin (used for "YOU"), and the pointerleave listener is removed on unmount.
  *
  * Flyndev interaction (owner asked for something bolder, 2026-12-03):
- *  - hover: land dots near the pointer push outward and glow orange (the site grid's lens), with a reticle
+ *  - hover: land dots near the pointer push outward and swell (no orange, owner 2026-12-05), with a coordinates label
  *    showing the coordinates under the pointer
  *  - click or tap anywhere on Earth: a shockwave runs over the surface from that spot and a new flight
  *    takes off from the hub to it, lands, shows its flight number, then fades

@@ -73,7 +73,7 @@ type View = { cx: number; cy: number; r: number; yaw: number; tilt: number };
 export type Wave = { v: Vec3; front: number; amp: number };
 /**
  * Flyndev effects on the land dots:
- *  - lens: near the pointer the dots push outward, swell and turn the accent colour (the site grid's language)
+ *  - lens: near the pointer the dots push outward and swell (ink only, owner asked for no orange on hover, 2026-12-05)
  *  - waves: a ring travels over the sphere; dots on it lift off the surface and flash the accent colour
  */
 export type GlobeFx = { lens?: { x: number; y: number; on: number; reach: number }; waves?: Wave[]; accent: string };
@@ -153,7 +153,6 @@ export function drawGlobe(
           py += (dy / d) * f * 12;
         }
         s *= 1 + f * 0.9;
-        heat = Math.max(heat, f * 0.85);
       }
     }
     const p = heat > 0.3 ? hot[Math.min(HOT - 1, Math.floor(((heat - 0.3) / 0.7) * HOT))] : paths[Math.min(BANDS - 1, Math.floor(z * BANDS))];

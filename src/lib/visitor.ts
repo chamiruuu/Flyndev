@@ -100,13 +100,18 @@ async function fromServer(): Promise<Visitor | null> {
 
 let cached: Promise<Visitor | null> | null = null;
 
+/** The same one-per-page-view lookup as useVisitor, as a promise (the preloader uses it). */
+export function getVisitor() {
+  cached ??= fromServer().then((s) => s ?? fromTimeZone().catch(() => null));
+  return cached;
+}
+
 /** The visitor's approximate city: from the server when it knows, else from the time zone. One lookup per page view. */
 export function useVisitor() {
   const [v, setV] = useState<Visitor | null>(null);
   useEffect(() => {
     let live = true;
-    cached ??= fromServer().then((s) => s ?? fromTimeZone().catch(() => null));
-    cached.then((res) => live && setV(res));
+    getVisitor().then((res) => live && setV(res));
     return () => {
       live = false;
     };

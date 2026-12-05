@@ -92,6 +92,11 @@ It replaces the coming-soon code on this branch only. The sections below about t
   a plane that sits on a waypoint when its section reaches the top and shows only while scrolling; dots are decorative, not links. `Takeoff.tsx` (root layout): any link to
   /contact plays a ~1 s takeoff (plane + contrail from the clicked button, page fades to paper), then navigates; skipped with reduced
   motion and modifier clicks. Boarding passes: the front pass gets an inked "CLEARED" stamp (`.stamp` in BoardingPassStack.module.css).
+- Preloader (owner pick, 2026-12-05): `Preloader.tsx`, mounted first in the root layout. A flat dot map (same land mask as the
+  globe), a plane flying from Colombo to the visitor's city (a loop for Colombo visitors, Singapore if the lookup is slow), and a
+  0-100 count bottom right tied to fonts + window load. Once per session (sessionStorage `fd-pre`), 0.9 s min, 3 s max. An
+  inline script in layout.tsx adds `html.pre` before paint; without it (JS off, reduced motion, already seen) CSS hides it.
+  Never use browser-only APIs (Path2D etc.) at module level in client components: it breaks the server render.
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route

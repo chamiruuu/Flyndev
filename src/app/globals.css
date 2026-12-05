@@ -219,3 +219,15 @@ html.js .rv:not(.in) {
     opacity: 0;
   }
 }
+
+/* Preloader (owner pick, 2026-12-05): hidden unless the inline script in layout.tsx adds `pre` to <html>
+   before paint (first visit this session, JS on, no reduced motion). */
+#pre {
+  display: none;
+}
+html.pre #pre {
+  display: flex;
+}
+html.pre {
+  overflow: hidden;
+}

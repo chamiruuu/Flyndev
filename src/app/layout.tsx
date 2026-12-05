@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Baloo_Bhaijaan_2, Geist_Mono, Labrada, Manrope, Michroma } from "next/font/google";
 import SiteCursor from "@/components/SiteCursor";
 import Takeoff from "@/components/Takeoff";
+import Preloader from "@/components/Preloader";
 import SiteGrid from "@/components/SiteGrid";
 import "./globals.css";
 
@@ -31,10 +32,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         {/* Marks JS as on before paint, so scroll reveals (.rv) only hide content when they can show it. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* First visit this session (and motion allowed): show the flight preloader before anything paints. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(!sessionStorage.getItem('fd-pre')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('pre')}catch(e){}",
+          }}
+        />
       </head>
       <body
         className={`${manrope.variable} ${baloo.variable} ${labrada.variable} ${geistMono.variable} ${michroma.variable}`}
       >
+        <Preloader />
         <SiteGrid />
         {children}
         <SiteCursor />

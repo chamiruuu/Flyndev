@@ -35,7 +35,7 @@ export function slerp(a: Vec3, b: Vec3, u: number): Vec3 {
 }
 
 let maskBytes: Uint8Array | null = null;
-function isLand(lon: number, lat: number) {
+export function isLand(lon: number, lat: number) {
   if (!maskBytes) {
     const bin = atob(LAND_MASK);
     maskBytes = new Uint8Array(bin.length);

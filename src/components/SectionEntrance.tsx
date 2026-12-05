@@ -3,36 +3,75 @@
 import { useEffect } from "react";
 
 /**
- * First-scroll entrance for the home sections (owner, 2026-12-05: "think of a crazy way"): scan to clear.
- * Each section below the fold waits empty behind a thin orange gate line tagged "SVC · hold". When it comes
- * into view the line sweeps down like a radar scan and the section is revealed behind it, with a running
- * readout; as the line reaches a heading, its letters flip through random characters like a departure board
- * and settle. Once per section per page view. Nothing happens with reduced motion or without JavaScript, and
- * sections already on screen when the page opens are left alone.
- *
- * The heading flip borrows React's text nodes for about a second and puts the very same nodes back.
+ * First-scroll entrance for the home sections (owner, 2026-12-05: "fade in, pop in, but modern and unique";
+ * a scan-line version was rejected as ugly). When a section first comes into view its pieces arrive one
+ * after another:
+ *  - the heading's words rise out of a mask, each from a soft blur, with a slight tilt;
+ *  - short text and labels lift out of a blur;
+ *  - cards and panels pop: up from a little smaller, overshoot a hair, settle;
+ *  - list rows glide in from the left.
+ * Once per section per page view, Web Animations only (transform, opacity, filter), cleaned up when done.
+ * Nothing happens with reduced motion or without JavaScript, and sections already on screen are left alone.
+ * The heading split borrows React's text nodes while it runs and puts the very same nodes back.
  */
-const SECTIONS: [id: string, code: string, scan: boolean][] = [
-  ["services", "SVC", true],
-  ["flights", "FLT", true],
-  ["route", "RTE", false], // pinned and several screens tall: heading only
-  ["hangar", "HGR", true],
-  ["about", "WHY", true],
-  ["stories", "ARR", true],
-];
-const SPEED = 760; // px per second after a short ease-in: about 1.3 s for a one-screen section
-const PARK = 28; // where the gate line waits, inside the section's top padding
-const GLYPHS = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789#/+";
-const rand = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+const IDS = ["services", "flights", "route", "hangar", "about", "stories"];
+const EASE = "cubic-bezier(.16,1,.3,1)"; // expo out
+const STEP = 85; // ms between pieces
 
-type Cell = { el: HTMLSpanElement; ch: string; at: number; flips: number; done: boolean };
+const visible = (e: Element) => {
+  const r = e.getBoundingClientRect();
+  const cs = getComputedStyle(e);
+  return r.width > 4 && r.height > 4 && cs.position !== "absolute" && cs.position !== "fixed" && cs.display !== "none";
+};
 
-/** Split a heading into flip cells; returns a runner and a restore. */
-function prepareHeading(h: HTMLElement) {
-  const label = (h.textContent ?? "").replace(/\s+/g, " ").trim();
-  h.setAttribute("aria-label", label);
+/** The pieces of a section, in reading order: header parts one by one, big blocks split one level. */
+function pieces(section: HTMLElement) {
+  let root: Element = section;
+  for (let kids = [...root.children].filter(visible); kids.length === 1; kids = [...root.children].filter(visible)) root = kids[0];
+  const out: HTMLElement[] = [];
+  const add = (el: HTMLElement, depth: number) => {
+    if (el.tagName === "H2") return void out.push(el);
+    const kids = [...el.children].filter(visible) as HTMLElement[];
+    if (el.querySelector("h2") || (depth < 2 && kids.length >= 2 && el.getBoundingClientRect().height > 360)) {
+      kids.forEach((k) => add(k, depth + 1));
+      return;
+    }
+    if (el.getBoundingClientRect().height > window.innerHeight * 1.4) return; // pinned or very tall: leave it
+    out.push(el);
+  };
+  ([...root.children].filter(visible) as HTMLElement[]).forEach((c) => add(c, 0));
+  return out;
+}
+
+type Kind = "words" | "lift" | "pop" | "row";
+const kindOf = (el: HTMLElement): Kind => {
+  if (el.tagName === "H2") return "words";
+  if (el.tagName === "LI") return "row";
+  return el.getBoundingClientRect().height >= 120 ? "pop" : "lift";
+};
+
+const FRAMES: Record<Exclude<Kind, "words">, Keyframe[]> = {
+  lift: [
+    { opacity: 0, transform: "translateY(18px)", filter: "blur(8px)" },
+    { opacity: 1, transform: "none", filter: "blur(0)" },
+  ],
+  row: [
+    { opacity: 0, transform: "translateX(-28px)", filter: "blur(6px)" },
+    { opacity: 1, transform: "none", filter: "blur(0)" },
+  ],
+  pop: [
+    { opacity: 0, transform: "translateY(44px) scale(.93)", filter: "blur(10px)" },
+    { opacity: 1, transform: "translateY(-3px) scale(1.008)", filter: "blur(0)", offset: 0.62 },
+    { opacity: 1, transform: "none", filter: "blur(0)" },
+  ],
+};
+const DURATION: Record<Exclude<Kind, "words">, number> = { lift: 900, row: 800, pop: 1150 };
+
+/** Wrap each word of a heading in a mask; returns the inner word spans and a restore. */
+function splitWords(h: HTMLElement) {
+  h.setAttribute("aria-label", (h.textContent ?? "").replace(/\s+/g, " ").trim());
   const swaps: { original: Text; added: Node[] }[] = [];
-  const cells: Cell[] = [];
+  const words: HTMLSpanElement[] = [];
   const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
   const texts: Text[] = [];
   while (walker.nextNode()) texts.push(walker.currentNode as Text);
@@ -45,195 +84,113 @@ function prepareHeading(h: HTMLElement) {
         added.push(document.createTextNode(part));
         continue;
       }
+      const mask = document.createElement("span");
+      mask.className = "wm";
+      mask.setAttribute("aria-hidden", "true");
       const word = document.createElement("span");
-      word.className = "fw";
-      for (const ch of part) {
-        const el = document.createElement("span");
-        el.className = "fl";
-        el.textContent = ch;
-        word.append(el);
-        cells.push({ el, ch, at: 0, flips: 3 + Math.floor(Math.random() * 4), done: false });
-      }
-      added.push(word);
+      word.className = "wi";
+      word.textContent = part;
+      mask.append(word);
+      words.push(word);
+      added.push(mask);
     }
     node.before(...added);
     node.remove();
     swaps.push({ original: node, added });
   }
-  // lock each cell to its letter's width so the scramble never reflows the line
-  for (const c of cells) c.el.style.width = `${c.el.getBoundingClientRect().width}px`;
-  for (const c of cells) {
-    c.el.textContent = rand();
-    c.el.style.opacity = "0.35";
-  }
   const restore = () => {
     for (const { original, added } of swaps) {
-      added[0]?.parentNode?.insertBefore(original, added[0]);
+      if (!added[0]?.parentNode) continue;
+      added[0].parentNode.insertBefore(original, added[0]);
       for (const n of added) n.parentNode?.removeChild(n);
     }
     h.removeAttribute("aria-label");
   };
-  return { cells, restore };
+  return { words, restore };
 }
 
 export default function SectionEntrance() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return undefined;
 
-    type Run = {
-      section: HTMLElement;
-      code: string;
-      scan: boolean;
-      overlay?: HTMLDivElement;
-      tag?: HTMLSpanElement;
-      heads: { el: HTMLElement; top: number; started: boolean; cells: Cell[]; restore: () => void }[];
-      y: number;
-      t0: number;
-      last: number;
-      height: number;
-      running: boolean;
-      finished: boolean;
-      restorePos: string | null;
-    };
-    const runs: Run[] = [];
-    const active = new Set<Run>();
-    let raf = 0;
+    type Entry = { section: HTMLElement; items: HTMLElement[]; holds: Animation[]; done: boolean };
+    const entries: Entry[] = [];
+    const running = new Set<Animation>();
+    const restores: (() => void)[] = [];
 
-    const finish = (r: Run) => {
-      r.finished = true;
-      active.delete(r);
-      r.section.style.clipPath = "";
-      if (r.restorePos !== null) r.section.style.position = r.restorePos;
-      if (r.overlay) {
-        const o = r.overlay;
-        o.style.opacity = "0";
-        window.setTimeout(() => o.remove(), 400);
-      }
-    };
-
-    const frame = (now: number) => {
-      raf = 0;
-      for (const r of active) {
-        const t = (now - r.t0) / 1000;
-        const dt = Math.min(0.05, Math.max(0, (now - r.last) / 1000));
-        r.last = now;
-        // ease in for the first 0.35 s, then a steady sweep
-        const ramp = Math.min(1, t / 0.35);
-        r.y = Math.min(r.height, r.y + SPEED * ramp * ramp * dt);
-        if (r.scan) {
-          r.section.style.clipPath = `inset(-40px -50vw ${Math.max(0, r.height - r.y)}px -50vw)`;
-          if (r.overlay) r.overlay.style.transform = `translateY(${r.y}px)`;
-          if (r.tag) r.tag.textContent = `${r.code} ${String(Math.round((r.y / r.height) * 100)).padStart(3, "0")}`;
-        }
-        let headsBusy = false;
-        for (const h of r.heads) {
-          if (!h.started && (r.y >= h.top || !r.scan)) {
-            h.started = true;
-            h.cells.forEach((c, i) => (c.at = now + i * 24));
-          }
-          if (!h.started) {
-            headsBusy = true;
-            continue;
-          }
-          let left = 0;
-          for (const c of h.cells) {
-            if (c.done) continue;
-            left++;
-            if (now < c.at) continue;
-            const step = Math.floor((now - c.at) / 60);
-            const last = Number(c.el.dataset.step ?? -1);
-            if (step === last) continue;
-            c.el.dataset.step = String(step);
-            const settle = step >= c.flips;
-            c.el.textContent = settle ? c.ch : rand();
-            c.el.style.opacity = settle ? "" : "0.55";
-            c.el.animate([{ transform: "rotateX(-85deg)", opacity: 0.2 }, { transform: "none" }], {
-              duration: settle ? 200 : 90,
-              easing: "cubic-bezier(.2,.7,.3,1)",
-            });
-            if (settle) c.done = true;
-          }
-          if (left > 0) headsBusy = true;
-          else if (h.cells.length) {
-            h.cells = [];
-            window.setTimeout(h.restore, 220); // let the last flip land
-          }
-        }
-        if (r.y >= r.height && !headsBusy) finish(r);
-      }
-      if (active.size) raf = requestAnimationFrame(frame);
-    };
-
-    const start = (r: Run) => {
-      if (r.running || r.finished) return;
-      r.running = true;
-      r.t0 = performance.now();
-      r.last = r.t0;
-      r.height = r.scan ? r.section.offsetHeight : 1;
-      r.y = r.scan ? PARK : 1;
-      const top = r.section.getBoundingClientRect().top;
-      // headings keep their real text until now (crawlers and screen readers never see the scramble)
-      for (const h of r.heads) {
-        h.top = h.el.getBoundingClientRect().top - top;
-        const prepared = prepareHeading(h.el);
-        h.cells = prepared.cells;
-        h.restore = prepared.restore;
-      }
-      if (r.tag) r.tag.textContent = `${r.code} 000`;
-      active.add(r);
-      if (!raf) raf = requestAnimationFrame(frame);
-    };
-
-    for (const [id, code, scan] of SECTIONS) {
+    for (const id of IDS) {
       const section = document.getElementById(id);
-      if (!section) continue;
-      // already on screen (reload part-way down, anchor link): leave it as it is
-      if (section.getBoundingClientRect().top < window.innerHeight * 0.9) continue;
-      const r: Run = { section, code, scan, heads: [], y: 0, t0: 0, last: 0, height: 1, running: false, finished: false, restorePos: null };
-      for (const el of section.querySelectorAll<HTMLElement>("h2")) r.heads.push({ el, top: 0, started: false, cells: [], restore: () => {} });
-      if (scan) {
-        if (getComputedStyle(section).position === "static") {
-          r.restorePos = section.style.position;
-          section.style.position = "relative";
-        }
-        section.style.clipPath = `inset(-40px -50vw calc(100% - ${PARK}px) -50vw)`;
-        const overlay = document.createElement("div");
-        overlay.className = "sc";
-        overlay.setAttribute("aria-hidden", "true");
-        overlay.innerHTML = '<span class="sc-wash"></span><span class="sc-line"></span><span class="sc-tag"></span>';
-        r.tag = overlay.querySelector<HTMLSpanElement>(".sc-tag") ?? undefined;
-        if (r.tag) r.tag.textContent = `${code} · hold`;
-        // parked just inside the section's top padding, the gate line shows above the empty section
-        overlay.style.transform = `translateY(${PARK}px)`;
-        section.append(overlay);
-        r.overlay = overlay;
-      }
-      runs.push(r);
+      // already being read (reload part-way down, anchor link): leave it; a section only peeking in still waits
+      if (!section || section.getBoundingClientRect().top < window.innerHeight * 0.6) continue;
+      const items = pieces(section);
+      // hold every piece hidden until its section arrives (a paused animation, so no inline styles)
+      const holds = items.map((el) => {
+        const a = el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: "both" });
+        a.pause();
+        return a;
+      });
+      entries.push({ section, items, holds, done: false });
     }
 
-    const byEl = new Map(runs.map((r) => [r.section, r]));
+    const play = (e: Entry) => {
+      if (e.done) return;
+      e.done = true;
+      e.holds.forEach((a) => a.cancel());
+      let i = 0;
+      for (const el of e.items) {
+        const kind = kindOf(el);
+        if (kind === "words") {
+          const { words, restore } = splitWords(el);
+          restores.push(restore);
+          const base = i * STEP;
+          let last: Animation | null = null;
+          words.forEach((w, j) => {
+            last = w.animate(
+              [
+                { transform: "translateY(105%) rotate(5deg)", filter: "blur(6px)", opacity: 0 },
+                { transform: "none", filter: "blur(0)", opacity: 1 },
+              ],
+              { duration: 1000, delay: base + j * 55, easing: EASE, fill: "both" },
+            );
+            running.add(last);
+          });
+          if (last) (last as Animation).finished.then(restore, restore);
+          i += 2;
+          continue;
+        }
+        const a = el.animate(FRAMES[kind], { duration: DURATION[kind], delay: Math.min(i, 9) * STEP, easing: EASE, fill: "both" });
+        running.add(a);
+        a.finished.then(
+          () => {
+            a.cancel(); // hand the element back to its own styles
+            running.delete(a);
+          },
+          () => running.delete(a),
+        );
+        i++;
+      }
+    };
+
+    const bySection = new Map(entries.map((e) => [e.section, e]));
     const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const r = byEl.get(e.target as HTMLElement);
-          if (r && e.isIntersecting) {
-            start(r);
-            io.unobserve(e.target);
+      (list) => {
+        for (const it of list) {
+          const e = bySection.get(it.target as HTMLElement);
+          if (e && it.isIntersecting) {
+            play(e);
+            io.unobserve(it.target);
           }
         }
       },
-      { rootMargin: "0px 0px -38% 0px" },
+      { rootMargin: "0px 0px -22% 0px" },
     );
-    runs.forEach((r) => io.observe(r.section));
+    entries.forEach((e) => io.observe(e.section));
 
     return () => {
       io.disconnect();
-      cancelAnimationFrame(raf);
-      for (const r of runs) {
-        if (!r.finished) finish(r);
-        r.overlay?.remove();
-        for (const h of r.heads) h.restore(); // safe twice: it only moves nodes that are still out
-      }
+      entries.forEach((e) => e.holds.forEach((a) => a.cancel()));
+      running.forEach((a) => a.cancel());
+      restores.forEach((r) => r());
     };
   }, []);
 

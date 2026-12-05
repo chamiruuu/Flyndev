@@ -100,10 +100,10 @@ It replaces the coming-soon code on this branch only. The sections below about t
   Never use browser-only APIs (Path2D etc.) at module level in client components: it breaks the server render.
   The hero waits for it: `.hi` items (stagger via `--i`) are held only while `html.pre:not(.lift)`; the loader adds `lift` and fires
   `fd:loaded` as the paper starts to lift. Anything else that should wait uses `onLoaderDone()` from `lib/preloader.ts`.
-- Section entrance "scan to clear" (owner asked for something crazy, 2026-12-05): `SectionEntrance.tsx` on the home page. Sections
-  below the fold wait behind an orange gate line ("SVC · hold"); in view, the line sweeps down revealing the section (clip-path)
-  with a readout, and each h2 flips through random glyphs like a departure board. #route gets the heading only (pinned, tall).
-  Headings keep their real text until the scan starts; the same React text nodes are put back. Off with reduced motion.
+- Section entrance (2026-12-05): `SectionEntrance.tsx` on the home page. On first view each section's pieces arrive in order:
+  heading words rise out of a mask from a blur, short text lifts from a blur, cards pop (scale up, tiny overshoot), list rows glide in.
+  Web Animations only, cleaned up after. The owner rejected a scan-line + glyph-scramble version as ugly: keep it to clean
+  fade/pop-style motion. Headings keep real text until they animate; the same React text nodes are put back. Off with reduced motion.
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route

@@ -17,6 +17,8 @@ export const site = {
 export type MockKey = "hangar" | "site" | "cafe" | "ledger";
 export type Project = {
   no: string;
+  /** its case study lives at /flights/<slug> */
+  slug: string;
   name: string;
   svc: string;
   /** destination airport code and city. DEMO values for now: replace with each client's real city */
@@ -33,9 +35,13 @@ export type Project = {
   href: string;
 };
 
+/** Only finished projects are listed on /flights (owner, 2026-12-05: "only completed ones will be here"). */
+export const isLanded = (p: Project) => p.cls === "land";
+
 export const projects: Project[] = [
   {
     no: "FLY-001",
+    slug: "hangar",
     name: "HANGAR",
     svc: "CLIENT PORTAL",
     to: "SIN",
@@ -49,10 +55,11 @@ export const projects: Project[] = [
     brief:
       "Flyndev's own client portal. Every client sees their project's flight path, approvals, invoices and documents in one place.",
     cargo: ["Live timeline", "One-click approvals", "Invoices & files"],
-    href: "/flights#fly-001",
+    href: "/flights/hangar",
   },
   {
     no: "FLY-002",
+    slug: "flyndev-com",
     name: "FLYNDEV.COM",
     svc: "WEBSITE",
     to: "LON",
@@ -65,10 +72,11 @@ export const projects: Project[] = [
     route: "COMING SOON → FULL SITE",
     brief: "The site you are on, designed and built by Flyndev as a live example of how we work.",
     cargo: ["Aviation-themed design", "Interactive tower scope", "Built to be found"],
-    href: "/flights#fly-002",
+    href: "/flights/flyndev-com",
   },
   {
     no: "FLY-003",
+    slug: "harbor-coffee",
     name: "HARBOR COFFEE",
     svc: "WEBSITE",
     to: "MEL",
@@ -82,10 +90,11 @@ export const projects: Project[] = [
     brief:
       "A neighbourhood roaster needed a fast, warm site where customers can browse the menu and order ahead.",
     cargo: ["Mobile-first menu", "Order-ahead flow", "Local search setup"],
-    href: "/flights#fly-003",
+    href: "/flights/harbor-coffee",
   },
   {
     no: "FLY-004",
+    slug: "meridian-logistics",
     name: "MERIDIAN LOGISTICS",
     svc: "AUTOMATION",
     to: "DXB",
@@ -99,7 +108,7 @@ export const projects: Project[] = [
     brief:
       "A small freight team was re-keying shipment data by hand. We connected their tools and automated the reporting.",
     cargo: ["Connected tools", "Automatic daily reports", "Live dashboard"],
-    href: "/flights#fly-004",
+    href: "/flights/meridian-logistics",
   },
 ];
 

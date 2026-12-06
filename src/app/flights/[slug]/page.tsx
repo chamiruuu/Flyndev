@@ -32,11 +32,14 @@ const CHAPTERS = [
 
 const WAVE = Array.from({ length: 64 }, (_, i) => 6 + Math.round(Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.23)) * 30));
 
-/** where the three turbulence pins sit along the path on wide screens (left %, card above or below) */
+/**
+ * Where the three turbulence pins sit on wide screens. x/y are points ON the SVG path below (viewBox 0 0 1000 560,
+ * which maps 1:1 to the 560px-tall box), so each dot's centre lands exactly on the line at any width.
+ */
 const PINS = [
-  { left: "23%", above: true },
-  { left: "52%", above: false },
-  { left: "79%", above: true },
+  { x: 230, y: 280, above: true },
+  { x: 520, y: 270, above: false },
+  { x: 800, y: 280, above: true },
 ];
 
 export default async function FlightLogPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -70,12 +73,13 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                 <span className="accent">{log.title[1]}</span>
               </h1>
               <p className="lede mt-6">{log.lede}</p>
-              <dl className="mt-8 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-paper sm:grid-cols-4">
-                {log.facts.map((f, i) => (
-                  <div key={f.k} className={`p-4 ${i % 2 ? "border-l border-dashed border-line-strong" : ""} ${i > 1 ? "border-t border-dashed border-line-strong sm:border-t-0" : ""} ${i === 2 ? "sm:border-l" : ""}`}>
+              {/* gap-px over a line-coloured ground draws every divider the same, at any column count */}
+              <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-float sm:grid-cols-4">
+                {log.facts.map((f) => (
+                  <div key={f.k} className="flex min-h-[120px] flex-col bg-paper p-5 sm:p-6">
                     <dt className="font-mono text-micro text-faint">{f.k}</dt>
-                    <dd className="mt-2 text-[15px] font-semibold leading-tight">{f.v}</dd>
-                    <dd className="mt-1 text-[12px] text-muted">{f.sub}</dd>
+                    <dd className="mt-5 text-[18px] font-semibold leading-tight">{f.v}</dd>
+                    <dd className="mt-1.5 text-[13px] leading-snug text-muted">{f.sub}</dd>
                   </div>
                 ))}
               </dl>
@@ -198,30 +202,31 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                       <p className="mt-3 font-mono text-micro text-ok">● CLEARED IN {b.cleared.toUpperCase()}</p>
                     </div>
                   );
-                  const dot = (
-                    <span className="mx-auto grid size-[34px] place-items-center rounded-full bg-orange font-mono text-[11px] shadow-[0_0_0_6px_#fff1eb]">
-                      T{i + 1}
-                    </span>
-                  );
+                  const stem = <span className="mx-auto block h-14 w-0 border-l border-dashed border-line-strong" />;
                   return (
                     <div
                       key={b.title + i}
-                      className="absolute w-[260px] -translate-x-1/2"
-                      style={{ left: pin.left, top: pin.above ? 0 : 252 }}
+                      className="absolute size-0"
+                      style={{ left: `${pin.x / 10}%`, top: pin.y }}
                     >
-                      {pin.above ? (
-                        <>
-                          {card}
-                          <span className="mx-auto block h-[92px] w-0 border-l border-dashed border-line-strong" />
-                          {dot}
-                        </>
-                      ) : (
-                        <>
-                          {dot}
-                          <span className="mx-auto block h-16 w-0 border-l border-dashed border-line-strong" />
-                          {card}
-                        </>
-                      )}
+                      {/* the dot is centred on the path point itself */}
+                      <span className="absolute left-0 top-0 grid size-[34px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-orange font-mono text-[11px] shadow-[0_0_0_6px_#fff1eb]">
+                        T{i + 1}
+                      </span>
+                      {/* the card hangs off the dot, above or below, by a fixed stem */}
+                      <div className={`absolute left-0 w-[260px] -translate-x-1/2 ${pin.above ? "bottom-[17px]" : "top-[17px]"}`}>
+                        {pin.above ? (
+                          <>
+                            {card}
+                            {stem}
+                          </>
+                        ) : (
+                          <>
+                            {stem}
+                            {card}
+                          </>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -345,11 +350,11 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                 </svg>
               </span>
               <h2 className="h-display flex-1 text-[clamp(28px,3.4vw,40px)]">Connecting flights</h2>
-              <span className="hidden font-mono text-label sm:block">
-                {next.length} MORE
-              </span>
-              <span className="text-[36px] leading-none" aria-hidden>
-                →
+              <span className="flex items-center gap-3">
+                <span className="hidden font-mono text-label leading-none sm:block">{next.length} MORE</span>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="block shrink-0">
+                  <path d="M4 12h16M14 6l6 6-6 6" />
+                </svg>
               </span>
             </div>
             <p className="mt-4 text-[15px] text-muted">Your bags are on the belt. Grab a tag to board the next case study.</p>

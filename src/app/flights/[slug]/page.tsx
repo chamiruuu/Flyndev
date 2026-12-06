@@ -73,16 +73,36 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                 <span className="accent">{log.title[1]}</span>
               </h1>
               <p className="lede mt-6">{log.lede}</p>
-              {/* gap-px over a line-coloured ground draws every divider the same, at any column count */}
-              <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-float sm:grid-cols-4">
-                {log.facts.map((f) => (
-                  <div key={f.k} className="flex min-h-[120px] flex-col bg-paper p-5 sm:p-6">
-                    <dt className="font-mono text-micro text-faint">{f.k}</dt>
-                    <dd className="mt-5 text-[18px] font-semibold leading-tight">{f.v}</dd>
-                    <dd className="mt-1.5 text-[13px] leading-snug text-muted">{f.sub}</dd>
+              {/* the facts as a boarding-pass stub (owner, 2026-12-06: the boxed table had to go), same band and
+                  perforation language as the passes on the home page */}
+              <div className="relative mt-10 max-w-[560px] overflow-hidden rounded-2xl bg-paper shadow-float ring-1 ring-line">
+                <div className="flex items-center justify-between gap-4 bg-orange px-5 py-3 font-mono text-micro tracking-[0.14em] text-ink">
+                  <span className="truncate">
+                    {p.no} · {p.name}
+                  </span>
+                  <span className="shrink-0">FLIGHT FACTS</span>
+                </div>
+                {[log.facts.slice(0, 2), log.facts.slice(2)].map((row, r) => (
+                  <div key={r}>
+                    {/* the perforation between the two rows, punched at both edges */}
+                    {r > 0 && (
+                      <div aria-hidden className="relative mx-5 border-t-2 border-dashed border-line-strong sm:mx-6">
+                        <span className="absolute -left-[30px] top-[-11px] size-5 rounded-full bg-paper ring-1 ring-inset ring-line sm:-left-[34px]" />
+                        <span className="absolute -right-[30px] top-[-11px] size-5 rounded-full bg-paper ring-1 ring-inset ring-line sm:-right-[34px]" />
+                      </div>
+                    )}
+                    <dl className="grid grid-cols-2 gap-x-8 px-5 py-5 sm:px-6">
+                      {row.map((f) => (
+                        <div key={f.k}>
+                          <dt className="font-mono text-micro text-faint">{f.k}</dt>
+                          <dd className="mt-2 text-[18px] font-semibold leading-tight">{f.v}</dd>
+                          <dd className="mt-1 text-[13px] leading-snug text-muted">{f.sub}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
                 ))}
-              </dl>
+              </div>
             </div>
             <figure className="overflow-hidden rounded-card border border-line bg-paper shadow-float">
               <figcaption className="flex justify-between bg-ink px-5 py-2.5 font-mono text-micro text-canvas">

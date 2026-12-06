@@ -15,8 +15,7 @@ export default function FlightsPage() {
   return (
     <>
       <Nav />
-      {/* phones: plain white behind the list, the moving grid was distracting (owner, 2026-12-06) */}
-      <main className="pb-20 pt-[120px] max-md:bg-paper sm:pt-[140px]">
+      <main className="pb-20 pt-[120px] sm:pt-[140px]">
         <SectionHead
           className="wrap"
           as="h1"

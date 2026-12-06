@@ -36,7 +36,8 @@ export default function FlightList({ projects }: { projects: Project[] }) {
         </div>
       )}
 
-      <ul className="mt-6 border-t border-ink">
+      {/* phones: the project list sits on plain white, edge to edge (the moving grid behind it was distracting, owner 2026-12-06); the rest of the page keeps the grid */}
+      <ul className="mt-6 border-t border-ink max-md:mx-[calc(50%-50vw)] max-md:bg-paper max-md:px-[calc(50vw-50%)]">
         {shown.map((p) => (
           <li key={p.no} className="border-b border-line">
             <Link

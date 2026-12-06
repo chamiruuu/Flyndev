@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Nav from "@/components/Nav";
 import Footer from "@/components/footer/Footer";
 import FlightList from "@/components/flights/FlightList";
+import PageEntrance from "@/components/PageEntrance";
 import { Button, SectionHead } from "@/components/ui";
 import { isLanded, projects } from "@/lib/site";
 
@@ -34,7 +35,7 @@ export default function FlightsPage() {
         <FlightList projects={landed} />
 
         <div className="wrap mt-24">
-          <div className="flex flex-col items-start justify-between gap-6 border-t border-dashed border-line-strong pt-8 sm:flex-row sm:items-center">
+          <div data-enter="lift" className="flex flex-col items-start justify-between gap-6 border-t border-dashed border-line-strong pt-8 sm:flex-row sm:items-center">
             <div>
               <p className="h-display text-[clamp(30px,3.2vw,40px)]">
                 Your project could be <span className="accent !text-ink">next.</span>
@@ -46,6 +47,7 @@ export default function FlightsPage() {
         </div>
       </main>
       <Footer base="/" />
+      <PageEntrance />
     </>
   );
 }

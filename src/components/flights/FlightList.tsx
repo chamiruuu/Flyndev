@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/site";
 import { MOCK } from "@/components/selected-work/mocks";
 
@@ -16,10 +16,30 @@ export default function FlightList({ projects }: { projects: Project[] }) {
   const [kind, setKind] = useState("All");
   const shown = projects.filter((p) => kind === "All" || p.svc === kind);
 
+  // switching a filter: the rows that remain glide back in, one after another
+  const listRef = useRef<HTMLUListElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    [...(listRef.current?.children ?? [])].forEach((li, i) =>
+      li.animate(
+        [
+          { opacity: 0, transform: "translateY(14px)", filter: "blur(6px)" },
+          { opacity: 1, transform: "none", filter: "blur(0)" },
+        ],
+        { duration: 600, delay: i * 70, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" },
+      ),
+    );
+  }, [kind]);
+
   return (
     <div className="wrap mt-10">
       {kinds.length > 2 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by kind of work">
+        <div data-enter="lift" className="flex flex-wrap gap-2" role="group" aria-label="Filter by kind of work">
           {kinds.map((k) => (
             <button
               key={k}
@@ -37,9 +57,9 @@ export default function FlightList({ projects }: { projects: Project[] }) {
       )}
 
       {/* phones: the project list sits on plain white, edge to edge (the moving grid behind it was distracting, owner 2026-12-06); the rest of the page keeps the grid */}
-      <ul className="mt-6 border-t border-ink max-md:mx-[calc(50%-50vw)] max-md:bg-paper max-md:px-[calc(50vw-50%)]">
+      <ul ref={listRef} className="mt-6 border-t border-ink max-md:mx-[calc(50%-50vw)] max-md:bg-paper max-md:px-[calc(50vw-50%)]">
         {shown.map((p) => (
-          <li key={p.no} className="border-b border-line">
+          <li key={p.no} data-enter="row" className="border-b border-line">
             <Link
               href={`/flights/${p.slug}`}
               className="group grid grid-cols-[minmax(0,1fr)_48px] items-center gap-x-6 gap-y-5 px-2 py-7 transition-colors duration-300 hover:bg-orange-soft sm:px-4 md:grid-cols-[64px_minmax(0,1fr)_190px_220px_48px] md:gap-8"
@@ -63,7 +83,7 @@ export default function FlightList({ projects }: { projects: Project[] }) {
               </span>
               <span
                 aria-hidden
-                className="col-span-2 block aspect-[16/10] overflow-hidden rounded-xl bg-cream md:col-span-1 [&>svg]:h-full [&>svg]:w-full"
+                className="col-span-2 block aspect-[16/10] overflow-hidden rounded-xl bg-cream md:col-span-1 [&>svg]:h-full [&>svg]:w-full [&>svg]:transition-transform [&>svg]:duration-700 [&>svg]:[transition-timing-function:var(--ease)] group-hover:[&>svg]:scale-[1.04]"
                 dangerouslySetInnerHTML={{ __html: MOCK[p.mock] }}
               />
               <span className="row-start-1 col-start-2 grid size-12 place-items-center self-start rounded-full border border-line-strong text-[18px] transition-colors duration-300 group-hover:border-orange group-hover:bg-orange md:row-start-auto md:col-start-auto md:self-center">

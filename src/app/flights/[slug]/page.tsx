@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Nav from "@/components/Nav";
 import Footer from "@/components/footer/Footer";
+import PageEntrance from "@/components/PageEntrance";
+import AltitudeRail from "@/components/flights/AltitudeRail";
 import { MOCK } from "@/components/selected-work/mocks";
 import { SectionLabel } from "@/components/ui";
 import { logFor } from "@/lib/flightLogs";
@@ -55,7 +57,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
       <main className="pb-24 pt-[120px] sm:pt-[140px]">
         {/* ---------- hero ---------- */}
         <header className="wrap">
-          <div className="flex h-7 items-center justify-between gap-4">
+          <div data-enter="lift" className="flex h-7 items-center justify-between gap-4">
             <span className="flex items-center gap-3 text-[15px] font-semibold">
               <Link href="/flights" className="text-[13px] font-medium text-muted hover:text-ink">
                 ← All flights
@@ -68,16 +70,18 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
           </div>
           <div className="mt-10 grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
             <div className="min-w-0">
-              <h1 className="h-display text-[clamp(44px,5vw,76px)]">
+              <h1 data-enter="head" className="h-display text-[clamp(44px,5vw,76px)]">
                 {log.title[0]}
                 <span className="accent">{log.title[1]}</span>
               </h1>
-              <p className="lede mt-6">{log.lede}</p>
+              <p data-enter="lift" className="lede mt-6">
+                {log.lede}
+              </p>
               {/* The facts as an open spec sheet (owner, 2026-12-06: "make it look premium"): no box, no fill, just hairlines,
                   the heading face for the values and the site's own sentence-case labels. */}
               <dl className="mt-12 grid max-w-[600px] grid-cols-2 gap-x-10 gap-y-9 border-t border-ink pt-8">
                 {log.facts.map((f, i) => (
-                  <div key={f.k} className="min-w-0">
+                  <div key={f.k} data-enter="lift" className="min-w-0">
                     <dt className="flex items-baseline gap-2.5">
                       <span className="font-mono text-micro text-orange-ink">{String(i + 1).padStart(2, "0")}</span>
                       <span className="label text-muted">{f.k.charAt(0) + f.k.slice(1).toLowerCase()}</span>
@@ -88,7 +92,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                 ))}
               </dl>
             </div>
-            <figure className="overflow-hidden rounded-card border border-line bg-paper shadow-float">
+            <figure data-enter="pop" className="overflow-hidden rounded-card border border-line bg-paper shadow-float">
               <figcaption className="flex justify-between bg-ink px-5 py-2.5 font-mono text-micro text-canvas">
                 <span>COCKPIT VIEW · SCREEN 01</span>
                 <span className="text-orange">● LIVE</span>
@@ -103,10 +107,10 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
             {/* ---------- 01 pre-flight ---------- */}
             <section id="preflight" className="scroll-mt-28 pt-24">
               <SectionLabel index="01" label="Pre-flight" meta="The brief" />
-              <h2 className="h-section mt-8">
+              <h2 data-enter="head" className="h-section mt-8">
                 Where they <span className="accent">started.</span>
               </h2>
-              <div className="mt-8 overflow-hidden rounded-card border border-line bg-paper shadow-float">
+              <div data-enter="pop" className="mt-8 overflow-hidden rounded-card border border-line bg-paper shadow-float">
                 <div className="flex justify-between bg-ink px-5 py-3 text-[13px] font-semibold text-canvas">
                   <span>Before Flyndev</span>
                   <span className="font-mono text-micro font-normal text-faint">PROBLEM · IMPACT</span>
@@ -124,12 +128,12 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
             {/* ---------- 02 takeoff ---------- */}
             <section id="takeoff" className="scroll-mt-28 pt-24">
               <SectionLabel index="02" label="Takeoff" meta="The plan" />
-              <h2 className="h-section mt-8">
+              <h2 data-enter="head" className="h-section mt-8">
                 How we got it <span className="accent">off the ground.</span>
               </h2>
               <ol className="mt-10 border-t border-line">
                 {log.steps.map((s, i) => (
-                  <li key={s.title} className="grid grid-cols-[48px_minmax(0,1fr)] gap-5 border-b border-line py-5">
+                  <li key={s.title} data-enter="row" className="grid grid-cols-[48px_minmax(0,1fr)] gap-5 border-b border-line py-5">
                     <span className="grid size-10 place-items-center rounded-full border border-line-strong font-mono text-[12px]">
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -145,14 +149,15 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
             {/* ---------- 03 cruise ---------- */}
             <section id="cruise" className="scroll-mt-28 pt-24">
               <SectionLabel index="03" label="Cruise" meta="The build" />
-              <h2 className="h-section mt-8">
+              <h2 data-enter="head" className="h-section mt-8">
                 What we <span className="accent">built.</span>
               </h2>
               <div className="mt-10 grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
                 {log.screens.map((s, i) => (
                   <figure
                     key={s.label}
-                    className={`overflow-hidden rounded-card border border-line bg-paper shadow-float ${i === 0 ? "md:row-span-2" : ""}`}
+                    data-enter="pop"
+                    className={`overflow-hidden rounded-card border border-line bg-paper shadow-float transition-[transform,box-shadow] duration-500 [transition-timing-function:var(--ease)] hover:-translate-y-1 hover:shadow-lift ${i === 0 ? "md:row-span-2" : ""}`}
                   >
                     <figcaption className="border-b border-line px-4 py-2.5 font-mono text-micro text-muted">{s.label}</figcaption>
                     {i === 0 ? (
@@ -169,7 +174,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                 ))}
               </div>
               {/* wide screens: one row of descriptions under all the screens (owner's pick) */}
-              <div className="mt-6 hidden gap-6 border-t border-dashed border-line-strong pt-5 md:grid md:grid-cols-3">
+              <div data-enter="lift" className="mt-6 hidden gap-6 border-t border-dashed border-line-strong pt-5 md:grid md:grid-cols-3">
                 {log.screens.map((s) => (
                   <div key={s.label}>
                     <p className="font-mono text-micro text-orange-ink">{s.label.split(" · ")[0]}</p>
@@ -183,13 +188,13 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
             {/* ---------- 04 turbulence: a timeline along the flight path ---------- */}
             <section id="turbulence" className="scroll-mt-28 pt-24">
               <SectionLabel index="04" label="Turbulence" meta="The bumps" />
-              <h2 className="h-section mt-8">
+              <h2 data-enter="head" className="h-section mt-8">
                 What got in the <span className="accent">way.</span>
               </h2>
 
               {/* wide screens: cards pinned above and below a winding path */}
               <div className="relative mt-8 hidden h-[560px] lg:block">
-                <svg viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
+                <svg data-enter="draw" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden className="absolute inset-0 h-full w-full">
                   <path
                     d="M0 300 C 120 300, 160 250, 230 280 S 330 330, 400 300 S 470 240, 520 270 S 600 340, 680 300 S 760 250, 800 280 S 900 300, 1000 290"
                     fill="none"
@@ -200,8 +205,8 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                     vectorEffect="non-scaling-stroke"
                   />
                 </svg>
-                <span className="absolute left-0 top-[316px] font-mono text-micro text-faint">TAKEOFF · WEEK 1</span>
-                <span className="absolute right-0 top-[316px] font-mono text-micro text-ok">LANDED</span>
+                <span data-enter="lift" className="absolute left-0 top-[316px] font-mono text-micro text-faint">TAKEOFF · WEEK 1</span>
+                <span data-enter="lift" data-delay="1500" className="absolute right-0 top-[316px] font-mono text-micro text-ok">LANDED</span>
                 {log.bumps.map((b, i) => {
                   const pin = PINS[i % PINS.length];
                   const card = (
@@ -216,6 +221,8 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                   return (
                     <div
                       key={b.title + i}
+                      data-enter="pop"
+                      data-delay={Math.round(250 + pin.x * 1.6)}
                       className="absolute size-0"
                       style={{ left: `${pin.x / 10}%`, top: pin.y }}
                     >
@@ -245,7 +252,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
               {/* phones and tablets: the same path, running down the page */}
               <ol className="mt-10 border-l border-dashed border-orange pl-6 lg:hidden">
                 {log.bumps.map((b, i) => (
-                  <li key={b.title + i} className="relative pb-8 last:pb-0">
+                  <li key={b.title + i} data-enter="row" className="relative pb-8 last:pb-0">
                     <span className="absolute -left-[42px] top-0 grid size-[34px] place-items-center rounded-full bg-orange font-mono text-[11px] shadow-[0_0_0_6px_#fff1eb]">
                       T{i + 1}
                     </span>
@@ -263,11 +270,11 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
             {/* ---------- 05 landing: before and after ---------- */}
             <section id="landing" className="scroll-mt-28 pt-24">
               <SectionLabel index="05" label="Landing" meta="The result" />
-              <h2 className="h-section mt-8">
+              <h2 data-enter="head" className="h-section mt-8">
                 Where they <span className="accent">landed.</span>
               </h2>
-              <p className="lede mt-6">What changed once it went live. Each row is a problem from Pre-flight and where it ended up.</p>
-              <div className="mt-8 overflow-hidden rounded-card border border-line bg-paper shadow-float">
+              <p data-enter="lift" className="lede mt-6">What changed once it went live. Each row is a problem from Pre-flight and where it ended up.</p>
+              <div data-enter="pop" className="mt-8 overflow-hidden rounded-card border border-line bg-paper shadow-float">
                 <div className="hidden grid-cols-[160px_minmax(0,1fr)_32px_minmax(0,1fr)] gap-4 border-b border-line px-6 py-3.5 text-[12px] font-medium text-muted md:grid">
                   <span>What</span>
                   <span>Before Flyndev</span>
@@ -277,6 +284,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                 {log.landing.map((l) => (
                   <div
                     key={l.what}
+                    data-enter="row"
                     className="grid gap-2 border-b border-line px-5 py-5 md:grid-cols-[160px_minmax(0,1fr)_32px_minmax(0,1fr)] md:items-center md:gap-4 md:px-6"
                   >
                     <span className="font-mono text-micro text-faint">{l.what}</span>
@@ -300,10 +308,10 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
             {/* ---------- 06 debrief ---------- */}
             <section id="debrief" className="scroll-mt-28 pt-24">
               <SectionLabel index="06" label="Debrief" meta="Passenger note" />
-              <h2 className="h-section mt-8">
+              <h2 data-enter="head" className="h-section mt-8">
                 In their own <span className="accent">words.</span>
               </h2>
-              <figure className="mt-8 rounded-card border border-line bg-paper p-6 shadow-float">
+              <figure data-enter="pop" className="mt-8 rounded-card border border-line bg-paper p-6 shadow-float">
                 <div className="flex items-center gap-3">
                   <span className="grid size-10 place-items-center rounded-full border border-line text-[12px] font-semibold">CN</span>
                   <figcaption>
@@ -323,7 +331,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                   </span>
                   <span className="flex h-10 min-w-0 flex-1 items-center gap-[3px] overflow-hidden">
                     {WAVE.map((h, i) => (
-                      <i key={i} className={`w-[3px] shrink-0 rounded-sm ${i < 18 ? "bg-orange" : "bg-line-strong"}`} style={{ height: h }} />
+                      <i key={i} data-enter="grow" data-delay={300 + i * 14} className={`w-[3px] shrink-0 rounded-sm ${i < 18 ? "bg-orange" : "bg-line-strong"}`} style={{ height: h }} />
                     ))}
                   </span>
                   <span className="font-mono text-[11px] text-muted">0:42</span>
@@ -333,27 +341,14 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
             </section>
           </div>
 
-          {/* the altitude rail: chapter links that stay in view */}
-          <aside aria-label="Flight log chapters" className="sticky top-28 hidden w-[150px] shrink-0 pt-24 xl:block">
-            <p className="font-mono text-micro text-faint">ALTITUDE</p>
-            <p className="mt-1 font-mono text-[18px] font-medium">32,000 FT</p>
-            <ol className="mt-6 border-l border-dashed border-line-strong pl-5">
-              {CHAPTERS.map(([n, t, id]) => (
-                <li key={id} className="relative py-2.5">
-                  <i className="absolute -left-[25px] top-[15px] size-[9px] rounded-full border border-line-strong bg-paper" />
-                  <a href={`#${id}`} className="text-[13px] font-medium text-faint hover:text-ink">
-                    {n} {t}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </aside>
+          {/* the altitude rail: chapter links that follow the reader */}
+          <AltitudeRail chapters={CHAPTERS} />
         </div>
 
         {/* ---------- connecting flights: luggage tags on the belt ---------- */}
         {next.length > 0 && (
           <section aria-label="Connecting flights" className="wrap pt-28">
-            <div className="flex items-center gap-4 rounded-[14px] bg-orange px-5 py-4 text-ink shadow-[0_20px_40px_-26px_rgba(244,81,30,0.8)] sm:gap-5 sm:px-6">
+            <div data-enter="pop" className="flex items-center gap-4 rounded-[14px] bg-orange px-5 py-4 text-ink shadow-[0_20px_40px_-26px_rgba(244,81,30,0.8)] sm:gap-5 sm:px-6">
               <span className="grid size-[52px] shrink-0 place-items-center rounded-[10px] bg-ink text-orange" aria-hidden>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" className="rotate-45">
                   <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
@@ -367,7 +362,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                 </svg>
               </span>
             </div>
-            <p className="mt-4 text-[15px] text-muted">Your bags are on the belt. Grab a tag to board the next case study.</p>
+            <p data-enter="lift" className="mt-4 text-[15px] text-muted">Your bags are on the belt. Grab a tag to board the next case study.</p>
             <div className="relative mt-8 pb-7">
               <div
                 aria-hidden
@@ -376,7 +371,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
               />
               <ul className="relative flex flex-wrap justify-center gap-9">
                 {next.map((x, i) => (
-                  <li key={x.slug} style={{ marginTop: 40 + [0, 24, 8][i % 3] }}>
+                  <li key={x.slug} data-enter="drop" data-delay={250 + i * 140} style={{ marginTop: 40 + [0, 24, 8][i % 3] }}>
                     <Link
                       href={`/flights/${x.slug}`}
                       className="relative block w-[210px] rounded-[14px_14px_18px_18px] bg-paper px-[18px] pb-[18px] pt-4 shadow-[0_0_0_1px_#e1e4e6,0_24px_40px_-22px_rgba(20,20,20,0.45)] transition-transform duration-500 [transition-timing-function:var(--ease)] hover:!rotate-0 hover:-translate-y-1.5"
@@ -405,6 +400,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
         )}
       </main>
       <Footer base="/" />
+      <PageEntrance />
     </>
   );
 }

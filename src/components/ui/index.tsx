@@ -78,7 +78,8 @@ export function Eyebrow({ label, from, to, className = "" }: { label: string; fr
  */
 export function SectionLabel({ index, label, meta, className = "" }: { index: string; label: string; meta?: string; className?: string }) {
   return (
-    <div className={`flex h-7 items-center justify-between gap-4 ${className}`}>
+    // data-enter: picked up by PageEntrance on the inner pages; inert on the home page
+    <div data-enter="lift" className={`flex h-7 items-center justify-between gap-4 ${className}`}>
       <span className="flex items-center gap-3">
         <span className="font-mono text-[12px] tabular-nums text-faint">{index}</span>
         <span className="flex items-center gap-1.5" aria-hidden>
@@ -127,8 +128,10 @@ export function SectionHead({
   return (
     <header className={className}>
       <SectionLabel index={index} label={label} meta={meta} />
-      <Tag className="h-section mt-8">{title}</Tag>
-      <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+      <Tag data-enter="head" className="h-section mt-8">
+        {title}
+      </Tag>
+      <div data-enter="lift" className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
         <p className="lede !max-w-[42rem]">{children}</p>
         {hint && <p className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-faint">{hint}</p>}
       </div>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Baloo_Bhaijaan_2, Geist_Mono, Labrada, Manrope, Michroma } from "next/font/google";
 import SiteCursor from "@/components/SiteCursor";
 import Takeoff from "@/components/Takeoff";
+import JsFlag from "@/components/JsFlag";
 import Preloader from "@/components/Preloader";
 import SiteGrid from "@/components/SiteGrid";
 import "./globals.css";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body
         className={`${manrope.variable} ${baloo.variable} ${labrada.variable} ${geistMono.variable} ${michroma.variable}`}
       >
+        <JsFlag />
         <Preloader />
         <SiteGrid />
         {children}

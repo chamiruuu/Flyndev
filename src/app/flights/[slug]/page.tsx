@@ -5,6 +5,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/footer/Footer";
 import PageEntrance from "@/components/PageEntrance";
 import AltitudeRail from "@/components/flights/AltitudeRail";
+import ConnectingFlights from "@/components/flights/ConnectingFlights";
 import { MOCK } from "@/components/selected-work/mocks";
 import { SectionLabel } from "@/components/ui";
 import { logFor } from "@/lib/flightLogs";
@@ -354,7 +355,8 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                   <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
                 </svg>
               </span>
-              <h2 className="h-display flex-1 text-[clamp(28px,3.4vw,40px)]">Connecting flights</h2>
+              {/* nudged down: the face's descender space makes it sit high in the bar */}
+              <h2 className="h-display flex-1 translate-y-[0.11em] text-[clamp(28px,3.4vw,40px)]">Connecting flights</h2>
               <span className="flex items-center gap-3">
                 <span className="hidden font-mono text-label leading-none sm:block">{next.length} MORE</span>
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="block shrink-0">
@@ -362,40 +364,17 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                 </svg>
               </span>
             </div>
-            <p data-enter="lift" className="mt-4 text-[15px] text-muted">Your bags are on the belt. Grab a tag to board the next case study.</p>
-            <div className="relative mt-8 pb-7">
-              <div
-                aria-hidden
-                className="absolute inset-x-0 bottom-0 hidden h-[120px] rounded-[60px] md:block shadow-[inset_0_10px_18px_-10px_rgba(20,20,20,0.35),0_0_0_10px_#eceff0]"
-                style={{ background: "repeating-linear-gradient(90deg,#d9dde0 0 46px,#cbd0d3 46px 48px)" }}
-              />
-              <ul className="relative flex flex-wrap justify-center gap-9">
-                {next.map((x, i) => (
-                  <li key={x.slug} data-enter="drop" data-delay={250 + i * 140} style={{ marginTop: 40 + [0, 24, 8][i % 3] }}>
-                    <Link
-                      href={`/flights/${x.slug}`}
-                      className="relative block w-[210px] rounded-[14px_14px_18px_18px] bg-paper px-[18px] pb-[18px] pt-4 shadow-[0_0_0_1px_#e1e4e6,0_24px_40px_-22px_rgba(20,20,20,0.45)] transition-transform duration-500 [transition-timing-function:var(--ease)] hover:!rotate-0 hover:-translate-y-1.5"
-                      style={{ transform: `rotate(${[-6, 3, -2][i % 3]}deg)` }}
-                    >
-                      <span aria-hidden className="absolute -top-[34px] left-1/2 h-[34px] w-0.5 -translate-x-1/2 bg-faint" />
-                      <span aria-hidden className="mx-auto block size-4 rounded-full shadow-[inset_0_0_0_2px_#cbd0d3]" />
-                      <span className="-mx-[18px] mt-3.5 block bg-orange px-[18px] py-1.5 font-mono text-micro">{x.no} · PRIORITY</span>
-                      <span className="wide mt-4 block text-center text-[44px] leading-none">{x.to}</span>
-                      <span className="mt-3 block text-center text-[16px] font-semibold">{title(x.name)}</span>
-                      <span className="mt-1.5 block text-center font-mono text-[10px] tracking-[0.06em] text-muted">{x.route}</span>
-                      <span
-                        aria-hidden
-                        className="mt-4 block h-7"
-                        style={{ background: "repeating-linear-gradient(90deg,#141414 0 2px,transparent 2px 4px,#141414 4px 5px,transparent 5px 8px)" }}
-                      />
-                      <span className="mt-3 block text-center font-mono text-label">
-                        BOARD <span className="text-orange">→</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ConnectingFlights
+              flights={[...next, ...projects.filter((x) => x.slug !== slug && !isLanded(x))].map((x) => ({
+                slug: x.slug,
+                no: x.no,
+                to: x.to,
+                city: x.toL,
+                name: title(x.name),
+                route: x.route,
+                href: isLanded(x) ? `/flights/${x.slug}` : null,
+              }))}
+            />
           </section>
         )}
       </main>

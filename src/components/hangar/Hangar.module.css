@@ -421,82 +421,21 @@
   display: none;
 }
 
-/* ---------- phones: arch becomes a strip, cards become a swipe row ---------- */
+/* ---------- phones ---------- */
+/* Phones (owner, 2026-12-06): the same hangar scene as desktop, drawn at a fixed 520px design size and
+   scaled down to the column width (--s is set from the real width in Hangar.tsx). Cards get smaller,
+   never rearranged, and the stamp stays on top of the arch. */
 @media (max-width: 700px) {
-  .stage {
-    height: auto;
+  .fit {
+    position: relative;
+    height: calc(541px * var(--s, 0.66));
+  }
+  .fit > .stage {
+    width: 520px;
+    height: 541px;
     aspect-ratio: auto;
-    perspective: none;
-  }
-  .arch {
-    position: relative;
-    inset: auto;
-    height: 64px;
-    border-radius: 999px 999px 18px 18px;
-    background:
-      repeating-linear-gradient(90deg, rgb(20 20 20 / 0.05) 0 1px, transparent 1px 48px),
-      #eaedee;
-  }
-  .archLabel {
-    top: 26px;
-  }
-  .layer {
-    position: relative;
-    inset: auto;
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 24px 9% 8px;
-    margin: 0 -16px;
-    scrollbar-width: none;
-    transform: none !important;
-  }
-  .layer::-webkit-scrollbar {
-    display: none;
-  }
-  .slot {
-    position: relative;
-    inset: auto;
-    width: 82%;
-    flex: none;
-    scroll-snap-align: center;
-    transform: none !important;
-  }
-  .slot > div {
-    height: 100%;
-  }
-  .card {
-    height: 100%;
-    min-height: 180px;
-  }
-  .pill {
-    border-radius: 16px;
-  }
-  .dots {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    margin-top: 10px;
-  }
-  .dots button {
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-  .dots span {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--line-strong);
-    transition: background 0.3s var(--ease);
-  }
-  .dots .dotOn span {
-    background: var(--accent);
+    transform: scale(var(--s, 0.66));
+    transform-origin: 0 0;
   }
 }
 
@@ -604,16 +543,4 @@
   transition:
     opacity 0.2s ease-out 1.75s,
     transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) 1.75s;
-}
-.stampPhone {
-  display: none;
-  margin-top: 28px;
-}
-@media (max-width: 700px) {
-  .stampDesk {
-    display: none;
-  }
-  .stampPhone {
-    display: block;
-  }
 }

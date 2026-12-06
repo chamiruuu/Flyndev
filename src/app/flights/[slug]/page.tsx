@@ -156,10 +156,16 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
                     ) : (
                       <div className="grid aspect-[16/7] place-items-center bg-cream font-mono text-micro text-faint">[ screenshot ]</div>
                     )}
+                    {/* phones: each screen carries its own text right under it */}
+                    <div className="border-t border-line px-4 py-4 md:hidden">
+                      <p className="text-[15px] font-semibold">{s.title}</p>
+                      <p className="mt-1 text-[14px] leading-[1.6] text-muted">{s.text}</p>
+                    </div>
                   </figure>
                 ))}
               </div>
-              <div className="mt-6 grid gap-6 border-t border-dashed border-line-strong pt-5 sm:grid-cols-3">
+              {/* wide screens: one row of descriptions under all the screens (owner's pick) */}
+              <div className="mt-6 hidden gap-6 border-t border-dashed border-line-strong pt-5 md:grid md:grid-cols-3">
                 {log.screens.map((s) => (
                   <div key={s.label}>
                     <p className="font-mono text-micro text-orange-ink">{s.label.split(" · ")[0]}</p>

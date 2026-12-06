@@ -235,7 +235,9 @@ export default function HoloFoil({ active, className }: { active: boolean; class
       last = now;
       const goal = pointer.inside
         ? { x: (0.5 - pointer.y) * 2, y: (pointer.x - 0.5) * 2, lx: pointer.x, ly: pointer.y, lift: LIFT }
-        : { x: 0, y: 0, lx: 0.36, ly: 0.26, lift: 1 };
+        : gyro
+          ? { x: gyro.x, y: gyro.y, lx: 0.5 + gyro.y * 0.4, ly: 0.5 - gyro.x * 0.4, lift: LIFT }
+          : { x: 0, y: 0, lx: 0.36, ly: 0.26, lift: 1 };
       for (let i = 0; i < 4; i++) {
         spring(tiltX, goal.x, 150, 16, dt / 4);
         spring(tiltY, goal.y, 150, 16, dt / 4);
@@ -281,6 +283,34 @@ export default function HoloFoil({ active, className }: { active: boolean; class
       pointer.inside = false;
       wake();
     };
+    /* Phones (owner, 2026-12-06): the front ticket tilts as the phone tilts, and the foil catches the light.
+       Touch-only devices; the rest position follows how the phone is held, so only the change in tilt shows.
+       iOS asks for motion access once, on the first tap on a ticket. */
+    let gyro: { x: number; y: number } | null = null;
+    let rest: { b: number; g: number } | null = null;
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+    const orient = (e: DeviceOrientationEvent) => {
+      if (e.beta == null || e.gamma == null) return;
+      if (!rest) rest = { b: e.beta, g: e.gamma };
+      rest.b += (e.beta - rest.b) * 0.015;
+      rest.g += (e.gamma - rest.g) * 0.015;
+      gyro = { x: clamp((e.beta - rest.b) / 16), y: clamp((e.gamma - rest.g) / 16) };
+      wake();
+    };
+    type OrientationWithPermission = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
+    const Orientation = (typeof DeviceOrientationEvent !== "undefined" ? DeviceOrientationEvent : null) as OrientationWithPermission | null;
+    const useGyro = !reduce && !!Orientation && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    const ask = () => {
+      Orientation?.requestPermission?.()
+        .then((r) => r === "granted" && window.addEventListener("deviceorientation", orient))
+        .catch(() => {});
+    };
+    if (useGyro) {
+      // Android fires events straight away; iOS only after permission (the same listener is not added twice).
+      window.addEventListener("deviceorientation", orient);
+      if (Orientation?.requestPermission) pass.addEventListener("touchend", ask, { once: true });
+    }
+
     pass.addEventListener("pointermove", track, { passive: true });
     pass.addEventListener("pointerleave", leave, { passive: true });
     pass.addEventListener("pointercancel", leave, { passive: true });
@@ -294,6 +324,8 @@ export default function HoloFoil({ active, className }: { active: boolean; class
 
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("deviceorientation", orient);
+      pass.removeEventListener("touchend", ask);
       pass.removeEventListener("pointermove", track);
       pass.removeEventListener("pointerleave", leave);
       pass.removeEventListener("pointercancel", leave);

@@ -210,6 +210,13 @@ export default function BoardingPassStack({ projects }: { projects: Project[] })
                     </ul>
                   </div>
                   <div className={s.stubcol}>
+                    {/* phones: the stamp sits on the screenshot corner instead of over the cargo tags */}
+                    {front && (
+                      <span key={`stamp-m-${active}`} className={`${s.stamp} ${s.stampPhone}`} aria-hidden="true">
+                        <b>CLEARED</b>
+                        <small>{p.no} · CMB</small>
+                      </span>
+                    )}
                     <div className={s.shot} aria-hidden="true" dangerouslySetInnerHTML={{ __html: MOCK[p.mock] }} />
                     <Barcode seed={p.no + p.name} />
                     <a

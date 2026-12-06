@@ -433,6 +433,16 @@ export default function Hangar() {
     if (from === "card") rowRefs.current[i]?.scrollIntoView({ block: "nearest", behavior: env.reduce ? "instant" : "smooth" });
   };
 
+  /* Phones: the scene is laid out at 520px and scaled to the real column width (see .fit in the CSS). */
+  const fitRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = fitRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => el.style.setProperty("--s", String(Math.min(1, el.clientWidth / 520))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const stageOf = (i: number): Stage => (env.armed ? stages[i] : "final");
 
   return (
@@ -443,7 +453,8 @@ export default function Hangar() {
           <p className="sr-only">
             A preview of Hangar showing project progress, an approval, a file upload, a weekly update and a paid invoice.
           </p>
-          <div ref={stageRef} className={`${s.stage} ${doors === "closed" ? s.doorsClosed : doors === "open" ? s.doorsOpen : ""}`}>
+          <div ref={fitRef} className={s.fit}>
+          <div ref={stageRef} className={`${s.stage}${doors === "closed" ? s.doorsClosed : doors === "open" ? s.doorsOpen : ""}`}>
             <motion.div className={s.arch} aria-hidden="true" style={{ y: useTransform(depth, (v) => (still ? 0 : v * 0.25)) }}>
               <span className={s.archLabel}>HANGAR 01 · CMB</span>
               {/* two leaves a side: the inner leaf rolls further, so they stack as they open */}
@@ -480,8 +491,8 @@ export default function Hangar() {
                         className="h-full"
                         initial={false}
                         animate={
-                          still
-                            ? { rotate: env.phone ? 0 : c.rot, y: 0, scale: 1, opacity: 1, filter: "blur(0px)" }
+                          env.reduce
+                            ? { rotate: c.rot, y: 0, scale: 1, opacity: 1, filter: "blur(0px)" }
                             : on
                               ? { rotate: 0, y: -6, scale: 1.03, opacity: 1 }
                               : { rotate: c.rot, y: 0, scale: 1, opacity: someone ? 0.6 : 1 }
@@ -511,6 +522,7 @@ export default function Hangar() {
                 );
               })}
             </motion.div>
+          </div>
           </div>
           <div className={s.dots}>
             {hangar.features.map((f, i) => (
@@ -604,7 +616,6 @@ export default function Hangar() {
             {active !== null ? `Showing: ${hangar.features[active].title}` : ""}
           </p>
           <p className="sr-only">Included with every Flyndev project.</p>
-          <IncludedStamp className={s.stampPhone} />
         </div>
       </div>
     </section>

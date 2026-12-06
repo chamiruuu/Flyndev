@@ -454,7 +454,7 @@ export default function Hangar() {
             A preview of Hangar showing project progress, an approval, a file upload, a weekly update and a paid invoice.
           </p>
           <div ref={fitRef} className={s.fit}>
-          <div ref={stageRef} className={`${s.stage}${doors === "closed" ? s.doorsClosed : doors === "open" ? s.doorsOpen : ""}`}>
+          <div ref={stageRef} className={`${s.stage} ${doors === "closed" ? s.doorsClosed : doors === "open" ? s.doorsOpen : ""}`}>
             <motion.div className={s.arch} aria-hidden="true" style={{ y: useTransform(depth, (v) => (still ? 0 : v * 0.25)) }}>
               <span className={s.archLabel}>HANGAR 01 · CMB</span>
               {/* two leaves a side: the inner leaf rolls further, so they stack as they open */}

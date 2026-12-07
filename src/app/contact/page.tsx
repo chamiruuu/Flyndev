@@ -8,6 +8,7 @@ import { footer, site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Radio us — Contact Flyndev",
   description: "File a flight plan: tell Flyndev what you want to build, and the tower radios back.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

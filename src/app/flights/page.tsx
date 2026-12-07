@@ -9,6 +9,7 @@ import { isLanded, projects } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Flights · Selected work · Flyndev",
   description: "Finished Flyndev projects. Open any one to read its flight log, from the first brief to landing.",
+  alternates: { canonical: "/flights" },
 };
 
 export default function FlightsPage() {

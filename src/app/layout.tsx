@@ -5,6 +5,7 @@ import Takeoff from "@/components/Takeoff";
 import JsFlag from "@/components/JsFlag";
 import Preloader from "@/components/Preloader";
 import SiteGrid from "@/components/SiteGrid";
+import StructuredData from "@/components/StructuredData";
 import "./globals.css";
 
 /*
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body
         className={`${manrope.variable} ${baloo.variable} ${labrada.variable} ${geistMono.variable} ${michroma.variable}`}
       >
+        <StructuredData />
         <JsFlag />
         <Preloader />
         <SiteGrid />

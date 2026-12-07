@@ -5,6 +5,7 @@ import { terms } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Terms · Flyndev",
   description: "The terms for using flyndev.com, and a plain summary of how Flyndev projects are agreed, paid for and handed over.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

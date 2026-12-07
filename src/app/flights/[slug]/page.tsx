@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
   if (!p) return {};
-  return { title: `${title(p.name)} · Flight log · Flyndev`, description: p.brief };
+  return { title: `${title(p.name)} · Flight log · Flyndev`, description: p.brief, alternates: { canonical: `/flights/${slug}` } };
 }
 
 const CHAPTERS = [

@@ -5,6 +5,7 @@ import { privacy } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Privacy · Flyndev",
   description: "What flyndev.com does with your data: no cookies, no analytics, and only what you choose to send us.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {

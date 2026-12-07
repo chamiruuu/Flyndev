@@ -38,8 +38,12 @@ It replaces the coming-soon code on this branch only. The sections below about t
   prerendered, and `src/app/api/geo/route.ts` is a small Vercel function that returns the visitor's city from
   Vercel's `x-vercel-ip-*` headers (no third party, nothing stored). `src/lib/visitor.ts` falls back to the
   browser time zone (`src/lib/tz-table.ts`, from IANA zone.tab) when the headers are absent, e.g. locally.
-- Three.js is used in two places, both lazy-loaded near the screen with a flat SVG fallback: the control tower in
-  Services (`services/Tower3D.tsx`) and the interactive footer logo (`footer/Logo3D.tsx`, draws only while moving).
+- Three.js is used once, lazy-loaded near the screen with a flat SVG fallback: the control tower in Services
+  (`services/Tower3D.tsx`).
+- Footer airport (owner's idea, 2026-12-07; replaced the 3D footer logo): `footer/airport-scene.ts` draws an isometric
+  scene as SVG (tower with the orange mark, terminal with the wordmark sign, runway traffic, passengers); `footer/Airport.tsx`
+  animates its `data-a` groups with Web Animations (transform/opacity), paused off screen. Tap a plane: it hops; hover or
+  tap the tower: a radio line. Still picture with reduced motion and without JS. Design: `docs/superpowers/specs/2026-12-07-footer-airport-design.md`.
 - Hero globe: `components/ui/route-globe.tsx` (owner-supplied component) with our `route-globe-utils/globe.ts`
   maths and a 1° land bitmask (`land-mask.ts`, Natural Earth 1:50m).
 - Pages: `/` (home), `/flights` (every project as a boarding-pass card; each home pass links to its card),

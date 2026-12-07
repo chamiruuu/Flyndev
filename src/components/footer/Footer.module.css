@@ -252,17 +252,14 @@
   background: var(--ok-dot);
 }
 
-/* the 3D wordmark */
+/* the airport (Airport.tsx): full bleed, crops from the left on narrow screens so the terminal and tower stay */
 .word {
   position: relative;
-  height: clamp(96px, 17vw, 270px);
+  aspect-ratio: 3 / 1; /* the scene's own shape: no crop on wide screens */
+  min-height: 220px;
+  max-height: 520px;
+  width: 100%;
   margin-top: 24px;
-}
-.word svg {
-  position: absolute;
-  left: 2%;
-  top: 50%;
-  width: 96%;
-  height: auto;
-  translate: 0 -50%;
+  /* the scene fades in from the links above instead of starting on a hard edge */
+  mask-image: linear-gradient(to bottom, transparent, #000 16%);
 }

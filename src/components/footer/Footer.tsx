@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { footer, site } from "@/lib/site";
 import { tween, type Tween } from "@/lib/tween";
-import Logo3D from "./Logo3D";
+import Airport from "./Airport";
 import s from "./Footer.module.css";
 
 const PLANE_D =
@@ -130,8 +130,8 @@ export default function Footer({ base = "" }: { base?: string }) {
     const finalPos = () => {
       const rr = root.getBoundingClientRect();
       const wr = word.getBoundingClientRect();
-      const svgEl = word.querySelector("svg")!.getBoundingClientRect();
-      return { x: Math.min(svgEl.right - rr.left + 8, W() - 26), y: wr.bottom - rr.top - 22, r: 90 };
+      // touches down on the airport's runway, then hands over to the scene's own traffic
+      return { x: Math.min(W() * 0.62, W() - 26), y: wr.top - rr.top + wr.height * 0.2, r: 90 };
     };
     const setPos = (p: { x: number; y: number; r: number }) => {
       pos = p;
@@ -143,7 +143,10 @@ export default function Footer({ base = "" }: { base?: string }) {
       seen = sessionStorage.getItem("fd-footer-landed") === "1";
     } catch {}
     let landed = seen || reduce;
-    if (landed) setPos(finalPos());
+    if (landed) {
+      setPos(finalPos());
+      plane.style.opacity = "0";
+    }
     else {
       setPos(along(0));
       setWord(word.clientHeight * 0.3, 0); // rises out of the floor from 30% down
@@ -178,13 +181,14 @@ export default function Footer({ base = "" }: { base?: string }) {
           const a2 = tween(touch.x, f.x, { duration: 0.6, ease: [0.3, 0.7, 0.3, 1], onUpdate: (x) => setPos({ x, y: f.y, r: 90 }) });
           ctl.push(a2);
           await a2;
+          ctl.push(tween(1, 0, { duration: 0.5, ease: EASE, onUpdate: (o) => (plane.style.opacity = String(o)) }));
           landed = true;
         };
         void fly();
       },
       { threshold: 0.25 },
     );
-    if (!landed) io.observe(root);
+    if (!landed) io.observe(word);
     return () => {
       io.disconnect();
       ctl.forEach((c) => c.stop());
@@ -305,9 +309,9 @@ export default function Footer({ base = "" }: { base?: string }) {
         </div>
       </div>
 
-      <div ref={wordRef} className={`wrap ${s.word}`} aria-hidden="true">
+      <div ref={wordRef} className={s.word}>
         <div ref={liftRef} className="absolute inset-0">
-          <Logo3D />
+          <Airport />
         </div>
       </div>
     </footer>

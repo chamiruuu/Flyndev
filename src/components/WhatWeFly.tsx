@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { services, type Service } from "@/data/services";
+import { servicePages } from "@/data/servicePages";
 import { Arrow, Heading, SectionLabel } from "./ui";
 import Tower3D from "./services/Tower3D";
 
@@ -360,16 +361,26 @@ function Readout({
                 <span className="font-mono text-label text-faint">
                   {s.callsign} · {s.altitude} · CLEARED
                 </span>
-                <Link
-                  href="/contact"
-                  tabIndex={on ? undefined : -1}
-                  className="group inline-flex items-center gap-2 rounded-full text-[15px] font-medium text-ink"
-                >
-                  Request clearance
-                  <span className="grid size-[26px] place-items-center rounded-full bg-orange text-paper transition-transform duration-300 group-hover:translate-x-0.5">
-                    <Arrow className="size-[15px]" />
-                  </span>
-                </Link>
+                <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  {/* the service's own page (2026-12-07): a quiet text link, the button stays the main action */}
+                  <Link
+                    href={`/services/${servicePages.find((p) => p.no === s.no)?.slug}`}
+                    tabIndex={on ? undefined : -1}
+                    className="text-[15px] font-medium text-muted underline decoration-line-strong decoration-1 underline-offset-4 transition-colors hover:text-ink hover:decoration-orange"
+                  >
+                    Read more<span className="sr-only"> about {s.title}</span>
+                  </Link>
+                  <Link
+                    href="/contact"
+                    tabIndex={on ? undefined : -1}
+                    className="group inline-flex items-center gap-2 rounded-full text-[15px] font-medium text-ink"
+                  >
+                    Request clearance
+                    <span className="grid size-[26px] place-items-center rounded-full bg-orange text-paper transition-transform duration-300 group-hover:translate-x-0.5">
+                      <Arrow className="size-[15px]" />
+                    </span>
+                  </Link>
+                </span>
               </div>
             </div>
           );

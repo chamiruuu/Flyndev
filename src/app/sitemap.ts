@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { servicePages } from "@/data/servicePages";
 import { projects, site } from "@/lib/site";
 
 /** /sitemap.xml: every page search engines should know about. Flight logs follow `projects` automatically. */
@@ -16,5 +17,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
-  return [...pages, ...flights];
+  const servicesList = servicePages.map((s) => ({
+    url: `${site.url}/services/${s.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+  return [...pages, ...servicesList, ...flights];
 }

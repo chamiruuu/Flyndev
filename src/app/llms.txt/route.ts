@@ -1,3 +1,4 @@
+import { servicePages } from "@/data/servicePages";
 import { services } from "@/data/services";
 import { footer, projects, site } from "@/lib/site";
 
@@ -20,7 +21,7 @@ Hours: ${DAY[days[0]]} to ${DAY[days[days.length - 1]]}, ${open} to ${close} Col
 
 ## Services
 
-${services.map((s) => `- ${s.title}: ${s.description}`).join("\n")}
+${services.map((s) => `- [${s.title}](${site.url}/services/${servicePages.find((p) => p.no === s.no)?.slug}): ${s.description}`).join("\n")}
 
 ## Pages
 

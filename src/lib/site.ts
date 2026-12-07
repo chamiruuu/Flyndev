@@ -6,7 +6,7 @@
 export const site = {
   name: "Flyndev",
   url: "https://flyndev.com",
-  email: "hello.flyndev@gmail.com", // not final, swap for a flyndev.com address when ready
+  email: "hello@flyndev.com",
   instagram: "flyndev.hq",
   linkedin: undefined as string | undefined, // [LinkedIn URL]; the footer link stays hidden until set
   hq: "HQ 6.93°N 79.86°E",

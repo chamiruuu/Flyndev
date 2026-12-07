@@ -57,7 +57,7 @@ export const privacy: LegalDoc = {
         {
           list: [
             "Vercel hosts the site. Like any host, it keeps short-lived server logs, such as IP addresses and request times, to run and protect the service.",
-            "[Google (Gmail)] carries our email.",
+            "Zoho Mail carries our email.",
             "Instagram, if you message us there.",
             "[Any tool used to run client projects, such as Hangar’s hosting or a payment provider.]",
           ],

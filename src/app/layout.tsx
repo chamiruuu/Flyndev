@@ -15,10 +15,11 @@ const manrope = Manrope({ variable: "--font-body", subsets: ["latin"] });
 const baloo = Baloo_Bhaijaan_2({ variable: "--font-display", subsets: ["latin"], weight: ["500"] });
 const labrada = Labrada({ variable: "--font-accent", subsets: ["latin"], weight: ["400"], style: ["italic"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-// Michroma: the airport codes on the boarding passes only.
-const michroma = Michroma({ variable: "--font-michroma", subsets: ["latin"], weight: ["400"] });
+// Michroma: the airport codes on the boarding passes only, so it is not preloaded on every page.
+const michroma = Michroma({ variable: "--font-michroma", subsets: ["latin"], weight: ["400"], preload: false });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://flyndev.com"),
   title: "Flyndev — Software Development Studio",
   description:
     "Flyndev is a software development studio building websites, web applications, software, systems, automation and SEO for businesses worldwide.",

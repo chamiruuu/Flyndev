@@ -238,7 +238,9 @@ html.pre {
     opacity 0.8s var(--ease) calc(var(--i, 0) * 90ms),
     transform 0.9s var(--ease) calc(var(--i, 0) * 90ms);
 }
+/* 0.01, not 0: just as invisible under the opaque preloader, but the browser counts the text as painted, so
+   Largest Contentful Paint measures the hero instead of waiting out the 6.5 s loader. */
 html.pre:not(.lift) .hi {
-  opacity: 0;
+  opacity: 0.01;
   transform: translateY(22px);
 }

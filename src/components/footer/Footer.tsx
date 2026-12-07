@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useMotionValue } from "motion/react";
 import { footer, site } from "@/lib/site";
+import { tween, type Tween } from "@/lib/tween";
 import Logo3D from "./Logo3D";
 import s from "./Footer.module.css";
 
@@ -58,13 +58,9 @@ function towerNow(now: Date): Tower {
 export default function Footer({ base = "" }: { base?: string }) {
   const rootRef = useRef<HTMLElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
+  const planeRef = useRef<SVGSVGElement>(null);
+  const liftRef = useRef<HTMLDivElement>(null);
   const [tower, setTower] = useState<Tower | null>(null);
-
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const pr = useMotionValue(88);
-  const wordY = useMotionValue(0);
-  const wordO = useMotionValue(1);
 
   // Timer for the tower clock, paused off-screen and in hidden tabs.
   useEffect(() => {
@@ -104,7 +100,15 @@ export default function Footer({ base = "" }: { base?: string }) {
   useEffect(() => {
     const root = rootRef.current;
     const word = wordRef.current;
-    if (!root || !word) return;
+    const plane = planeRef.current;
+    const lift = liftRef.current;
+    if (!root || !word || !plane || !lift) return;
+    // the plane's position, written straight to its transform (same order Motion used: translate, then rotate)
+    let pos = { x: 0, y: 0, r: 88 };
+    const setWord = (y: number, o: number) => {
+      lift.style.transform = y ? `translateY(${y}px)` : "none";
+      lift.style.opacity = String(o);
+    };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ns = "http://www.w3.org/2000/svg";
     const probe = document.createElementNS(ns, "path");
@@ -130,9 +134,8 @@ export default function Footer({ base = "" }: { base?: string }) {
       return { x: Math.min(svgEl.right - rr.left + 8, W() - 26), y: wr.bottom - rr.top - 22, r: 90 };
     };
     const setPos = (p: { x: number; y: number; r: number }) => {
-      px.set(p.x);
-      py.set(p.y);
-      pr.set(p.r);
+      pos = p;
+      plane.style.transform = `translateX(${p.x}px) translateY(${p.y}px) rotate(${p.r}deg)`;
     };
 
     let seen = false;
@@ -143,13 +146,12 @@ export default function Footer({ base = "" }: { base?: string }) {
     if (landed) setPos(finalPos());
     else {
       setPos(along(0));
-      wordY.set(word.clientHeight * 0.3); // rises out of the floor from 30% down
-      wordO.set(0);
+      setWord(word.clientHeight * 0.3, 0); // rises out of the floor from 30% down
     }
     const onResize = () => landed && setPos(finalPos());
     window.addEventListener("resize", onResize);
 
-    const ctl: { stop: () => void }[] = [];
+    const ctl: Tween[] = [];
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting || landed) return;
@@ -157,30 +159,28 @@ export default function Footer({ base = "" }: { base?: string }) {
         try {
           sessionStorage.setItem("fd-footer-landed", "1");
         } catch {}
-        ctl.push(animate(wordY, 0, { duration: 1.2, ease: EASE }), animate(wordO, 1, { duration: 1.2, ease: EASE }));
-        ctl.push(
-          animate(0, 1, {
-            duration: 1.6,
+        const y0 = word.clientHeight * 0.3;
+        ctl.push(tween(0, 1, { duration: 1.2, ease: EASE, onUpdate: (t) => setWord(y0 * (1 - t), t) }));
+        const fly = async () => {
+          const a0 = tween(0, 1, { duration: 1.6, ease: EASE, onUpdate: (t) => setPos(along(t)) });
+          ctl.push(a0);
+          await a0;
+          const f = finalPos();
+          const start = { x: pos.x, y: pos.y };
+          const touch = { x: f.x - 70, y: f.y };
+          const a1 = tween(0, 1, {
+            duration: 0.9,
             ease: EASE,
-            onUpdate: (t) => setPos(along(t)),
-            onComplete: async () => {
-              const f = finalPos();
-              const start = { x: px.get(), y: py.get() };
-              const touch = { x: f.x - 70, y: f.y };
-              const a1 = animate(0, 1, {
-                duration: 0.9,
-                ease: EASE,
-                onUpdate: (t) => setPos({ x: start.x + (touch.x - start.x) * t, y: start.y + (touch.y - start.y) * t * t, r: 88 + 34 * Math.sin(Math.PI * t) }),
-              });
-              ctl.push(a1);
-              await a1;
-              const a2 = animate(touch.x, f.x, { duration: 0.6, ease: [0.3, 0.7, 0.3, 1], onUpdate: (x) => setPos({ x, y: f.y, r: 90 }) });
-              ctl.push(a2);
-              await a2;
-              landed = true;
-            },
-          }),
-        );
+            onUpdate: (t) => setPos({ x: start.x + (touch.x - start.x) * t, y: start.y + (touch.y - start.y) * t * t, r: 88 + 34 * Math.sin(Math.PI * t) }),
+          });
+          ctl.push(a1);
+          await a1;
+          const a2 = tween(touch.x, f.x, { duration: 0.6, ease: [0.3, 0.7, 0.3, 1], onUpdate: (x) => setPos({ x, y: f.y, r: 90 }) });
+          ctl.push(a2);
+          await a2;
+          landed = true;
+        };
+        void fly();
       },
       { threshold: 0.25 },
     );
@@ -191,7 +191,7 @@ export default function Footer({ base = "" }: { base?: string }) {
       window.removeEventListener("resize", onResize);
       svg.remove();
     };
-  }, [px, py, pr, wordY, wordO]);
+  }, []);
 
 
   const backToGate = () => {
@@ -208,12 +208,11 @@ export default function Footer({ base = "" }: { base?: string }) {
       focusTop();
       return;
     }
-    animate(window.scrollY, 0, {
+    tween(window.scrollY, 0, {
       duration: Math.min(1.6, 0.6 + window.scrollY / 6000),
       ease: EASE,
       onUpdate: (v) => window.scrollTo({ top: v, behavior: "instant" }),
-      onComplete: focusTop,
-    });
+    }).then(focusTop);
   };
 
   const year = new Date().getFullYear();
@@ -223,14 +222,9 @@ export default function Footer({ base = "" }: { base?: string }) {
       <svg className={s.contrail} viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
         <path d={CONTRAIL_D} fill="none" stroke="#F4511E" strokeOpacity="0.45" strokeWidth="1.2" strokeDasharray="2 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
-      <motion.svg
-        viewBox="0 0 24 24"
-        className={`${s.plane} ${s.planeLive}`}
-        style={{ x: px, y: py, rotate: pr }}
-        aria-hidden="true"
-      >
+      <svg ref={planeRef} viewBox="0 0 24 24" className={`${s.plane} ${s.planeLive}`} style={{ transform: "rotate(88deg)" }} aria-hidden="true">
         <path d={PLANE_D} />
-      </motion.svg>
+      </svg>
 
       <div className={`wrap ${s.inner}`}>
 
@@ -312,9 +306,9 @@ export default function Footer({ base = "" }: { base?: string }) {
       </div>
 
       <div ref={wordRef} className={`wrap ${s.word}`} aria-hidden="true">
-        <motion.div className="absolute inset-0" style={{ y: wordY, opacity: wordO }}>
+        <div ref={liftRef} className="absolute inset-0">
           <Logo3D />
-        </motion.div>
+        </div>
       </div>
     </footer>
   );

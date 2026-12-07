@@ -18,6 +18,13 @@
 }
 .tech-text__canvas {
   position: absolute;
+  top: 0;
+  left: 0;
   max-width: none;
   pointer-events: none;
+  /* hidden until the first frame is drawn, so its jump into place is never seen (or counted as layout shift) */
+  visibility: hidden;
+}
+.tech-text[data-ready] .tech-text__canvas {
+  visibility: visible;
 }

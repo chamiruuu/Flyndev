@@ -48,9 +48,27 @@
 }
 
 .inner {
+  position: relative;
+  z-index: 1;
+  /* a soft halo in the footer's own grey keeps every word readable over the airport behind it */
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 6px var(--bg),
+    0 0 12px var(--bg);
   display: flex;
   flex-direction: column;
   gap: 64px;
+}
+/* clicks pass through the empty parts of the content to the planes and tower behind */
+.inner,
+.inner div {
+  pointer-events: none;
+}
+.inner a,
+.inner button,
+.inner p,
+.inner span {
+  pointer-events: auto;
 }
 
 /* columns */
@@ -252,14 +270,56 @@
   background: var(--ok-dot);
 }
 
-/* the airport (Airport.tsx): full bleed, crops from the left on narrow screens so the terminal and tower stay */
+/* the airport (Airport.tsx): a side-on layer behind the whole footer; the content sits on top */
+.airportLift {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.airport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ground {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  overflow: visible;
+}
+.mover {
+  position: absolute;
+  overflow: visible;
+}
+.tap,
+.airport [data-tower],
+.airport [data-park] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .rightField {
+    transform: scale(0.8);
+  }
+}
+@media (max-width: 700px) {
+  .leftField {
+    display: none;
+  }
+  .rightField {
+    transform: scale(0.58);
+  }
+}
+/* room under the bottom bar for the terminal and the runway */
 .word {
-  position: relative;
-  aspect-ratio: 3 / 1; /* the scene's own shape: no crop on wide screens */
-  min-height: 220px;
-  max-height: 520px;
-  width: 100%;
+  height: clamp(150px, 15vw, 220px);
   margin-top: 24px;
-  /* the scene fades in from the links above instead of starting on a hard edge */
-  mask-image: linear-gradient(to bottom, transparent, #000 16%);
+}
+
+/* faint sky layer: reads as distance and keeps every link legible above it */
+.sky { position: absolute; inset: 0; opacity: 0.42; }
+@media (max-width: 699px) {
+  /* the narrow column has no gaps, so the two widest flyers sit this one out */
+  .sky [data-m="banner"], .sky [data-m="balloon"] { display: none; }
 }

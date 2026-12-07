@@ -223,6 +223,10 @@ export default function Footer({ base = "" }: { base?: string }) {
 
   return (
     <footer id="contact" ref={rootRef} className={`${s.root} band`}>
+      {/* the airport lives behind the footer's content; it rises in with the landing */}
+      <div ref={liftRef} className={s.airportLift}>
+        <Airport />
+      </div>
       <svg className={s.contrail} viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
         <path d={CONTRAIL_D} fill="none" stroke="#F4511E" strokeOpacity="0.45" strokeWidth="1.2" strokeDasharray="2 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
@@ -309,11 +313,8 @@ export default function Footer({ base = "" }: { base?: string }) {
         </div>
       </div>
 
-      <div ref={wordRef} className={s.word}>
-        <div ref={liftRef} className="absolute inset-0">
-          <Airport />
-        </div>
-      </div>
+      {/* room at the bottom for the airport's ground */}
+      <div ref={wordRef} className={s.word} aria-hidden="true" />
     </footer>
   );
 }

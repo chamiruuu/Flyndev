@@ -111,6 +111,10 @@ It replaces the coming-soon code on this branch only. The sections below about t
   cards pop (scale up, tiny overshoot), list rows glide in.
   Web Animations only, cleaned up after. The owner rejected a scan-line + glyph-scramble version as ugly: keep it to clean
   fade/pop-style motion. The DOM is never rewritten. Off with reduced motion.
+- Soft section snapping (owner pick, 2026-12-16): `SectionSnap.tsx` adds `html.snap` once the preloader lifts; CSS
+  `scroll-snap-type: y proximity` on home sections and the footer, 768px+ only, never with reduced motion. Scrolling stays free and
+  settles to the nearest section top; the pinned route flight still scrubs through. `SectionEntrance` starts a section on
+  `scrollsnapchanging`, so its pieces arrive while the page glides in.
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route

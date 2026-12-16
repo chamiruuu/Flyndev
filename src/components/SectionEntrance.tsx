@@ -12,6 +12,7 @@ import { useEffect } from "react";
  *  - list rows glide in from the left.
  * Headings are never split into words: the owner saw "What we" and "fly." arrive separately and the line
  * snap into place afterwards (2026-12-05). Nothing in the DOM is rewritten; every element keeps its text.
+ * With section snapping (SectionSnap.tsx) a section starts the moment the browser picks it as the snap target.
  * Once per section per page view, Web Animations only (transform, opacity, filter, clip-path), cancelled
  * when done. Nothing happens with reduced motion or without JavaScript, and a section already being read
  * when the page opens is left alone.
@@ -130,7 +131,20 @@ export default function SectionEntrance() {
     );
     entries.forEach((e) => io.observe(e.section));
 
+    // With section snapping on (SectionSnap.tsx), the browser says which section it is gliding to as soon as it
+    // picks it: start that section's entrance then, so the pieces arrive while the page settles instead of after.
+    const onSnapping = (ev: Event) => {
+      const target = (ev as Event & { snapTargetBlock?: Element | null }).snapTargetBlock;
+      const e = target ? bySection.get(target as HTMLElement) : undefined;
+      if (e) {
+        play(e);
+        io.unobserve(e.section);
+      }
+    };
+    document.addEventListener("scrollsnapchanging", onSnapping);
+
     return () => {
+      document.removeEventListener("scrollsnapchanging", onSnapping);
       io.disconnect();
       entries.forEach((e) => e.holds.forEach((a) => a.cancel()));
       running.forEach((a) => a.cancel());

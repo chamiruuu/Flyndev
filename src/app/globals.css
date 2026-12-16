@@ -231,18 +231,6 @@ html.pre #pre {
 html.pre {
   overflow: hidden;
 }
-/* Soft section snapping on the home page (SectionSnap.tsx adds html.snap once the preloader lifts): free scrolling,
-   and when it comes to rest near a section top the page glides there. Tablet and desktop only, never with reduced
-   motion. Sections already carry their own nav clearance, so they align at their very top. */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  html.snap {
-    scroll-snap-type: y proximity;
-  }
-  html.snap main > section[id],
-  html.snap #contact {
-    scroll-snap-align: start;
-  }
-}
 /* Hero entrance: only while the preloader is up are the hero lines held back; they rise in one after another
    (--i is the order) when it adds `lift`. Without the preloader they are simply there. */
 .hi {

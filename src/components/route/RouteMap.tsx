@@ -320,7 +320,7 @@ function DeskRoute() {
   };
 
   return (
-    <div ref={trackRef} className={s.track}>
+    <div ref={trackRef} className={s.track} data-page-steps={N}>
       <div className={s.sticky}>
         <div ref={cardRef} className={s.card} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
           <div className={s.bar}>

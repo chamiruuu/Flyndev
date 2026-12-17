@@ -72,7 +72,7 @@ export default function Testimonials() {
       </SectionHead>
 
       <div className="wrap mt-12 lg:mt-6">
-        <div className="overflow-hidden rounded-card border border-line bg-canvas">
+        <div className="overflow-hidden rounded-card border border-line bg-canvas" data-arrive="board">
           {/* overhead wayfinding signs */}
           <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-3 sm:px-6">
             <span className="flex items-center gap-2 rounded-md bg-orange px-3 py-1.5 text-[13px] font-semibold text-ink">

@@ -322,7 +322,7 @@ function DeskRoute() {
   return (
     <div ref={trackRef} className={s.track} data-page-steps={N}>
       <div className={s.sticky}>
-        <div ref={cardRef} className={s.card} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+        <div ref={cardRef} className={s.card} data-arrive="chart" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
           <div className={s.bar}>
             <span>Route FD-001 · Idea → Launch</span>
             <span className={s.barMid}>7 waypoints, clear skies</span>

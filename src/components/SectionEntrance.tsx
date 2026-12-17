@@ -44,7 +44,8 @@ function pieces(section: HTMLElement) {
     out.push(el);
   };
   ([...root.children].filter(visible) as HTMLElement[]).forEach((c) => add(c, 0));
-  return out;
+  // a section's signature visual has its own arrival (SectionArrivals.tsx)
+  return out.filter((el) => !el.closest("[data-arrive]") && !el.querySelector("[data-arrive]"));
 }
 
 type Kind = "head" | "lift" | "pop" | "row";

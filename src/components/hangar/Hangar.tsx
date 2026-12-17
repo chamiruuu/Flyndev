@@ -265,7 +265,8 @@ export default function Hangar() {
   }, [touched]);
 
   // The doors: open in the server HTML, so nothing is hidden without JavaScript or with reduced motion.
-  // Otherwise they close while the hangar is still off-screen, and roll open the first time it is seen.
+  // Otherwise they close while the hangar is still off-screen and roll open as it arrives; once it has gone fully off
+  // screen they close again, so the doors open on every visit (owner, 2026-12-16).
   const stageRef = useRef<HTMLDivElement>(null);
   const [doors, setDoors] = useState<"static" | "closed" | "open">("static");
   const [toured, setToured] = useState(false); // the tour waits until the cards are out
@@ -280,8 +281,13 @@ export default function Hangar() {
           first = false;
           setDoors("closed");
         }
+        if (!e.isIntersecting) {
+          clearTimeout(t);
+          setDoors("closed");
+          return;
+        }
         if (e.intersectionRatio < 0.45) return;
-        io.disconnect();
+        clearTimeout(t);
         t = setTimeout(() => setDoors("open"), 250);
         setTimeout(() => setToured(true), 2300);
       },

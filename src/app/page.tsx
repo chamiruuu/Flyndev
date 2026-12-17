@@ -12,6 +12,7 @@ import Footer from "@/components/footer/Footer";
 import FlightProgress from "@/components/FlightProgress";
 import SectionEntrance from "@/components/SectionEntrance";
 import SectionPager from "@/components/SectionPager";
+import SectionArrivals from "@/components/SectionArrivals";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -33,6 +34,7 @@ export default function Home() {
       <FlightProgress />
       <SectionEntrance />
       <SectionPager />
+      <SectionArrivals />
     </>
   );
 }

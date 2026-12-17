@@ -126,6 +126,7 @@ export default function WhatWeFly() {
         {/* Radar scope */}
         <div className="row-start-2 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center">
           <div
+            data-arrive="radar"
             className="relative mx-auto aspect-square w-full max-w-[min(600px,calc(100svh-152px))] xl:max-w-[min(600px,calc(100svh-152px),42vw)] select-none overflow-hidden rounded-card border border-line bg-cream"
             onMouseLeave={() => setActive(null)}
           >

@@ -116,6 +116,14 @@ It replaces the coming-soon code on this branch only. The sections below about t
   arrow/Page key or space glides ~1 s to the next stop. Stops: each section top and the page end; the pinned route flight stops at
   each waypoint (`data-page-steps` on its track); other tall sections every screen. It fires `fd:page` with the target section,
   and `SectionEntrance` starts that section's entrance then. Phones scroll normally.
+- Pager extras (owner, 2026-12-16): a slow, gentle scroll still pages once it adds up to a small push (26px); a gesture too
+  small to move, or a slow drag that keeps going after a landing, shows the "Scroll a little firmer" pill (`.pager-hint`,
+  at most every 9 s).
+- Section arrivals (owner pick, 2026-12-16, "every section gets its own arrival", like the hangar doors): `SectionArrivals.tsx`
+  plays a themed arrival on each section's main visual (`data-arrive`) every time it is reached, re-armed once it leaves the
+  screen: radar iris (Services), passes feed out like a ticket printer (Flights), chart drawn left to right (Route), checklist
+  flips down (Why Flyndev), arrivals board opens from the middle (Stories). The Hangar doors now close when it is fully off
+  screen and roll open on every visit. `SectionEntrance` leaves `data-arrive` visuals alone.
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route

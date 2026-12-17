@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onLoaderDone } from "@/lib/preloader";
 
 /**
@@ -11,8 +11,9 @@ import { onLoaderDone } from "@/lib/preloader";
  * waypoints (`data-page-steps` on its track), anything else every screen until its bottom.
  *
  * Arms once the preloader lifts. Phones, reduced motion and no-JS keep normal scrolling. Links, the scrollbar and
- * Home/End still work natively. A move announces where it is going (`fd:page`, detail = target section) so
- * section entrances start as the glide begins.
+ * Home/End still work natively. A slow, gentle scroll still counts once it adds up to a small push; if someone keeps
+ * scrolling gently and nothing moves, a short hint asks for a firmer flick (owner, 2026-12-16). A move announces
+ * where it is going (`fd:page`, detail = target section) so entrances and arrivals start as the glide begins.
  */
 export const PAGE_EVENT = "fd:page";
 const DURATION = 950;
@@ -46,14 +47,32 @@ function stops(): Stop[] {
     .filter((s, i, a) => i === 0 || s.y - a[i - 1].y > 24);
 }
 
+const PUSH = 26; // px of wheel travel in one gesture that counts as a flick, however slowly it was made
+
 export default function SectionPager() {
+  const [hint, setHint] = useState(false);
+  const hintAt = useRef(-1e9);
   useEffect(() => {
+    let hintTimer: ReturnType<typeof setTimeout> | undefined;
+    const showHint = () => {
+      const now = performance.now();
+      if (now - hintAt.current < 9000) return; // not nagging
+      hintAt.current = now;
+      setHint(true);
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => setHint(false), 2600);
+    };
     const mq = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
     const html = document.documentElement;
     let raf = 0;
     let moving = false;
     let lastWheel = 0;
     let lastDelta = 0;
+    let burst = 0; // wheel travel in the current gesture
+    let fired = false; // this gesture already moved the page
+    let idleSince = 0; // when the last glide ended
+    let ignored = 0; // wheel travel that moved nothing since the last glide
+    let burstEnd: ReturnType<typeof setTimeout> | undefined;
     let armed = false;
 
     const go = (dir: 1 | -1) => {
@@ -75,6 +94,8 @@ export default function SectionPager() {
         if (t < 1) raf = requestAnimationFrame(step);
         else {
           moving = false;
+          idleSince = performance.now();
+          ignored = 0;
           html.style.scrollBehavior = "";
         }
       };
@@ -103,8 +124,27 @@ export default function SectionPager() {
       const fresh = gap > 220 || d > lastDelta * 1.6 + 4;
       lastWheel = now;
       lastDelta = d;
-      if (moving || !fresh || d < 2) return;
-      go(e.deltaY > 0 ? 1 : -1);
+      if (fresh) {
+        burst = 0;
+        fired = false;
+      }
+      burst += d;
+      if (!moving && !fired && burst >= PUSH) {
+        fired = true;
+        go(e.deltaY > 0 ? 1 : -1);
+        return;
+      }
+      // a gesture that ends without moving the page, or a slow drag still going well after the glide landed (not
+      // the fading tail of a flick): the visitor is scrolling and nothing happens, so tell them how
+      if (!moving && fired && d >= 2 && now - idleSince > 650) ignored += d;
+      if (ignored > 60) {
+        ignored = 0;
+        showHint();
+      }
+      clearTimeout(burstEnd);
+      burstEnd = setTimeout(() => {
+        if (!fired && !moving && burst > 0) showHint();
+      }, 260);
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -148,6 +188,8 @@ export default function SectionPager() {
 
     return () => {
       stopWaiting();
+      clearTimeout(hintTimer);
+      clearTimeout(burstEnd);
       cancelAnimationFrame(raf);
       html.style.scrollBehavior = "";
       if (!armed) return;
@@ -158,5 +200,16 @@ export default function SectionPager() {
       window.removeEventListener("touchend", onTouchEnd);
     };
   }, []);
-  return null;
+  return (
+    <div className={`pager-hint${hint ? " on" : ""}`} role="status" aria-live="polite">
+      {hint && (
+        <>
+          <span className="pager-hint-mouse" aria-hidden="true">
+            <span />
+          </span>
+          Scroll a little firmer to fly to the next section
+        </>
+      )}
+    </div>
+  );
 }

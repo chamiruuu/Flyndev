@@ -51,7 +51,7 @@ export default function LegalPage({
   return (
     <>
       <Nav />
-      <main className="pb-24 pt-[120px] sm:pt-[140px]">
+      <main data-entrance className="pb-24 pt-[120px] sm:pt-[140px]">
         <SectionHead as="h1" className="wrap" index={index} label={label} meta={`Last updated ${doc.updated}`} title={title}>
           {intro}
         </SectionHead>

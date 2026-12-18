@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Nav from "@/components/Nav";
+import PageEntrance from "@/components/PageEntrance";
 import Footer from "@/components/footer/Footer";
 import { SectionHead } from "@/components/ui";
 import FlightPlanForm from "./FlightPlanForm";
@@ -15,7 +16,7 @@ export default function ContactPage() {
   return (
     <>
       <Nav />
-      <main className="pb-20 pt-[120px] sm:pt-[140px]">
+      <main data-entrance className="pb-20 pt-[120px] sm:pt-[140px]">
         <SectionHead
           as="h1"
           className="wrap"
@@ -76,6 +77,7 @@ export default function ContactPage() {
         </div>
       </main>
       <Footer base="/" />
+      <PageEntrance />
     </>
   );
 }

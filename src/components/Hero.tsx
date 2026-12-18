@@ -45,15 +45,15 @@ export default function Hero() {
     <section id="top" className="relative flex flex-col justify-center overflow-hidden pb-12 pt-[104px] lg:min-h-[calc(100svh-50px)] lg:pb-12 lg:pt-[var(--nav-clear)]">
       <div className="wrap grid items-center gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-x-10">
         <div className="relative z-10">
-          {/* `hi` items rise in, one after another, once the preloader lifts (globals.css) */}
+          {/* `hi` items enter on every load, after the preloader when it shows (globals.css) */}
           <Eyebrow label="Software development studio" from="Colombo" to="Worldwide" className="hi" />
           {/* Two lines, as in the Figma; phones break each line in two. The widest line is measured to fit
               its column at every size, and the height limit keeps the hero on one laptop screen. */}
           <h1 className="h-display mt-8 text-[clamp(46px,14.4vw,60px)] sm:text-[clamp(56px,8.6vw,84px)] lg:text-[clamp(44px,5.2vw,86px)]">
-            <span className="hi block [--i:1]">
+            <span className="hi hi-head block [--i:1]">
               Your next <span className="max-sm:block">digital move</span>
             </span>
-            <span className="hi block [--i:2]">
+            <span className="hi hi-head block [--i:2]">
               is cleared for{" "}
               <span className="max-sm:block">
                 <TechText text="takeoff." className="accent" dashLength={4} dashGap={2} specks={15} clickKick />
@@ -70,13 +70,13 @@ export default function Hero() {
             <Button href="/#route" label="See the flight path" variant="ghost" className="lg:max-xl:!px-0" />
           </div>
 
-          <div className="hi [--i:5]">
+          <div className="hi hi-panel [--i:5]">
             <HeroBoard />
           </div>
         </div>
 
         {/* Route globe: drag to spin; it turns slowly on its own. */}
-        <div className="relative mx-auto aspect-square w-[min(100%,520px)] lg:mr-[-4%] lg:w-[min(100%,calc(100svh-160px),760px)]">
+        <div className="hi-globe relative mx-auto aspect-square w-[min(100%,520px)] lg:mr-[-4%] lg:w-[min(100%,calc(100svh-160px),760px)]">
           <RouteGlobe hub={HUB} places={places} theme={PAPER} className="!absolute inset-0 [--rg-bleed:-22%]" style={{ background: "transparent" }} />
         </div>
       </div>

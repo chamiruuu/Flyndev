@@ -106,8 +106,12 @@ It replaces the coming-soon code on this branch only. The sections below about t
   hero globe (same yaw/tilt) as the paper fades. Once per session (sessionStorage `fd-pre`), about 6.5 s in all (owner found 4 s too fast, 2026-12-05). An
   inline script in layout.tsx adds `html.pre` before paint; without it (JS off, reduced motion, already seen) CSS hides it.
   Never use browser-only APIs (Path2D etc.) at module level in client components: it breaks the server render.
-  The hero waits for it: `.hi` items (stagger via `--i`) are held only while `html.pre:not(.lift)`; the loader adds `lift` and fires
-  `fd:loaded` as the paper starts to lift. Anything else that should wait uses `onLoaderDone()` from `lib/preloader.ts`.
+  Hero entrance (owner, 2026-12-18: on every load): pure CSS in globals.css keyed on `html.js`, so no flash and no wait for React.
+  `.hi` fades up 14px, `.hi-head` lines slide up from their bottom edge, `.hi-panel` rises 28px (order `--i`); paused while
+  `html.pre:not(.lift)`. The globe (`.hi-globe`) fades in only on `html.nopre` loads (the loader wraps onto it otherwise). The loader
+  adds `lift` and fires `fd:loaded` as the paper starts to lift.
+- Inner pages: `PageEntrance.tsx` uses the same calm grammar (no blur, pop or overshoot). Their `<main data-entrance>` lets globals.css
+  hold `[data-enter]` pieces from first paint until `html.enter-ready` (2.5 s CSS failsafe if the script never runs). Anything else that should wait uses `onLoaderDone()` from `lib/preloader.ts`.
 - Scroll-in reveals (owner, 2026-12-18: "cinematic, modern, minimal, professional", each section unique): `SectionEntrance.tsx`.
   Once per page view, one easing `cubic-bezier(.22,1,.36,1)`, no blur, scale or overshoot. Headings slide up from behind their
   own bottom edge as one piece (never split into words); text fades up 14px; panels rise 28px; rows fade up in turn. Each

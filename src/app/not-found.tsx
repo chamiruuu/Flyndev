@@ -14,7 +14,7 @@ export default function NotFound() {
   return (
     <>
       <Nav />
-      <main>
+      <main data-entrance>
         <LostInAirspace />
       </main>
       <Footer base="/" />

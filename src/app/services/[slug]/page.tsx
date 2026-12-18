@@ -64,7 +64,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
       <Nav />
-      <main className="pb-24 pt-[120px] sm:pt-[140px]">
+      <main data-entrance className="pb-24 pt-[120px] sm:pt-[140px]">
         {/* ---------- hero ---------- */}
         <header className="wrap">
           <div data-enter="lift" className="flex h-7 items-center justify-between gap-4">

@@ -235,17 +235,70 @@ html.pre #pre {
 html.pre {
   overflow: hidden;
 }
-/* Hero entrance: only while the preloader is up are the hero lines held back; they rise in one after another
-   (--i is the order) when it adds `lift`. Without the preloader they are simply there. */
-.hi {
-  transition:
-    opacity 0.8s var(--ease) calc(var(--i, 0) * 90ms),
-    transform 0.9s var(--ease) calc(var(--i, 0) * 90ms);
+/* Hero entrance (owner, 2026-12-18: on every load, not only after the preloader). Pure CSS keyed on html.js, so it
+   starts at first paint with no wait for React and no flash. While the preloader covers the page it waits on frame 0
+   (paused); `lift` lets it run as the paper lifts. Same grammar as the section reveals: one curve, no blur, scale or
+   overshoot. .hi fades up 14px, .hi-head lines slide up from behind their own bottom edge, .hi-panel rises 28px; --i
+   is the order. 0.01, not 0: the text counts as painted, so Largest Contentful Paint is not held back. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hi {
+    animation: hi-lift 1s cubic-bezier(0.22, 1, 0.36, 1) calc(180ms + var(--i, 0) * 110ms) backwards;
+  }
+  html.js .hi-head {
+    animation-name: hi-head;
+    animation-duration: 1.25s;
+  }
+  html.js .hi-panel {
+    animation-name: hi-panel;
+    animation-duration: 1.2s;
+  }
+  /* the globe: the preloader wraps onto it on a first visit, so it only fades in when there was no loader */
+  html.js.nopre .hi-globe {
+    animation: hi-globe 1.6s cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+  }
+  html.pre:not(.lift) .hi {
+    animation-play-state: paused;
+  }
 }
-/* 0.01, not 0: just as invisible under the opaque preloader, but the browser counts the text as painted, so
-   Largest Contentful Paint measures the hero instead of waiting out the 6.5 s loader. */
-html.pre:not(.lift) .hi {
-  opacity: 0.01;
-  transform: translateY(22px);
+@keyframes hi-lift {
+  from {
+    opacity: 0.01;
+    transform: translateY(14px);
+  }
+}
+@keyframes hi-panel {
+  from {
+    opacity: 0.01;
+    transform: translateY(28px);
+  }
+}
+@keyframes hi-head {
+  from {
+    transform: translateY(100%);
+    clip-path: inset(0 -10% 100% -10%);
+  }
+  to {
+    transform: none;
+    clip-path: inset(-30% -10% -30% -10%);
+  }
+}
+@keyframes hi-globe {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+/* Inner pages: their [data-enter] pieces (PageEntrance) are held from first paint until the script has taken them over
+   (html.enter-ready), so nothing shows and then vanishes. If the script never comes, they appear after 2.5 s. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.enter-ready) main[data-entrance] [data-enter] {
+    opacity: 0.01;
+    animation: enter-failsafe 0.6s ease 2.5s forwards;
+  }
+}
+@keyframes enter-failsafe {
+  to {
+    opacity: 1;
+  }
 }
 

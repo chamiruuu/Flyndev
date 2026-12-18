@@ -55,7 +55,7 @@ export default async function FlightLogPage({ params }: { params: Promise<{ slug
   return (
     <>
       <Nav />
-      <main className="pb-24 pt-[120px] sm:pt-[140px]">
+      <main data-entrance className="pb-24 pt-[120px] sm:pt-[140px]">
         {/* ---------- hero ---------- */}
         <header className="wrap">
           <div data-enter="lift" className="flex h-7 items-center justify-between gap-4">

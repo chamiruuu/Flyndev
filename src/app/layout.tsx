@@ -40,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(!sessionStorage.getItem('fd-pre')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('pre')}catch(e){}",
+              "try{if(!sessionStorage.getItem('fd-pre')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('pre');else document.documentElement.classList.add('nopre')}catch(e){}",
           }}
         />
       </head>

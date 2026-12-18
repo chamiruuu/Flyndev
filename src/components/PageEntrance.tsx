@@ -4,9 +4,8 @@ import { useEffect } from "react";
 import { onLoaderDone } from "@/lib/preloader";
 
 /**
- * Entrance motion for the inner pages (/flights and each flight log), in the same language as the home page's
- * SectionEntrance (soft blur lifts, pops with a hair of overshoot, rows that glide in), plus a few moments of
- * their own. Mark an element with data-enter="<kind>" and it arrives the first time it scrolls into view;
+ * Entrance motion for the inner pages, in the same calm language as the home page's SectionEntrance, plus a few
+ * moments of their own. The page's <main> carries data-entrance so globals.css can hold the pieces before paint. Mark an element with data-enter="<kind>" and it arrives the first time it scrolls into view;
  * elements that arrive together are staggered in reading order. data-delay="<ms>" adds a fixed delay.
  *
  * Kinds: head (headings), lift (text), pop (cards and panels), row (list rows), draw (an SVG line drawn left to
@@ -16,28 +15,29 @@ import { onLoaderDone } from "@/lib/preloader";
  * Web Animations only, cancelled when done, so the DOM and styles are never rewritten. Nothing happens with
  * reduced motion or without JavaScript: every element is visible by default.
  */
-const EASE = "cubic-bezier(.16,1,.3,1)";
-const STEP = 80;
+const EASE = "cubic-bezier(.22,1,.36,1)";
+const STEP = 90;
 
 type Kind = "head" | "lift" | "pop" | "row" | "draw" | "grow" | "drop";
 
+// The home page grammar (SectionEntrance): headings slide up from behind their own bottom edge, text fades up 14px,
+// panels rise 28px, rows fade up 10px. No blur, scale or overshoot (owner, 2026-12-18).
 const FRAMES: Record<Kind, Keyframe[]> = {
   head: [
-    { opacity: 0, transform: "translateY(36px)", filter: "blur(10px)", clipPath: "inset(0 -10% 100% -10%)" },
-    { opacity: 1, transform: "none", filter: "blur(0)", clipPath: "inset(-30% -10% -30% -10%)" },
+    { transform: "translateY(100%)", clipPath: "inset(0 -10% 100% -10%)" },
+    { transform: "none", clipPath: "inset(-30% -10% -30% -10%)" },
   ],
   lift: [
-    { opacity: 0, transform: "translateY(18px)", filter: "blur(8px)" },
-    { opacity: 1, transform: "none", filter: "blur(0)" },
+    { opacity: 0, transform: "translateY(14px)" },
+    { opacity: 1, transform: "none" },
   ],
   row: [
-    { opacity: 0, transform: "translateX(-28px)", filter: "blur(6px)" },
-    { opacity: 1, transform: "none", filter: "blur(0)" },
+    { opacity: 0, transform: "translateY(10px)" },
+    { opacity: 1, transform: "none" },
   ],
   pop: [
-    { opacity: 0, transform: "translateY(44px) scale(.93)", filter: "blur(10px)" },
-    { opacity: 1, transform: "translateY(-3px) scale(1.008)", filter: "blur(0)", offset: 0.62 },
-    { opacity: 1, transform: "none", filter: "blur(0)" },
+    { opacity: 0, transform: "translateY(28px)" },
+    { opacity: 1, transform: "none" },
   ],
   draw: [{ clipPath: "inset(-20% 100% -20% 0)" }, { clipPath: "inset(-20% 0 -20% 0)" }],
   grow: [
@@ -45,17 +45,21 @@ const FRAMES: Record<Kind, Keyframe[]> = {
     { transform: "scaleY(1)", opacity: 1 },
   ],
   drop: [
-    { translate: "0 -90px", opacity: 0 },
-    { translate: "0 8px", opacity: 1, offset: 0.7 },
+    { translate: "0 -60px", opacity: 0 },
     { translate: "0 0", opacity: 1 },
   ],
 };
-const DURATION: Record<Kind, number> = { head: 1050, lift: 900, row: 800, pop: 1150, draw: 1700, grow: 700, drop: 900 };
+const DURATION: Record<Kind, number> = { head: 1200, lift: 1000, row: 900, pop: 1200, draw: 1700, grow: 900, drop: 1100 };
 const EASING: Partial<Record<Kind, string>> = { draw: "cubic-bezier(.45,0,.2,1)" };
+// globals.css holds [data-enter] pieces from first paint until this is set, so nothing shows and then vanishes
+const ready = () => document.documentElement.classList.add("enter-ready");
 
 export default function PageEntrance() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      ready();
+      return undefined;
+    }
 
     // only what is displayed now: a phone-only or desktop-only piece is left alone, so a later resize never
     // reveals something still held hidden
@@ -70,6 +74,7 @@ export default function PageEntrance() {
         return [el, a] as const;
       }),
     );
+    ready();
     const running = new Set<Animation>();
 
     const play = (batch: HTMLElement[]) => {
@@ -131,6 +136,7 @@ export default function PageEntrance() {
     });
 
     return () => {
+      document.documentElement.classList.remove("enter-ready"); // the next page holds its own pieces again
       stop();
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);

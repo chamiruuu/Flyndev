@@ -17,7 +17,7 @@ export default function FlightsPage() {
   return (
     <>
       <Nav />
-      <main className="pb-20 pt-[120px] sm:pt-[140px]">
+      <main data-entrance className="pb-20 pt-[120px] sm:pt-[140px]">
         <SectionHead
           className="wrap"
           as="h1"

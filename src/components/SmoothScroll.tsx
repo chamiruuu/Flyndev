@@ -16,7 +16,18 @@ export default function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let lenis: Lenis | null = null;
-    const stop = onLoaderDone(() => {
+    let mo: MutationObserver | null = null;
+    let idle = 0;
+    const html = document.documentElement;
+    // Start in a quiet moment after the loader has fully gone: starting Lenis restyles and measures the whole
+    // page, and doing that as the paper lifts (the hero, globe and entrances all start then) froze a frame.
+    // The loader holds the page still until then anyway (`html.pre` is overflow hidden).
+    const start = () => {
+      idle = window.requestIdleCallback
+        ? window.requestIdleCallback(make, { timeout: 600 })
+        : window.setTimeout(make, 200);
+    };
+    const make = () => {
       lenis = new Lenis({
         autoRaf: true,
         lerp: 0.1,
@@ -25,9 +36,21 @@ export default function SmoothScroll() {
         stopInertiaOnNavigate: true,
       });
       setLenis(lenis);
+    };
+    const stop = onLoaderDone(() => {
+      if (!html.classList.contains("pre")) return start();
+      mo = new MutationObserver(() => {
+        if (html.classList.contains("pre")) return;
+        mo?.disconnect();
+        start();
+      });
+      mo.observe(html, { attributes: true, attributeFilter: ["class"] });
     });
     return () => {
       stop();
+      mo?.disconnect();
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
       setLenis(null);
       lenis?.destroy();
     };

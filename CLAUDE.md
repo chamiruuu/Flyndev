@@ -106,20 +106,18 @@ It replaces the coming-soon code on this branch only. The sections below about t
   Never use browser-only APIs (Path2D etc.) at module level in client components: it breaks the server render.
   The hero waits for it: `.hi` items (stagger via `--i`) are held only while `html.pre:not(.lift)`; the loader adds `lift` and fires
   `fd:loaded` as the paper starts to lift. Anything else that should wait uses `onLoaderDone()` from `lib/preloader.ts`.
-- Section entrance (2026-12-05): `SectionEntrance.tsx` on the home page. On first view each section's pieces arrive in order:
-  the heading rises as one piece from a blur (never split into words: owner saw words arrive separately and snap), text lifts,
-  cards pop (scale up, tiny overshoot), list rows glide in.
-  Web Animations only, cleaned up after. The owner rejected a scan-line + glyph-scramble version as ugly: keep it to clean
-  fade/pop-style motion. The DOM is never rewritten. Off with reduced motion.
+- Scroll-in reveals (owner, 2026-12-18: "cinematic, modern, minimal, professional", each section unique): `SectionEntrance.tsx`.
+  Once per page view, one easing `cubic-bezier(.22,1,.36,1)`, no blur, scale or overshoot. Headings slide up from behind their
+  own bottom edge as one piece (never split into words); text fades up 14px; panels rise 28px; rows fade up in turn. Each
+  section's main visual is `data-sig="<kind>"` with its own moment: radar rings draw then contacts come up (Services), passes are
+  dealt back-to-front (Flights), hangar doors slide open slowly once (Hangar.tsx), checklist ticks drawn like pen strokes (hook),
+  board rows come in and the tuner needle sweeps to its station (Stories); the route path draws itself (RouteMap.tsx).
+  Rejected by the owner: scan-line/glyph scramble (2026-12-05), blur-rise + pop entrances, and per-visit arrivals (radar iris,
+  ticket printer, chart wipe, clipboard flip, board open; `SectionArrivals`, removed 2026-12-18).
 - Smooth scroll (owner pick, 2026-12-18): `SmoothScroll.tsx` (root layout) runs Lenis once the preloader lifts, so wheel and
   trackpad glide and ease to a stop. It moves the real window scroll, so sticky sections and observers work unchanged; touch
   keeps native scroll; off with reduced motion. Code that tweens the window itself calls `haltGlide()` from `lib/smooth.ts` first.
   Tried and rejected by the owner (2026-12-16 to 18): a soft CSS snap, and one-flick section paging (`SectionPager`, removed).
-- Section arrivals (owner pick, 2026-12-16, "every section gets its own arrival", like the hangar doors): `SectionArrivals.tsx`
-  plays a themed arrival on each section's main visual (`data-arrive`) every time it is reached, re-armed once it leaves the
-  screen: radar iris (Services), passes feed out like a ticket printer (Flights), chart drawn left to right (Route), checklist
-  flips down (Why Flyndev), arrivals board opens from the middle (Stories). The Hangar doors now close when it is fully off
-  screen and roll open on every visit. `SectionEntrance` leaves `data-arrive` visuals alone.
 - Boarding-pass destinations in `lib/site.ts` (SIN, LON, MEL, DXB) are demo values until the owner supplies real ones.
 - Each section is sized to one screen (`min-h-[100svh]`, content centred) on desktop; on phones they flow.
 - Code: sections in `src/components/`; page in `src/app/page.tsx`. Content for boarding passes, route

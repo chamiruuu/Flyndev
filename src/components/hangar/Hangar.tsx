@@ -265,8 +265,8 @@ export default function Hangar() {
   }, [touched]);
 
   // The doors: open in the server HTML, so nothing is hidden without JavaScript or with reduced motion.
-  // Otherwise they close while the hangar is still off-screen and roll open as it arrives; once it has gone fully off
-  // screen they close again, so the doors open on every visit (owner, 2026-12-16).
+  // Otherwise they close while the hangar is still off-screen and roll open, slowly, as it arrives. Once per page
+  // view (owner, 2026-12-18: calmer, more cinematic reveals; the every-visit replay was dropped).
   const stageRef = useRef<HTMLDivElement>(null);
   const [doors, setDoors] = useState<"static" | "closed" | "open">("static");
   const [toured, setToured] = useState(false); // the tour waits until the cards are out
@@ -281,15 +281,10 @@ export default function Hangar() {
           first = false;
           setDoors("closed");
         }
-        if (!e.isIntersecting) {
-          clearTimeout(t);
-          setDoors("closed");
-          return;
-        }
-        if (e.intersectionRatio < 0.45) return;
-        clearTimeout(t);
+        if (!e.isIntersecting || e.intersectionRatio < 0.45) return;
+        io.disconnect();
         t = setTimeout(() => setDoors("open"), 250);
-        setTimeout(() => setToured(true), 2300);
+        setTimeout(() => setToured(true), 2900);
       },
       { threshold: [0, 0.45] },
     );
@@ -460,7 +455,7 @@ export default function Hangar() {
             A preview of Hangar showing project progress, an approval, a file upload, a weekly update and a paid invoice.
           </p>
           <div ref={fitRef} className={s.fit}>
-          <div ref={stageRef} className={`${s.stage} ${doors === "closed" ? s.doorsClosed : doors === "open" ? s.doorsOpen : ""}`}>
+          <div ref={stageRef} data-sig="hangar" className={`${s.stage} ${doors === "closed" ? s.doorsClosed : doors === "open" ? s.doorsOpen : ""}`}>
             <motion.div className={s.arch} aria-hidden="true" style={{ y: useTransform(depth, (v) => (still ? 0 : v * 0.25)) }}>
               <span className={s.archLabel}>HANGAR 01 · CMB</span>
               {/* two leaves a side: the inner leaf rolls further, so they stack as they open */}

@@ -13,7 +13,7 @@ type Props = {
 
 export default function PreflightChecklist({ items, checked, flash, onToggle, panelRef }: Props) {
   return (
-    <div className={`${s.vars} ${s.panel}`} ref={panelRef} data-arrive="clipboard">
+    <div className={`${s.vars} ${s.panel}`} ref={panelRef} data-sig="checklist">
       <i className={`${s.screw} ${s.a}`} />
       <i className={`${s.screw} ${s.b}`} />
       <i className={`${s.screw} ${s.c}`} />

@@ -30,7 +30,8 @@ export default function RadioTuner({ freq, playing }: { freq: number; playing: b
     let h = 0;
     let raf = 0;
     let visible = false;
-    let at = want.current.freq;
+    // the needle sweeps in from the bottom of the band to its station the first time the dial is seen
+    let at = reduce ? want.current.freq : MIN;
     let power = 0.3;
     let lastDraw = 0;
     let levels: number[] = [];

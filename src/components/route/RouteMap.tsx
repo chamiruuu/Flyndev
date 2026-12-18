@@ -213,9 +213,10 @@ function DeskRoute() {
         if (!e.isIntersecting) return;
         io.disconnect();
         const m = drawRef.current;
-        if (m) animate(1, 0, { duration: 0.9, ease: EASE, onUpdate: (v) => m.setAttribute("stroke-dashoffset", String(v)) });
-        timers.push(setTimeout(() => setIntro(1), 900));
-        timers.push(setTimeout(() => setIntro(2), 900 + N * 60 + 250));
+        // the path draws itself slowly (an even, unhurried line), then the waypoints light up in order
+        if (m) animate(1, 0, { duration: 1.8, ease: [0.65, 0, 0.35, 1], onUpdate: (v) => m.setAttribute("stroke-dashoffset", String(v)) });
+        timers.push(setTimeout(() => setIntro(1), 1500));
+        timers.push(setTimeout(() => setIntro(2), 1500 + N * 110 + 300));
         try {
           sessionStorage.setItem("fd-route-intro", "1");
         } catch {}
@@ -324,7 +325,7 @@ function DeskRoute() {
   return (
     <div ref={trackRef} className={s.track}>
       <div className={s.sticky}>
-        <div ref={cardRef} className={s.card} data-arrive="chart" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+        <div ref={cardRef} className={s.card} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
           <div className={s.bar}>
             <span>Route FD-001 · Idea → Launch</span>
             <span className={s.barMid}>7 waypoints, clear skies</span>

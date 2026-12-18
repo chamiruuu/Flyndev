@@ -3,22 +3,30 @@
 import { useEffect } from "react";
 
 /**
- * First-scroll entrance for the home sections (owner, 2026-12-05: "fade in, pop in, but modern and unique";
- * a scan-line version was rejected as ugly). When a section first comes into view its pieces arrive one
- * after another:
- *  - the heading rises as one piece from a soft blur, uncovered from the bottom up;
- *  - short text and labels lift out of a blur;
- *  - cards and panels pop: up from a little smaller, overshoot a hair, settle;
- *  - list rows glide in from the left.
- * Headings are never split into words: the owner saw "What we" and "fly." arrive separately and the line
- * snap into place afterwards (2026-12-05). Nothing in the DOM is rewritten; every element keeps its text.
- * Once per section per page view, Web Animations only (transform, opacity, filter, clip-path), cancelled
- * when done. Nothing happens with reduced motion or without JavaScript, and a section already being read
+ * Scroll-in reveals for the home sections (owner, 2026-12-18: "more cinematic, modern, minimal and professional",
+ * "each should have its own unique"; earlier blur/pop entrances and per-visit wipes, prints and flips were dropped).
+ *
+ * One shared grammar, played once per section per page view as it scrolls in:
+ *  - headings slide up from behind their own bottom edge, as one piece (never split into words: the owner saw
+ *    words arrive separately and snap, 2026-12-05);
+ *  - text and labels fade up a little; panels rise a little; list rows fade up one after another.
+ * One slow easing, no blur, no scale, no overshoot.
+ *
+ * Each section's main visual is marked `data-sig="<kind>"`, kept out of the shared grammar, and gets its own moment:
+ *  - radar (Services): the range rings draw themselves, then the contacts come up one by one
+ *  - passes (Flights): the boarding passes are dealt onto the stack, back pass first, front pass last
+ *  - hangar (Hangar): just a fade; the doors themselves open in Hangar.tsx
+ *  - checklist (Why Flyndev): the panel settles; the ticks are drawn row by row by usePreflightChecklist
+ *  - board (Stories): the board settles, its rows come in one by one, the tuner needle sweeps in (RadioTuner.tsx)
+ * The route chart draws its own flight path (RouteMap.tsx).
+ *
+ * Web Animations only (transform, translate, opacity, clip-path, stroke-dasharray), cancelled when done; nothing in
+ * the DOM is rewritten. Nothing happens with reduced motion or without JavaScript, and a section already being read
  * when the page opens is left alone.
  */
 const IDS = ["services", "flights", "route", "hangar", "about", "stories"];
-const EASE = "cubic-bezier(.16,1,.3,1)"; // expo out
-const STEP = 85; // ms between pieces
+const EASE = "cubic-bezier(.22,1,.36,1)";
+const STEP = 90; // ms between pieces
 
 const visible = (e: Element) => {
   const r = e.getBoundingClientRect();
@@ -32,9 +40,9 @@ function pieces(section: HTMLElement) {
   for (let kids = [...root.children].filter(visible); kids.length === 1; kids = [...root.children].filter(visible)) root = kids[0];
   const out: HTMLElement[] = [];
   const add = (el: HTMLElement, depth: number) => {
-    if (el.tagName === "H2") return void out.push(el);
+    if (el.tagName === "H2" || el.hasAttribute("data-sig")) return void out.push(el);
     const kids = [...el.children].filter(visible) as HTMLElement[];
-    if (el.querySelector("h2") || (depth < 2 && kids.length >= 2 && el.getBoundingClientRect().height > 360)) {
+    if (el.querySelector("h2, [data-sig]") || (depth < 2 && kids.length >= 2 && el.getBoundingClientRect().height > 360)) {
       kids.forEach((k) => add(k, depth + 1));
       return;
     }
@@ -42,39 +50,73 @@ function pieces(section: HTMLElement) {
     out.push(el);
   };
   ([...root.children].filter(visible) as HTMLElement[]).forEach((c) => add(c, 0));
-  // a section's signature visual has its own arrival (SectionArrivals.tsx)
-  return out.filter((el) => !el.closest("[data-arrive]") && !el.querySelector("[data-arrive]"));
+  return out;
 }
 
-type Kind = "head" | "lift" | "pop" | "row";
+type Kind = "head" | "lift" | "panel" | "row";
 const kindOf = (el: HTMLElement): Kind => {
   if (el.tagName === "H2") return "head";
   if (el.tagName === "LI") return "row";
-  return el.getBoundingClientRect().height >= 120 ? "pop" : "lift";
+  return el.getBoundingClientRect().height >= 120 ? "panel" : "lift";
 };
 
 const FRAMES: Record<Kind, Keyframe[]> = {
-  // the whole heading, accent word included, rises together; the clip opens past the box so italic
-  // overhangs and descenders are never cut
+  // a mask reveal: the heading moves up by its own height while the clip keeps its bottom edge fixed, so it
+  // slides out from behind a line; the clip ends past the box so italic overhangs and descenders are never cut
   head: [
-    { opacity: 0, transform: "translateY(36px)", filter: "blur(10px)", clipPath: "inset(0 -10% 100% -10%)" },
-    { opacity: 1, transform: "none", filter: "blur(0)", clipPath: "inset(-30% -10% -30% -10%)" },
+    { transform: "translateY(100%)", clipPath: "inset(0 -10% 100% -10%)" },
+    { transform: "none", clipPath: "inset(-30% -10% -30% -10%)" },
   ],
   lift: [
-    { opacity: 0, transform: "translateY(18px)", filter: "blur(8px)" },
-    { opacity: 1, transform: "none", filter: "blur(0)" },
+    { opacity: 0, transform: "translateY(14px)" },
+    { opacity: 1, transform: "none" },
+  ],
+  panel: [
+    { opacity: 0, transform: "translateY(28px)" },
+    { opacity: 1, transform: "none" },
   ],
   row: [
-    { opacity: 0, transform: "translateX(-28px)", filter: "blur(6px)" },
-    { opacity: 1, transform: "none", filter: "blur(0)" },
-  ],
-  pop: [
-    { opacity: 0, transform: "translateY(44px) scale(.93)", filter: "blur(10px)" },
-    { opacity: 1, transform: "translateY(-3px) scale(1.008)", filter: "blur(0)", offset: 0.62 },
-    { opacity: 1, transform: "none", filter: "blur(0)" },
+    { opacity: 0, transform: "translateY(10px)" },
+    { opacity: 1, transform: "none" },
   ],
 };
-const DURATION: Record<Kind, number> = { head: 1050, lift: 900, row: 800, pop: 1150 };
+const DURATION: Record<Kind, number> = { head: 1200, lift: 1000, panel: 1200, row: 900 };
+
+type Run = (el: Element, frames: Keyframe[], opts: KeyframeAnimationOptions) => void;
+
+/** Each section's own moment, started at `at` ms with its root `el`. Children use fill "backwards" so they stay
+ *  hidden through their delay and hand back to their own styles (inline opacity, CSS stack transforms) after. */
+const SIGNATURES: Record<string, (el: HTMLElement, at: number, run: Run) => void> = {
+  radar(el, at, run) {
+    run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: at });
+    el.querySelectorAll("[data-sig-ring]").forEach((c, i) =>
+      run(c, [{ strokeDasharray: "0 1" }, { strokeDasharray: "1 0" }], { duration: 1600, delay: at + 200 + i * 180 }),
+    );
+    el.querySelectorAll("[data-sig-blip]").forEach((b, i) =>
+      run(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: at + 1100 + i * 110 }),
+    );
+  },
+  passes(el, at, run) {
+    const passes = [...el.querySelectorAll<HTMLElement>("[data-sig-pass]")].sort(
+      (a, b) => Number(b.dataset.sigPass) - Number(a.dataset.sigPass), // back of the stack first, front last
+    );
+    passes.forEach((p, i) =>
+      run(p, [{ opacity: 0, translate: "0 72px" }, { opacity: 1, translate: "0 0" }], { duration: 1200, delay: at + i * 150 }),
+    );
+  },
+  hangar(el, at, run) {
+    run(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: at });
+  },
+  checklist(el, at, run) {
+    run(el, [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], { duration: 1200, delay: at });
+  },
+  board(el, at, run) {
+    run(el, [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], { duration: 1200, delay: at });
+    el.querySelectorAll("ul > li").forEach((li, i) =>
+      run(li, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 900, delay: at + 350 + i * 110 }),
+    );
+  },
+};
 
 export default function SectionEntrance() {
   useEffect(() => {
@@ -98,21 +140,28 @@ export default function SectionEntrance() {
       entries.push({ section, items, holds, done: false });
     }
 
+    const run: Run = (el, frames, opts) => {
+      const a = el.animate(frames, { easing: EASE, fill: "backwards", ...opts });
+      running.add(a);
+      a.finished.then(
+        () => {
+          a.cancel(); // hand the element back to its own styles
+          running.delete(a);
+        },
+        () => running.delete(a),
+      );
+    };
+
     const play = (e: Entry) => {
       if (e.done) return;
       e.done = true;
       e.holds.forEach((a) => a.cancel());
       e.items.forEach((el, i) => {
+        const at = Math.min(i, 9) * STEP;
+        const sig = el.dataset.sig;
+        if (sig && SIGNATURES[sig]) return SIGNATURES[sig](el, at, run);
         const kind = kindOf(el);
-        const a = el.animate(FRAMES[kind], { duration: DURATION[kind], delay: Math.min(i, 9) * STEP, easing: EASE, fill: "both" });
-        running.add(a);
-        a.finished.then(
-          () => {
-            a.cancel(); // hand the element back to its own styles
-            running.delete(a);
-          },
-          () => running.delete(a),
-        );
+        run(el, FRAMES[kind], { duration: DURATION[kind], delay: at });
       });
     };
 

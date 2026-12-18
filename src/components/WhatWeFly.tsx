@@ -126,7 +126,7 @@ export default function WhatWeFly() {
         {/* Radar scope */}
         <div className="row-start-2 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center">
           <div
-            data-arrive="radar"
+            data-sig="radar"
             className="relative mx-auto aspect-square w-full max-w-[min(600px,calc(100svh-152px))] xl:max-w-[min(600px,calc(100svh-152px),42vw)] select-none overflow-hidden rounded-card border border-line bg-cream"
             onMouseLeave={() => setActive(null)}
           >
@@ -136,7 +136,7 @@ export default function WhatWeFly() {
               <svg viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible" aria-hidden>
                 {/* range rings */}
                 {RINGS.map((r, i) => (
-                  <circle key={r} cx="50" cy="50" r={r * 50} fill="none" stroke="#141414" strokeOpacity={i === 2 ? 0.9 : 0.75} strokeWidth="0.22" />
+                  <circle key={r} data-sig-ring pathLength={1} cx="50" cy="50" r={r * 50} fill="none" stroke="#141414" strokeOpacity={i === 2 ? 0.9 : 0.75} strokeWidth="0.22" />
                 ))}
                 <circle cx="50" cy="50" r="50" fill="none" stroke="#141414" strokeOpacity="0.12" strokeWidth="0.2" strokeDasharray="0.6 1.2" />
                 {/* crosshair + bearings */}
@@ -209,6 +209,7 @@ export default function WhatWeFly() {
                     ref={(el) => {
                       planeRefs.current[i] = el;
                     }}
+                    data-sig-blip
                     onMouseEnter={() => lock(i)}
                     onFocus={() => lock(i)}
                     onBlur={() => lock(null)}

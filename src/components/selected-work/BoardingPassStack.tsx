@@ -128,6 +128,7 @@ export default function BoardingPassStack({ projects }: { projects: Project[] })
           return (
             <div
               key={p.no}
+              data-sig-pass={k}
               className={`${s.pass} ${front ? s.front : ""} ${torn === i ? s.tear : ""}`}
               style={{ "--k": k, "--s": i % 2 ? -1 : 1, zIndex: N - k } as React.CSSProperties}
               role={front ? undefined : "button"}

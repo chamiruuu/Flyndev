@@ -1,5 +1,5 @@
 import { services } from "@/data/services";
-import { footer, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -9,7 +9,6 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
  * what visitors read. Placeholders (reply time, LinkedIn until set) are left out on purpose.
  */
 export default function StructuredData() {
-  const { days, open, close } = footer.towerHours;
   const data = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
@@ -25,7 +24,8 @@ export default function StructuredData() {
     geo: { "@type": "GeoCoordinates", latitude: 6.93, longitude: 79.86 },
     areaServed: "Worldwide",
     openingHoursSpecification: [
-      { "@type": "OpeningHoursSpecification", dayOfWeek: days.map((d) => DAYS[d]), opens: open, closes: close },
+      // by appointment, any day, around the clock (footer.availability)
+      { "@type": "OpeningHoursSpecification", dayOfWeek: DAYS, opens: "00:00", closes: "23:59" },
     ],
     sameAs: [`https://instagram.com/${site.instagram}`, ...(site.linkedin ? [site.linkedin] : [])],
     hasOfferCatalog: {

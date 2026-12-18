@@ -5,10 +5,8 @@ import { footer, projects, site } from "@/lib/site";
 /** /llms.txt: a plain summary of the studio for AI tools, built from the same data as the pages. */
 export const dynamic = "force-static";
 
-const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 export function GET() {
-  const { days, open, close } = footer.towerHours;
   const title = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
   const text = `# ${site.name}
 
@@ -17,7 +15,7 @@ export function GET() {
 Contact: ${site.email}
 Instagram: https://instagram.com/${site.instagram}
 Based in: Colombo, Sri Lanka (works remotely, worldwide)
-Hours: ${DAY[days[0]]} to ${DAY[days[days.length - 1]]}, ${open} to ${close} Colombo time (UTC+5:30)
+Hours: ${footer.availability} (Colombo time, UTC+5:30)
 
 ## Services
 

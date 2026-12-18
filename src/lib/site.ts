@@ -208,21 +208,19 @@ export const hangar = {
 /* ---------- Footer ---------- */
 
 export const footer = {
-  lead: "A digital studio helping growing businesses take off, wherever they fly from.",
-  towerHours: { tz: "Asia/Colombo", days: [1, 2, 3, 4, 5], open: "09:00", close: "18:00" },
+  kicker: "Ready for departure",
+  /** Flyndev works by appointment, any day, around the clock (owner, 2026-12-07); the tower clock shows Colombo time. */
+  availability: "Any day, by appointment",
+  tz: "Asia/Colombo",
   replyTime: "[one working day]",
   sections: [
     { label: "About", href: "#about" },
     { label: "Flight path", href: "#route" },
-    { label: "Selected flights", href: "#flights" },
     { label: "Hangar", href: "#hangar" },
-    { label: "Why Flyndev", href: "#why" },
     { label: "Passenger stories", href: "#stories" },
   ],
   pages: [
     { label: "All flights", href: "/flights" },
     { label: "Radio us", href: "/contact" },
-    { label: "Privacy", href: "/privacy" },
-    { label: "Terms", href: "/terms" },
   ],
 };

@@ -40,12 +40,14 @@ It replaces the coming-soon code on this branch only. The sections below about t
   browser time zone (`src/lib/tz-table.ts`, from IANA zone.tab) when the headers are absent, e.g. locally.
 - Three.js is used once, lazy-loaded near the screen with a flat SVG fallback: the control tower in Services
   (`services/Tower3D.tsx`).
-- Footer airport (owner's idea, 2026-12-07; replaced the 3D footer logo): a flat, side-on 2D airport that lives behind most
-  of the footer content. `footer/airport-parts.tsx` holds the SVG parts (hangar, windsock, terminal with the wordmark sign,
-  tower with the orange mark, airliners, ground crew, sky traffic); `footer/Airport.tsx` places them and runs Web Animations
-  (transform/opacity only), paused off screen. Sky traffic sits in a faint `.sky` layer so links stay legible; the footer text
-  has a halo in `--bg`. Hover or tap the tower for a radio line, tap a plane to make it hop. Still picture with reduced motion
-  and without JS. Design: `docs/superpowers/specs/2026-12-07-footer-airport-design.md` (written for the earlier isometric pass).
+- Footer "Final approach" (owner pick, 2026-12-18: minimal, premium, completely new; replaced the 2D airport scene, which
+  replaced a 3D logo): dark ink footer (`footer/Footer.tsx`). Invitation headline + big email link + "File a flight plan",
+  four quiet link columns (Studio, Pages, Elsewhere, Tower with "Any day, by appointment" and two clocks), then the logo's
+  letters (`airport-wordmark.ts`) set full width as a runway. The edge lights below run a pulse toward touchdown while seen;
+  once per session (`fd-footer-landed`) the wordmark rises from its edge and a small orange plane glides down and touches down
+  on the baseline. Still picture with reduced motion / no JS. The site cursor turns light over it (`html.cursor-light`).
+- Hours (owner, 2026-12-07): by appointment, any day, 24x7. `footer.availability` feeds the footer, contact page, llms.txt and
+  the structured data; there is no Mon-Fri schedule anywhere.
 - Hero globe: `components/ui/route-globe.tsx` (owner-supplied component) with our `route-globe-utils/globe.ts`
   maths and a 1° land bitmask (`land-mask.ts`, Natural Earth 1:50m).
 - Pages: `/` (home), `/flights` (every project as a boarding-pass card; each home pass links to its card),

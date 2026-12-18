@@ -296,9 +296,11 @@ const TargetCursor = ({
       const mix = s.cursorColorOnTarget
         ? Math.round(Math.max(0, Math.min(1, lock.x)) * 100)
         : 0;
+      // over a dark area (the footer sets html.cursor-light) the resting colour turns light so it stays visible
+      const baseColor = document.documentElement.classList.contains("cursor-light") ? "#f5f5f5" : s.cursorColor;
       const color = mix
-        ? `color-mix(in oklab, ${s.cursorColorOnTarget} ${mix}%, ${s.cursorColor})`
-        : s.cursorColor;
+        ? `color-mix(in oklab, ${s.cursorColorOnTarget} ${mix}%, ${baseColor})`
+        : baseColor;
       if (color !== lastColor) {
         root.style.setProperty("--target-cursor-color", color);
         lastColor = color;

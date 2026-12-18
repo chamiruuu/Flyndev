@@ -2,205 +2,117 @@
 
 import { useEffect, useRef, useState } from "react";
 import { footer, site } from "@/lib/site";
-import { tween, type Tween } from "@/lib/tween";
+import { tween } from "@/lib/tween";
 import { haltGlide } from "@/lib/smooth";
-import Airport from "./Airport";
+import { WORDMARK_MARKUP } from "./airport-wordmark";
 import s from "./Footer.module.css";
+
+/*
+ * "Final approach" (owner pick, 2026-12-18: minimal, premium, a completely new footer). Dark ink. One line of
+ * invitation and the email, a few quiet links, then the FLYNDEV wordmark set across the full width as a runway:
+ * the edge lights below it run toward the touchdown point, and once per session a small plane glides down and
+ * touches down on the letters' baseline. Without JavaScript or with reduced motion it is a still picture.
+ */
 
 const PLANE_D =
   "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z";
-const CONTRAIL_D = "M-20 76 C 360 66, 700 26, 1180 22";
 const EASE = [0.2, 0.8, 0.2, 1] as const;
-const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const LIGHTS = 44;
+// the logo's letters in their own colour (currentColor), the wing stays orange
+const WORD = WORDMARK_MARKUP.replace(/#141414/gi, "currentColor");
 
-/* ---------- tower clock: visitor time vs Colombo, open/closed from footer.towerHours ---------- */
-
-type Tower = { you: string; tower: string; open: boolean; back: string };
-
-function towerNow(now: Date): Tower {
-  const { tz, days, open, close } = footer.towerHours;
-  const p = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: tz,
-      hourCycle: "h23",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      weekday: "short",
-    })
-      .formatToParts(now)
-      .map((x) => [x.type, x.value]),
-  );
-  const wd = WEEK.indexOf(p.weekday);
-  const mins = Number(p.hour) * 60 + Number(p.minute);
-  const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
-  const [om, cm] = [toMin(open), toMin(close)];
-  const isOpen = days.includes(wd) && mins >= om && mins < cm;
-
-  // Tower wall-clock minus real time = the zone's UTC offset.
-  const wallAsUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
-  const offset = wallAsUtc - (now.getTime() - (now.getTime() % 60000));
-  let back = "";
-  for (let k = 0; k <= 7 && !back; k++) {
-    const dw = (wd + k) % 7;
-    if (!days.includes(dw) || (k === 0 && mins >= om)) continue;
-    const at = new Date(Date.UTC(+p.year, +p.month - 1, +p.day + k, om / 60, om % 60) - offset);
-    back = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
-  }
-  const hm = (tzName?: string) =>
-    new Intl.DateTimeFormat("en-GB", { timeZone: tzName, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
-  return { you: hm(undefined), tower: hm(tz), open: isOpen, back };
-}
-
-/* ---------- footer ---------- */
+const hm = (tz?: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
 
 export default function Footer({ base = "" }: { base?: string }) {
   const rootRef = useRef<HTMLElement>(null);
-  const wordRef = useRef<HTMLDivElement>(null);
+  const runwayRef = useRef<HTMLDivElement>(null);
   const planeRef = useRef<SVGSVGElement>(null);
-  const liftRef = useRef<HTMLDivElement>(null);
-  const [tower, setTower] = useState<Tower | null>(null);
+  const [times, setTimes] = useState<{ you: string; tower: string } | null>(null);
 
-  // Timer for the tower clock, paused off-screen and in hidden tabs.
+  // Clocks: the visitor's time and Colombo's, refreshed while the footer is on screen.
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    let visible = false;
     let id: ReturnType<typeof setInterval> | undefined;
-    const tick = () => {
-      const t = towerNow(new Date());
-      setTower((prev) => (prev && prev.you === t.you && prev.tower === t.tower && prev.open === t.open && prev.back === t.back ? prev : t));
-    };
-    const run = () => {
-      clearInterval(id);
-      if (!visible || document.hidden) return;
-      tick();
-      id = setInterval(tick, 1000);
-    };
+    const tick = () => setTimes({ you: hm(), tower: hm(footer.tz) });
     const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      run();
+      clearInterval(id);
+      if (!e.isIntersecting) return;
+      tick();
+      id = setInterval(tick, 15000);
     });
     io.observe(el);
-    const onVis = () => run();
-    document.addEventListener("visibilitychange", onVis);
-    const t0 = setTimeout(() => {
-      setTower(towerNow(new Date()));
-    }, 0);
     return () => {
       io.disconnect();
       clearInterval(id);
-      clearTimeout(t0);
-      document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
 
-  // The landing: plane flies the contrail, drops to the wordmark and taxis to a stop. Once per visit.
+  // The approach: the wordmark rises onto the runway, the edge lights run, the plane lands (once per session).
   useEffect(() => {
     const root = rootRef.current;
-    const word = wordRef.current;
+    const runway = runwayRef.current;
     const plane = planeRef.current;
-    const lift = liftRef.current;
-    if (!root || !word || !plane || !lift) return;
-    // the plane's position, written straight to its transform (same order Motion used: translate, then rotate)
-    let pos = { x: 0, y: 0, r: 88 };
-    const setWord = (y: number, o: number) => {
-      lift.style.transform = y ? `translateY(${y}px)` : "none";
-      lift.style.opacity = String(o);
-    };
+    if (!root || !runway || !plane) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ns = "http://www.w3.org/2000/svg";
-    const probe = document.createElementNS(ns, "path");
-    probe.setAttribute("d", CONTRAIL_D);
-    const svg = document.createElementNS(ns, "svg");
-    svg.style.cssText = "position:absolute;width:0;height:0";
-    svg.appendChild(probe);
-    document.body.appendChild(svg);
-    const L = probe.getTotalLength();
-
-    const W = () => root.clientWidth;
-    const along = (t: number) => {
-      const k = W() / 1440;
-      const a = probe.getPointAtLength(t * L);
-      const b = probe.getPointAtLength(Math.min(L, t * L + 1));
-      const ang = (Math.atan2(b.y - a.y, (b.x - a.x) * k) * 180) / Math.PI + 90;
-      return { x: a.x * k - 9, y: a.y - 9, r: ang };
-    };
-    const finalPos = () => {
-      const rr = root.getBoundingClientRect();
-      const wr = word.getBoundingClientRect();
-      // touches down on the airport's runway, then hands over to the scene's own traffic
-      return { x: Math.min(W() * 0.62, W() - 26), y: wr.top - rr.top + wr.height * 0.2, r: 90 };
-    };
-    const setPos = (p: { x: number; y: number; r: number }) => {
-      pos = p;
-      plane.style.transform = `translateX(${p.x}px) translateY(${p.y}px) rotate(${p.r}deg)`;
-    };
-
-    let seen = false;
+    if (reduce) return;
+    let landed = false;
     try {
-      seen = sessionStorage.getItem("fd-footer-landed") === "1";
+      landed = sessionStorage.getItem("fd-footer-landed") === "1";
     } catch {}
-    let landed = seen || reduce;
-    if (landed) {
-      setPos(finalPos());
-      plane.style.opacity = "0";
-    }
-    else {
-      setPos(along(0));
-      setWord(word.clientHeight * 0.3, 0); // rises out of the floor from 30% down
-    }
-    const onResize = () => landed && setPos(finalPos());
-    window.addEventListener("resize", onResize);
+    if (!landed) root.classList.add(s.armed); // hidden only once script is here, so no-JS shows the full picture
 
-    const ctl: Tween[] = [];
+    let anim: Animation | undefined;
+    const land = () => {
+      const W = runway.clientWidth;
+      const H = runway.clientHeight;
+      const ground = H - (runway.querySelector(`.${s.lights}`) as HTMLElement).offsetHeight - 14; // just above the lights
+      const P = 26; // plane size
+      const at = (x: number, y: number, r: number, o = 1): Keyframe => ({
+        transform: `translate(${x - P / 2}px, ${y - P / 2}px) rotate(${r}deg)`,
+        opacity: o,
+      });
+      // a shallow glide in from the upper left, flare just before the line, touch down, roll out and fade
+      anim = plane.animate(
+        [
+          { ...at(-W * 0.05, ground - H * 0.95, 104, 0), offset: 0 },
+          { ...at(W * 0.06, ground - H * 0.78, 104), offset: 0.12 },
+          { ...at(W * 0.34, ground - 10, 98), offset: 0.58 },
+          { ...at(W * 0.42, ground - 1, 87), offset: 0.68 },
+          { ...at(W * 0.55, ground, 90), offset: 0.84 },
+          { ...at(W * 0.63, ground, 90, 0), offset: 1 },
+        ],
+        { duration: 4200, delay: 700, easing: "cubic-bezier(.33,.0,.2,1)", fill: "both" },
+      );
+      anim.finished.then(() => anim?.cancel(), () => {});
+    };
+
     const io = new IntersectionObserver(
       ([e]) => {
+        root.classList.toggle(s.live, e.isIntersecting); // the edge lights only run while you can see them
         if (!e.isIntersecting || landed) return;
-        io.disconnect();
+        landed = true;
         try {
           sessionStorage.setItem("fd-footer-landed", "1");
         } catch {}
-        const y0 = word.clientHeight * 0.3;
-        ctl.push(tween(0, 1, { duration: 1.2, ease: EASE, onUpdate: (t) => setWord(y0 * (1 - t), t) }));
-        const fly = async () => {
-          const a0 = tween(0, 1, { duration: 1.6, ease: EASE, onUpdate: (t) => setPos(along(t)) });
-          ctl.push(a0);
-          await a0;
-          const f = finalPos();
-          const start = { x: pos.x, y: pos.y };
-          const touch = { x: f.x - 70, y: f.y };
-          const a1 = tween(0, 1, {
-            duration: 0.9,
-            ease: EASE,
-            onUpdate: (t) => setPos({ x: start.x + (touch.x - start.x) * t, y: start.y + (touch.y - start.y) * t * t, r: 88 + 34 * Math.sin(Math.PI * t) }),
-          });
-          ctl.push(a1);
-          await a1;
-          const a2 = tween(touch.x, f.x, { duration: 0.6, ease: [0.3, 0.7, 0.3, 1], onUpdate: (x) => setPos({ x, y: f.y, r: 90 }) });
-          ctl.push(a2);
-          await a2;
-          ctl.push(tween(1, 0, { duration: 0.5, ease: EASE, onUpdate: (o) => (plane.style.opacity = String(o)) }));
-          landed = true;
-        };
-        void fly();
+        root.classList.remove(s.armed);
+        land();
       },
-      { threshold: 0.25 },
+      { threshold: 0.35 },
     );
-    if (!landed) io.observe(word);
+    io.observe(runway);
     return () => {
       io.disconnect();
-      ctl.forEach((c) => c.stop());
-      window.removeEventListener("resize", onResize);
-      svg.remove();
+      anim?.cancel();
     };
   }, []);
 
+  // The site cursor is ink; over this dark footer it turns light (TargetCursor reads html.cursor-light).
+  const light = (on: boolean) => () => document.documentElement.classList.toggle("cursor-light", on);
+  useEffect(() => () => document.documentElement.classList.remove("cursor-light"), []);
 
-  const backToGate = () => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const backToTop = () => {
     const focusTop = () => {
       const h = document.querySelector("h1");
       if (h instanceof HTMLElement) {
@@ -208,7 +120,7 @@ export default function Footer({ base = "" }: { base?: string }) {
         h.focus({ preventScroll: true });
       }
     };
-    if (reduce) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       window.scrollTo({ top: 0, behavior: "instant" });
       focusTop();
       return;
@@ -224,136 +136,123 @@ export default function Footer({ base = "" }: { base?: string }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer id="contact" ref={rootRef} className={`${s.root} band`}>
-      {/* the airport lives behind the footer's content; it rises in with the landing */}
-      <div ref={liftRef} className={s.airportLift}>
-        <Airport />
+    <footer id="contact" ref={rootRef} className={s.root} onPointerEnter={light(true)} onPointerLeave={light(false)}>
+      <div className={`wrap ${s.top}`}>
+        <div>
+          <p className={s.kicker}>{footer.kicker}</p>
+          <h2 className={s.title}>
+            Let&apos;s get you <span className={s.accent}>airborne.</span>
+          </h2>
+        </div>
+        <div className={s.reach}>
+          <a href={`mailto:${site.email}`} className={`${s.email} cursor-target`}>
+            <span>{site.email}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
+          <a href="/contact" className={`${s.cta} cursor-target`}>
+            File a flight plan
+          </a>
+        </div>
       </div>
-      <svg className={s.contrail} viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
-        <path d={CONTRAIL_D} fill="none" stroke="#F4511E" strokeOpacity="0.45" strokeWidth="1.2" strokeDasharray="2 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <svg ref={planeRef} viewBox="0 0 24 24" className={`${s.plane} ${s.planeLive}`} style={{ transform: "rotate(88deg)" }} aria-hidden="true">
-        <path d={PLANE_D} />
-      </svg>
 
-      <div className={`wrap ${s.inner}`}>
-
-        <div className={s.cols}>
-          <div className={s.lead}>
-            <p className={s.leadTitle}>
-              Clear skies <em>ahead.</em>
-            </p>
-            <p className={s.leadText}>{footer.lead}</p>
-            <div className={s.clock}>
-              {tower && (
-                <div className={s.dials}>
-                  <Dial time={tower.you} label="Your time" />
-                  <Dial time={tower.tower} label="Colombo tower" accent />
-                </div>
-              )}
-              <p className={s.tower}>
-                <i className={tower?.open ? s.open : undefined} aria-hidden="true" />
-                {tower ? (tower.open ? `Tower open, replies within ${footer.replyTime}` : `Tower closed, back ${tower.back}`) : `Replies within ${footer.replyTime}`}
-              </p>
-            </div>
-          </div>
-
-          <nav className={s.col} aria-label="Site sections">
-            <span className={s.label}>Terminal</span>
-            <ul>
-              {footer.sections.map((l) => (
-                <li key={l.href}>
-                  <FLink href={`${base}${l.href}`}>{l.label}</FLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav className={s.col} aria-label="Pages">
-            <span className={s.label}>Gates</span>
-            <ul>
-              {footer.pages.map((l) => (
-                <li key={l.href}>
-                  <FLink href={l.href}>{l.label}</FLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className={`${s.col} ${s.freq}`}>
-            <span className={s.label}>Frequency</span>
-            <FLink href={`mailto:${site.email}`}>{site.email}</FLink>
-            <FLink href={`https://instagram.com/${site.instagram}`} external>
-              Instagram ↗
-            </FLink>
+      <div className={`wrap ${s.cols}`}>
+        <nav aria-label="Site sections">
+          <span className={s.label}>Studio</span>
+          <ul>
+            {footer.sections.map((l) => (
+              <li key={l.href}>
+                <a className={`${s.link} cursor-target`} href={`${base}${l.href}`}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Pages">
+          <span className={s.label}>Pages</span>
+          <ul>
+            {footer.pages.map((l) => (
+              <li key={l.href}>
+                <a className={`${s.link} cursor-target`} href={l.href}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <span className={s.label}>Elsewhere</span>
+          <ul>
+            <li>
+              <a className={`${s.link} cursor-target`} href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener noreferrer">
+                Instagram ↗
+              </a>
+            </li>
             {site.linkedin && (
-              <FLink href={site.linkedin} external>
-                LinkedIn ↗
-              </FLink>
+              <li>
+                <a className={`${s.link} cursor-target`} href={site.linkedin} target="_blank" rel="noopener noreferrer">
+                  LinkedIn ↗
+                </a>
+              </li>
             )}
-            <span className="text-[13px] text-faint">
-              Worldwide, remote <span className="block font-mono text-[11.5px]">{site.hq}</span>
-            </span>
-          </div>
+          </ul>
         </div>
-
-        <div className={s.bottom}>
-          <span>© {year} Flyndev, Colombo, Sri Lanka</span>
-          <span className="flex flex-wrap items-center gap-5">
-            <a href="/privacy">Privacy</a>
-            <a href="/terms">Terms</a>
-            <span className={s.go}>
-              <i aria-hidden="true" />
-              All systems go
-            </span>
-            <button type="button" className={`${s.gate} cursor-target`} onClick={backToGate} aria-label="Back to gate">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={PLANE_D} />
-              </svg>
-            </button>
-          </span>
+        <div>
+          <span className={s.label}>Tower</span>
+          <p className={s.avail}>
+            <i aria-hidden="true" />
+            {footer.availability}
+          </p>
+          {times && (
+            <dl className={s.clocks}>
+              <div>
+                <dt>Your time</dt>
+                <dd>{times.you}</dd>
+              </div>
+              <div>
+                <dt>Colombo</dt>
+                <dd>{times.tower}</dd>
+              </div>
+            </dl>
+          )}
         </div>
       </div>
 
-      {/* room at the bottom for the airport's ground */}
-      <div ref={wordRef} className={s.word} aria-hidden="true" />
+      {/* the runway: the wordmark is the strip, its edge lights run toward the touchdown point */}
+      <div ref={runwayRef} className={s.runway} aria-hidden="true">
+        <div className={s.word}>
+          <svg viewBox="28 486 1028 106" dangerouslySetInnerHTML={{ __html: WORD }} />
+        </div>
+        <div className={s.lights}>
+          {Array.from({ length: LIGHTS }, (_, i) => (
+            <i key={i} style={{ "--i": i } as React.CSSProperties} />
+          ))}
+        </div>
+        <svg ref={planeRef} viewBox="0 0 24 24" className={s.plane}>
+          <path d={PLANE_D} />
+        </svg>
+      </div>
+
+      <div className={`wrap ${s.bottom}`}>
+        <span>
+          © {year} Flyndev · Colombo, Sri Lanka · <span className={s.mono}>{site.hq}</span>
+        </span>
+        <span className={s.legal}>
+          <a className={`${s.link} cursor-target`} href="/privacy">
+            Privacy
+          </a>
+          <a className={`${s.link} cursor-target`} href="/terms">
+            Terms
+          </a>
+          <button type="button" className={`${s.top2} cursor-target`} onClick={backToTop} aria-label="Back to top">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={PLANE_D} />
+            </svg>
+          </button>
+        </span>
+      </div>
     </footer>
-  );
-}
-
-function FLink({ href, children, external }: { href: string; children: React.ReactNode; external?: boolean }) {
-  return (
-    <a
-      href={href}
-      className={`${s.link} cursor-target`}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-    >
-      <svg className={s.lp} viewBox="0 0 24 24" aria-hidden="true">
-        <path d={PLANE_D} />
-      </svg>
-      {children}
-    </a>
-  );
-}
-
-/** A wall clock like the row behind an airline desk: one dial per city, the time in figures beneath. */
-function Dial({ time, label, accent }: { time: string; label: string; accent?: boolean }) {
-  const [h, m] = time.split(":").map(Number);
-  return (
-    <div className={s.dial}>
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="31" fill="#fff" stroke="var(--line-strong, #cbd0d3)" />
-        {Array.from({ length: 12 }, (_, i) => (
-          <line key={i} x1="32" y1="4.5" x2="32" y2={i % 3 === 0 ? 10 : 7} stroke="#141414" strokeOpacity={i % 3 === 0 ? 0.8 : 0.3} transform={`rotate(${i * 30} 32 32)`} />
-        ))}
-        <line x1="32" y1="35" x2="32" y2="18" stroke="#141414" strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${(h % 12) * 30 + m / 2} 32 32)`} />
-        <line x1="32" y1="36" x2="32" y2="10.500" stroke={accent ? "#F4511E" : "#141414"} strokeWidth="1.6" strokeLinecap="round" transform={`rotate(${m * 6} 32 32)`} />
-        <circle cx="32" cy="32" r="2.4" fill={accent ? "#F4511E" : "#141414"} />
-      </svg>
-      <span>
-        {label}
-        <b>{time}</b>
-      </span>
-    </div>
   );
 }

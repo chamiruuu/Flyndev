@@ -12,7 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  const h = footer.towerHours;
   return (
     <>
       <Nav />
@@ -55,7 +54,7 @@ export default function ContactPage() {
             <div className="rounded-card border border-line bg-canvas p-6 font-mono text-label text-muted">
               <p className="label">Tower hours</p>
               <p className="mt-3 text-[13px] text-ink">
-                MON–FRI · {h.open}–{h.close}
+                {footer.availability}
               </p>
               <p className="mt-1">COLOMBO TIME (UTC+5:30)</p>
               <p className="mt-4 border-t border-line pt-4">{site.hq}</p>

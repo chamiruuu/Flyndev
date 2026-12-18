@@ -38,6 +38,10 @@ html {
   /* sections carry their own nav clearance, so anchor jumps need no extra offset */
   scroll-padding-top: 0;
 }
+/* Lenis (SmoothScroll.tsx) moves the window itself, frame by frame: native smooth scroll would lag behind it */
+html.lenis {
+  scroll-behavior: auto;
+}
 
 body {
   background: var(--c-paper);
@@ -245,56 +249,3 @@ html.pre:not(.lift) .hi {
   transform: translateY(22px);
 }
 
-/* "scroll firmer" hint from SectionPager.tsx: a quiet ink pill at the bottom centre with a mouse whose wheel flicks */
-.pager-hint {
-  position: fixed;
-  left: 50%;
-  bottom: 28px;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px 10px 12px;
-  border-radius: 999px;
-  background: var(--c-ink);
-  color: var(--c-paper);
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: var(--shadow-lift);
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, 16px);
-  transition:
-    opacity 0.35s var(--ease),
-    transform 0.45s var(--ease);
-}
-.pager-hint:empty {
-  padding: 0;
-}
-.pager-hint.on {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-.pager-hint-mouse {
-  position: relative;
-  width: 14px;
-  height: 20px;
-  border: 1.5px solid currentColor;
-  border-radius: 8px;
-}
-.pager-hint-mouse span {
-  position: absolute;
-  left: 50%;
-  top: 4px;
-  width: 2px;
-  height: 5px;
-  margin-left: -1px;
-  border-radius: 2px;
-  background: var(--c-orange);
-  animation: pagerFlick 0.9s var(--ease) infinite;
-}
-@keyframes pagerFlick {
-  0% { transform: translateY(0); opacity: 1; }
-  70% { transform: translateY(6px); opacity: 0; }
-  100% { transform: translateY(0); opacity: 0; }
-}

@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { PAGE_EVENT } from "./SectionPager";
 
 /**
  * A signature arrival for each home section, like the Hangar's doors (owner, 2026-12-16: "every section gets its
  * own arrival"). Each section's main visual is marked `data-arrive="<kind>"` and plays its arrival every time the
- * section is reached: as soon as the pager heads for it (`fd:page`), or when it scrolls into view on phones. It
- * re-arms once the visual has left the screen completely.
+ * section is reached, starting as its first pixels scroll into view. It re-arms once the visual has left the screen completely.
  *  - radar (Services): the scope opens like an iris from its centre
  *  - print (Flights): the boarding passes feed out from the top, as from a ticket printer
  *  - chart (Route): the chart is drawn in from left to right, the way the flight runs
@@ -83,15 +81,6 @@ export default function SectionArrivals() {
       );
     };
 
-    // the pager names the section before it moves: start while it glides in
-    // some sections swap their markup after hydrating (the route chart), so look the visuals up fresh each time
-    const onPage = (ev: Event) => {
-      sync();
-      const section = (ev as CustomEvent<HTMLElement>).detail;
-      section.querySelectorAll<HTMLElement>("[data-arrive]").forEach((el) => play(el, 180));
-    };
-    window.addEventListener(PAGE_EVENT, onPage);
-
     const io = new IntersectionObserver(
       (list) => {
         for (const it of list) {
@@ -111,10 +100,9 @@ export default function SectionArrivals() {
       });
     }
     sync();
-    const later = setTimeout(sync, 1500);
+    const later = setTimeout(sync, 1500); // the route chart swaps its markup after hydrating: pick up the new one
 
     return () => {
-      window.removeEventListener(PAGE_EVENT, onPage);
       clearTimeout(later);
       io.disconnect();
       running.forEach((a) => a.cancel());

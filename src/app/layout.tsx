@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Baloo_Bhaijaan_2, Geist_Mono, Labrada, Manrope, Michroma } from "next/font/google";
 import SiteCursor from "@/components/SiteCursor";
 import Takeoff from "@/components/Takeoff";
+import SmoothScroll from "@/components/SmoothScroll";
 import JsFlag from "@/components/JsFlag";
 import Preloader from "@/components/Preloader";
 import SiteGrid from "@/components/SiteGrid";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <SiteCursor />
         <Takeoff />
+        <SmoothScroll />
       </body>
     </html>
   );

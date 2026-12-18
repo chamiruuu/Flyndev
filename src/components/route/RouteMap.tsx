@@ -11,6 +11,7 @@ import {
   type AnimationPlaybackControls,
 } from "motion/react";
 import { routeSteps, type RouteStep } from "@/lib/site";
+import { haltGlide } from "@/lib/smooth";
 import { SectionHead } from "../ui";
 import ChartSvg from "./ChartSvg";
 import { P, PLANE_D, VB_H, VB_W, clamp, measureFracs, seg } from "./geometry";
@@ -25,6 +26,7 @@ const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Scroll the window with Motion (CSS smooth scroll is turned off for each frame). */
 function scrollWindowTo(y: number, duration: number, done?: () => void): AnimationPlaybackControls {
+  haltGlide(); // stop a smooth-scroll glide first, or the two pull the page in different directions
   return animate(window.scrollY, y, {
     duration,
     ease: EASE,
@@ -320,7 +322,7 @@ function DeskRoute() {
   };
 
   return (
-    <div ref={trackRef} className={s.track} data-page-steps={N}>
+    <div ref={trackRef} className={s.track}>
       <div className={s.sticky}>
         <div ref={cardRef} className={s.card} data-arrive="chart" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
           <div className={s.bar}>

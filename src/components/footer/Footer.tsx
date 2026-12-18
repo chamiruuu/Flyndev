@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { footer, site } from "@/lib/site";
 import { tween, type Tween } from "@/lib/tween";
+import { haltGlide } from "@/lib/smooth";
 import Airport from "./Airport";
 import s from "./Footer.module.css";
 
@@ -212,6 +213,7 @@ export default function Footer({ base = "" }: { base?: string }) {
       focusTop();
       return;
     }
+    haltGlide(); // stop a smooth-scroll glide first so the climb back up isn't pulled the other way
     tween(window.scrollY, 0, {
       duration: Math.min(1.6, 0.6 + window.scrollY / 6000),
       ease: EASE,

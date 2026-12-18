@@ -111,14 +111,10 @@ It replaces the coming-soon code on this branch only. The sections below about t
   cards pop (scale up, tiny overshoot), list rows glide in.
   Web Animations only, cleaned up after. The owner rejected a scan-line + glyph-scramble version as ugly: keep it to clean
   fade/pop-style motion. The DOM is never rewritten. Off with reduced motion.
-- Section paging (owner pick, 2026-12-16, "one flick, one section"; a soft CSS snap was tried first and rejected): `SectionPager.tsx`
-  arms once the preloader lifts, 768px+ only, never with reduced motion. One wheel flick (a trackpad burst counts once), swipe,
-  arrow/Page key or space glides ~1 s to the next stop. Stops: each section top and the page end; the pinned route flight stops at
-  each waypoint (`data-page-steps` on its track); other tall sections every screen. It fires `fd:page` with the target section,
-  and `SectionEntrance` starts that section's entrance then. Phones scroll normally.
-- Pager extras (owner, 2026-12-16): a slow, gentle scroll still pages once it adds up to a small push (26px); a gesture too
-  small to move, or a slow drag that keeps going after a landing, shows the "Scroll a little firmer" pill (`.pager-hint`,
-  at most every 9 s).
+- Smooth scroll (owner pick, 2026-12-18): `SmoothScroll.tsx` (root layout) runs Lenis once the preloader lifts, so wheel and
+  trackpad glide and ease to a stop. It moves the real window scroll, so sticky sections and observers work unchanged; touch
+  keeps native scroll; off with reduced motion. Code that tweens the window itself calls `haltGlide()` from `lib/smooth.ts` first.
+  Tried and rejected by the owner (2026-12-16 to 18): a soft CSS snap, and one-flick section paging (`SectionPager`, removed).
 - Section arrivals (owner pick, 2026-12-16, "every section gets its own arrival", like the hangar doors): `SectionArrivals.tsx`
   plays a themed arrival on each section's main visual (`data-arrive`) every time it is reached, re-armed once it leaves the
   screen: radar iris (Services), passes feed out like a ticket printer (Flights), chart drawn left to right (Route), checklist

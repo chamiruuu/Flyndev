@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { PAGE_EVENT } from "./SectionPager";
 
 /**
  * First-scroll entrance for the home sections (owner, 2026-12-05: "fade in, pop in, but modern and unique";
@@ -13,7 +12,6 @@ import { PAGE_EVENT } from "./SectionPager";
  *  - list rows glide in from the left.
  * Headings are never split into words: the owner saw "What we" and "fly." arrive separately and the line
  * snap into place afterwards (2026-12-05). Nothing in the DOM is rewritten; every element keeps its text.
- * With section paging (SectionPager.tsx) a section starts the moment the pager heads for it.
  * Once per section per page view, Web Animations only (transform, opacity, filter, clip-path), cancelled
  * when done. Nothing happens with reduced motion or without JavaScript, and a section already being read
  * when the page opens is left alone.
@@ -133,19 +131,7 @@ export default function SectionEntrance() {
     );
     entries.forEach((e) => io.observe(e.section));
 
-    // With section paging (SectionPager.tsx) the pager says where it is going before it moves: start that
-    // section's entrance then, so its pieces arrive while the page glides in instead of after.
-    const onPage = (ev: Event) => {
-      const e = bySection.get((ev as CustomEvent<HTMLElement>).detail);
-      if (e) {
-        play(e);
-        io.unobserve(e.section);
-      }
-    };
-    window.addEventListener(PAGE_EVENT, onPage);
-
     return () => {
-      window.removeEventListener(PAGE_EVENT, onPage);
       io.disconnect();
       entries.forEach((e) => e.holds.forEach((a) => a.cancel()));
       running.forEach((a) => a.cancel());
